@@ -8,10 +8,6 @@ import { motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
-  ShieldCheck,
-  GraduationCap,
-  Sparkles,
-  Layers,
 } from 'lucide-react';
 import { PageId } from '../types';
 import {
@@ -48,7 +44,6 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
       shortBio: 'Associate Professor and Director of the Biomedical Signal Processing Research Laboratory (BSPLab). Leading clinical translation in physiological computing, acoustic AI, and cardiovascular diagnostics with Soroka University Medical Center and medical technology partners.',
       bio: 'Associate Professor and Head of the Biomedical Signal Processing Research Laboratory (BSPLab) at Ben-Gurion University of the Negev. Directs cutting-edge clinical signal processing and pattern recognition systems developed in partnership with Soroka University Medical Center, Tel Aviv University, and medical industry leaders.',
       focus: 'Biomedical Signal Processing, Acoustic Biosignals, Sleep Apnea (OSA) Diagnosis, Cardiac Electrophysiology (ECG), Fall Detection & Speech Analysis',
-      tags: ['Physiological Computing', 'Signal Processing', 'Sleep Apnea (OSA)', 'Cardiac ECG', 'Acoustic AI', 'Clinical ML'],
     },
     socialLinks: {
       linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
@@ -78,7 +73,6 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
       shortBio: 'Developing advanced acoustic and respiratory audio signal processing algorithms for clinical diagnostics, cough classification, and real-time healthcare monitoring.',
       bio: 'Doctoral researcher in biomedical engineering developing advanced acoustic and respiratory signal processing algorithms for clinical diagnostics, cough classification, and real-time healthcare monitoring.',
       focus: 'Biomedical Signal Processing, Acoustic Biosignals, Cough & Respiratory Audio AI Diagnostics',
-      tags: ['Acoustic AI', 'Respiratory Audio', 'Cough Classification', 'Clinical Signal Processing'],
     },
     socialLinks: {
       linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
@@ -105,7 +99,6 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         shortBio: 'Detecting interictal epileptiform discharges (IEDs) in scalp EEG signals by integrating clinician-seeded template matching with neuronal avalanches and critical brain dynamics.',
         bio: 'I am an M.Sc. student co-supervised by Prof. Yaniv Zigel and Prof. Oren Shriki, in collaboration with Ichilov Hospital. My research centers on identifying interictal epileptiform discharges (IEDs) in scalp EEG signals. To address inter-subject variability, we integrate personalized clinician-seeded template matching with measures of critical brain dynamics (neuronal avalanches), aiming to provide an interpretable, high-precision decision-support tool for clinical epilepsy management.',
         focus: 'EEG Interictal Epileptiform Discharge (IED) Detection, Critical Brain Dynamics & Neuronal Avalanches',
-        tags: ['Epilepsy EEG', 'Critical Dynamics', 'Neuronal Avalanches', 'Decision Support'],
       },
       socialLinks: {
         linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
@@ -130,7 +123,6 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         shortBio: 'Developing deep convolutional and transformer architectures for digital breast tomosynthesis (DBT) lesion classification and medical computer vision.',
         bio: 'Working on deep convolutional and transformer-based neural network architectures for digital breast tomosynthesis (DBT) lesion classification.',
         focus: 'Medical Computer Vision, Breast Cancer Detection & Deep Learning Models',
-        tags: ['Medical Vision', 'Deep Learning', 'DBT Imaging', 'Lesion Detection'],
       },
       socialLinks: {
         linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
@@ -157,7 +149,6 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
       shortBio: 'Supporting computational research pipelines, biomedical signal processing algorithms, and laboratory engineering across active clinical diagnostics projects.',
       bio: 'B.Sc. student and research assistant at the Biomedical Signal Processing Research Lab (BSPLab), supporting computational pipelines, signal processing development, and laboratory research engineering.',
       focus: 'Biomedical Signal Processing & Research Engineering',
-      tags: ['Signal Processing', 'Biosignals', 'Research Engineering', 'Data Pipelines'],
     },
     socialLinks: {
       linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
@@ -219,22 +210,14 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         </ScrollReveal>
 
         {/* ========================================================================= */}
-        {/* 1. HEAD OF THE LABORATORY (PROMINENT OVERSIZED CARD)                       */}
+        {/* 1. HEAD OF THE LABORATORY                                                 */}
         {/* ========================================================================= */}
         <ScrollReveal asSection style={{ marginBottom: '52px' }}>
-          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '8px' }}>
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <ShieldCheck size={16} className="text-cyan-400" />
-                <span className="text-[11px] font-mono text-cyan-400 font-semibold tracking-wider uppercase">
-                  Laboratory Direction
-                </span>
-              </div>
-              <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
-                Head of the Laboratory
-              </h2>
-            </div>
-            <span className="text-[11px] font-mono text-cyan-300 bg-cyan-950/60 border border-cyan-800/50 px-2.5 py-1 rounded-full">
+          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+              Head of the Laboratory
+            </h2>
+            <span className="text-[11px] font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
               Principal Investigator
             </span>
           </div>
@@ -250,18 +233,10 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* 2. DOCTORAL RESEARCHERS (PH.D.)                                           */}
         {/* ========================================================================= */}
         <ScrollReveal asSection style={{ marginBottom: '52px' }}>
-          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '8px' }}>
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <GraduationCap size={16} className="text-cyan-400" />
-                <span className="text-[11px] font-mono text-cyan-400 font-semibold tracking-wider uppercase">
-                  Doctoral Program
-                </span>
-              </div>
-              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
-                Doctoral Researchers (Ph.D.)
-              </h2>
-            </div>
+          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+              Doctoral Researchers (Ph.D.)
+            </h2>
             <span className="text-[11px] font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
               1 Ph.D. Candidate
             </span>
@@ -278,18 +253,10 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* 3. MASTER OF SCIENCE (M.SC.) RESEARCHERS                                  */}
         {/* ========================================================================= */}
         <ScrollReveal asSection style={{ marginBottom: '52px' }}>
-          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '8px' }}>
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Sparkles size={16} className="text-cyan-400" />
-                <span className="text-[11px] font-mono text-cyan-400 font-semibold tracking-wider uppercase">
-                  Graduate Program
-                </span>
-              </div>
-              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
-                Master of Science (M.Sc.) Researchers
-              </h2>
-            </div>
+          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+              Master of Science (M.Sc.) Researchers
+            </h2>
             <span className="text-[11px] font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
               2 M.Sc. Candidates
             </span>
@@ -311,18 +278,10 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* 4. BACHELOR OF SCIENCE (B.SC.) RESEARCH ASSISTANTS                        */}
         {/* ========================================================================= */}
         <ScrollReveal asSection style={{ marginBottom: '56px' }}>
-          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '8px' }}>
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Layers size={16} className="text-cyan-400" />
-                <span className="text-[11px] font-mono text-cyan-400 font-semibold tracking-wider uppercase">
-                  Undergraduate Research
-                </span>
-              </div>
-              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
-                Bachelor of Science (B.Sc.) Research Assistants
-              </h2>
-            </div>
+          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+              Bachelor of Science (B.Sc.) Research Assistants
+            </h2>
             <span className="text-[11px] font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
               1 B.Sc. Assistant
             </span>

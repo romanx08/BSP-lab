@@ -20,7 +20,6 @@ export interface TeamMemberContent {
   focus?: string;
   shortBio?: string;
   bio?: string;
-  tags?: string[];
 }
 
 export interface TeamCardSettings {
@@ -52,7 +51,6 @@ export interface TeamSocialLinks {
   websiteUrl?: string;
   publicationsUrl?: string;
   onViewPublications?: () => void;
-  socialIconColor?: string;
   socialIconBackgroundColor?: string;
 }
 
@@ -87,7 +85,6 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
     focus,
     shortBio,
     bio = '',
-    tags = [],
   }: TeamMemberContent = content;
 
   const {
@@ -102,9 +99,9 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
     drawerWidth = 500,
     drawerBackgroundColor = '#040b17',
     textColor = '#f8fafc',
-    roleColor = '#00f0ff',
-    overlayColor = 'rgba(0, 0, 0, 0.72)',
-    dividerColor = 'rgba(255, 255, 255, 0.12)',
+    roleColor = '#94a3b8',
+    overlayColor = 'rgba(0, 0, 0, 0.75)',
+    dividerColor = 'rgba(255, 255, 255, 0.1)',
     drawerTextAlign = 'left',
   }: TeamDrawerSettings = drawerSettings;
 
@@ -161,7 +158,7 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
     <>
       {/* --- The Trigger Card --- */}
       <motion.div
-        className={`group relative overflow-hidden cursor-pointer select-none border border-white/10 hover:border-cyan-400/50 transition-all duration-300 shadow-xl ${className}`}
+        className={`group relative overflow-hidden cursor-pointer select-none border border-white/10 hover:border-white/25 transition-all duration-300 shadow-xl ${className}`}
         style={{
           width: '100%',
           borderRadius: `${borderRadius}px`,
@@ -197,8 +194,8 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
               
               {/* Expand badge overlay */}
               <div className="absolute top-3 left-3 z-10">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-mono font-semibold bg-cyan-950/80 text-cyan-300 border border-cyan-400/40 backdrop-blur-md">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-mono font-semibold bg-black/60 text-slate-200 border border-white/20 backdrop-blur-md">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                   PI &amp; DIRECTOR
                 </span>
               </div>
@@ -206,14 +203,13 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
 
             {/* Content & Metadata Area */}
             <div className="flex-1 p-6 md:p-8 flex flex-col justify-between relative">
-              {/* Top Row: Degree badge & Drawer expand button */}
               <div>
                 <div className="flex items-start justify-between gap-4 mb-2">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-semibold">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold">
                     {degreeBadge || role}
                   </span>
                   <motion.div
-                    className="w-8 h-8 rounded-full bg-white/5 border border-white/15 flex items-center justify-center text-slate-300 group-hover:bg-cyan-400 group-hover:text-slate-950 group-hover:border-cyan-300 transition-colors shadow"
+                    className="w-8 h-8 rounded-full bg-white/5 border border-white/15 flex items-center justify-center text-slate-300 group-hover:bg-white group-hover:text-slate-950 group-hover:border-white transition-colors shadow"
                     whileHover={{ scale: 1.1 }}
                     title="View Full Profile Drawer"
                   >
@@ -222,10 +218,10 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                 </div>
 
                 {/* Name */}
-                <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight group-hover:text-cyan-200 transition-colors leading-tight">
+                <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight group-hover:text-slate-100 transition-colors leading-tight">
                   {name}
                 </h3>
-                <div className="text-xs sm:text-sm font-semibold text-cyan-300/90 mt-1 uppercase tracking-wide">
+                <div className="text-xs sm:text-sm font-semibold text-slate-300 mt-1 uppercase tracking-wide">
                   {role}
                 </div>
                 {department && (
@@ -239,20 +235,20 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-300 mt-3 pt-3 border-t border-white/10">
                     {office && (
                       <span className="inline-flex items-center gap-1.5">
-                        <MapPin size={13} className="text-cyan-400" />
+                        <MapPin size={13} className="text-slate-400" />
                         <span>{office}</span>
                       </span>
                     )}
                     {phone && (
                       <span className="inline-flex items-center gap-1.5">
-                        <Phone size={13} className="text-cyan-400" />
+                        <Phone size={13} className="text-slate-400" />
                         <span>{phone}</span>
                       </span>
                     )}
                     {email && (
                       <span className="inline-flex items-center gap-1.5">
-                        <Mail size={13} className="text-cyan-400" />
-                        <span className="text-sky-300">{email}</span>
+                        <Mail size={13} className="text-slate-400" />
+                        <span className="text-slate-200">{email}</span>
                       </span>
                     )}
                   </div>
@@ -263,20 +259,6 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                   <p className="text-xs sm:text-sm text-slate-300/95 leading-relaxed mt-3.5 mb-4">
                     {shortBio}
                   </p>
-                )}
-
-                {/* Discipline Tags */}
-                {tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 my-3">
-                    {tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-[11px] font-medium bg-cyan-950/50 text-cyan-300 border border-cyan-800/40 px-2.5 py-0.5 rounded-md"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
                 )}
               </div>
 
@@ -293,7 +275,7 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-white text-xs font-medium transition-colors"
                       title="Google Scholar Profile"
                     >
-                      <GraduationCap size={14} className="text-cyan-400" />
+                      <GraduationCap size={14} className="text-slate-300" />
                       <span>Scholar</span>
                       <ExternalLink size={11} className="text-slate-400" />
                     </a>
@@ -324,7 +306,7 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-white text-xs font-medium transition-colors"
                       title="Send Direct Email"
                     >
-                      <Mail size={13} className="text-cyan-400" />
+                      <Mail size={13} className="text-slate-300" />
                       <span>Email</span>
                     </a>
                   )}
@@ -336,7 +318,7 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                         e.stopPropagation();
                         onViewPublications();
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-400/40 text-cyan-300 text-xs font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition-colors cursor-pointer"
                       title="Browse Lab Publications"
                     >
                       <BookOpen size={13} />
@@ -346,7 +328,7 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                 </div>
 
                 {/* Open Full Profile Drawer Prompt */}
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 group-hover:text-cyan-300 transition-colors">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 group-hover:text-white transition-colors">
                   <span>View Full Profile</span>
                   <ArrowUpRight size={13} />
                 </div>
@@ -376,7 +358,7 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
               </motion.div>
               <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-transparent via-[#071226]/20 to-[#071226] pointer-events-none" />
               
-              {/* Expand pill button */}
+              {/* Expand pill button on mobile */}
               <div className="absolute top-3 right-3 sm:hidden z-10">
                 <div className="w-7 h-7 rounded-full bg-black/60 border border-white/20 flex items-center justify-center text-white">
                   <ArrowUpRight size={13} />
@@ -389,19 +371,19 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
               <div>
                 {/* Degree Tier Label */}
                 <div className="flex items-start justify-between gap-2 mb-1">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-semibold line-clamp-1">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold line-clamp-1">
                     {degreeBadge || role}
                   </span>
-                  <div className="hidden sm:flex w-6 h-6 rounded-full bg-white/5 border border-white/10 items-center justify-center text-slate-400 group-hover:bg-cyan-400 group-hover:text-slate-950 group-hover:border-cyan-300 transition-colors shadow">
+                  <div className="hidden sm:flex w-6 h-6 rounded-full bg-white/5 border border-white/10 items-center justify-center text-slate-400 group-hover:bg-white group-hover:text-slate-950 group-hover:border-white transition-colors shadow">
                     <ArrowUpRight size={13} />
                   </div>
                 </div>
 
                 {/* Name */}
-                <h4 className="text-lg sm:text-xl font-bold text-white tracking-tight group-hover:text-cyan-200 transition-colors leading-tight">
+                <h4 className="text-lg sm:text-xl font-bold text-white tracking-tight group-hover:text-slate-100 transition-colors leading-tight">
                   {name}
                 </h4>
-                <div className="text-xs font-semibold text-cyan-300/80 mt-0.5 uppercase tracking-wide line-clamp-1">
+                <div className="text-xs font-semibold text-slate-300 mt-0.5 uppercase tracking-wide line-clamp-1">
                   {role}
                 </div>
                 {department && (
@@ -415,20 +397,6 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                   <p className="text-xs text-slate-300/90 leading-relaxed mt-2.5 line-clamp-3">
                     {shortBio}
                   </p>
-                )}
-
-                {/* Discipline Tags */}
-                {tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mt-3">
-                    {tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-[10.5px] font-medium bg-cyan-950/40 text-cyan-300/90 border border-cyan-800/30 px-2 py-0.5 rounded"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
                 )}
               </div>
 
@@ -459,19 +427,19 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                       className="p-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-slate-300 hover:text-white transition-colors"
                       title="Send Direct Email"
                     >
-                      <Mail size={12} className="text-cyan-400" />
+                      <Mail size={12} className="text-slate-400" />
                     </a>
                   )}
 
                   {office && (
                     <span className="text-[11px] text-slate-400 inline-flex items-center gap-1">
-                      <MapPin size={11} className="text-cyan-400" />
+                      <MapPin size={11} className="text-slate-400" />
                       <span className="line-clamp-1">{office}</span>
                     </span>
                   )}
                 </div>
 
-                <span className="text-[11.5px] font-semibold text-cyan-400 group-hover:text-cyan-300 transition-colors">
+                <span className="text-[11.5px] font-semibold text-slate-300 group-hover:text-white transition-colors">
                   View Profile &rarr;
                 </span>
               </div>
@@ -670,7 +638,7 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                           <Mail size={14} style={{ color: roleColor }} />
                           <a
                             href={`mailto:${email}`}
-                            style={{ color: '#38bdf8', textDecoration: 'none' }}
+                            style={{ color: '#93c5fd', textDecoration: 'none' }}
                             onMouseOver={(e) => (e.currentTarget.style.textDecoration = 'underline')}
                             onMouseOut={(e) => (e.currentTarget.style.textDecoration = 'none')}
                           >
@@ -685,9 +653,9 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                   {focus && (
                     <div
                       style={{
-                        borderLeft: `2px solid ${roleColor}`,
-                        backgroundColor: 'rgba(0, 240, 255, 0.05)',
-                        padding: '10px 14px',
+                        borderLeft: '2px solid rgba(255, 255, 255, 0.35)',
+                        backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                        padding: '12px 14px',
                         borderRadius: '0 8px 8px 0',
                       }}
                     >
@@ -698,7 +666,7 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                           fontWeight: 700,
                           letterSpacing: '0.08em',
                           textTransform: 'uppercase',
-                          color: roleColor,
+                          color: '#cbd5e1',
                           marginBottom: 3,
                         }}
                       >
@@ -740,41 +708,6 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                     </div>
                   )}
 
-                  {/* Discipline Tags in Drawer */}
-                  {tags.length > 0 && (
-                    <div>
-                      <div
-                        style={{
-                          fontSize: 11,
-                          fontWeight: 600,
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.08em',
-                          color: 'rgba(255, 255, 255, 0.5)',
-                          marginBottom: 6,
-                        }}
-                      >
-                        Key Disciplines &amp; Methodologies
-                      </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                        {tags.map((tag) => (
-                          <span
-                            key={tag}
-                            style={{
-                              fontSize: 11,
-                              backgroundColor: 'rgba(0, 240, 255, 0.08)',
-                              color: '#67e8f9',
-                              border: '1px solid rgba(0, 240, 255, 0.25)',
-                              padding: '3px 8px',
-                              borderRadius: 4,
-                            }}
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
                   {/* Action / Social Buttons */}
                   {showSocialLinks && (
                     <div
@@ -800,8 +733,8 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                             gap: 8,
                             padding: '8px 16px',
                             borderRadius: 8,
-                            backgroundColor: '#00f0ff',
-                            color: '#040b17',
+                            backgroundColor: '#ffffff',
+                            color: '#090d16',
                             fontSize: 12.5,
                             fontWeight: 700,
                             border: 'none',
@@ -864,7 +797,7 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                             border: '1px solid rgba(255, 255, 255, 0.15)',
                           }}
                         >
-                          <GraduationCap size={16} style={{ color: roleColor }} />
+                          <GraduationCap size={16} style={{ color: '#cbd5e1' }} />
                           <span>Google Scholar</span>
                         </motion.a>
                       )}
@@ -880,12 +813,12 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                             gap: 8,
                             padding: '8px 16px',
                             borderRadius: 8,
-                            backgroundColor: 'rgba(0, 240, 255, 0.15)',
-                            color: roleColor,
+                            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                            color: '#ffffff',
                             fontSize: 12.5,
                             fontWeight: 600,
                             textDecoration: 'none',
-                            border: '1px solid rgba(0, 240, 255, 0.3)',
+                            border: '1px solid rgba(255, 255, 255, 0.2)',
                           }}
                         >
                           <Mail size={15} />
