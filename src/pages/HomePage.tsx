@@ -140,11 +140,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   <ArrowRight size={14} className="ml-1.5" />
                 </button>
                 <button
-                  id="btn-meet-the-team"
+                  id="btn-publications"
                   className="btn-secondary"
-                  onClick={() => onNavigate('people')}
+                  onClick={() => onNavigate('publications')}
                 >
-                  Meet The Team
+                  Publications
                 </button>
               </motion.div>
             </div>
