@@ -15,7 +15,7 @@ export interface PersonSocialLinks {
 export interface PersonSplitCardProps {
   key?: React.Key;
   tag: string;
-  statement: string;
+  description: string;
   name: string;
   role: string;
   department?: string;
@@ -30,7 +30,7 @@ export interface PersonSplitCardProps {
 
 export const PersonSplitCard: React.FC<PersonSplitCardProps> = ({
   tag,
-  statement,
+  description,
   name,
   role,
   department,
@@ -82,109 +82,104 @@ export const PersonSplitCard: React.FC<PersonSplitCardProps> = ({
 
   return (
     <>
-      {/* --- Full-Width Person Split Card Row --- */}
+      {/* --- Full-Width Person Row (Sitting directly on background, no card/border) --- */}
       <div
-        className="w-full relative bg-[#071226]/50 hover:bg-[#071226]/80 border border-white/10 hover:border-white/25 rounded-2xl p-6 sm:p-8 md:p-10 transition-all duration-300 group cursor-pointer shadow-lg"
+        className="w-full relative py-6 sm:py-8 md:py-10 transition-colors group cursor-pointer"
         onClick={() => setIsOpen(true)}
       >
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-8 md:gap-12 items-center">
-          {/* Left: Tag, Prominent Statement, Credentials & Links */}
-          <div className="space-y-6 md:space-y-7">
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-8 md:gap-14 lg:gap-16 items-center">
+          {/* Left: Text Content */}
+          <div className="space-y-5 md:space-y-6">
             {/* Degree / Institution Tag */}
-            <div className="inline-flex items-center gap-2 text-xs tracking-[0.2em] uppercase text-slate-400 font-mono">
+            <div className="inline-flex items-center gap-2.5 text-xs tracking-[0.2em] uppercase text-slate-400 font-mono">
               <span className="w-8 h-px bg-slate-500/50" />
               <span>{tag}</span>
             </div>
 
-            {/* Prominent Research Statement */}
-            <div className="relative overflow-hidden">
-              <blockquote className="text-xl sm:text-2xl md:text-[28px] font-light leading-[1.38] tracking-tight text-white group-hover:text-slate-100 transition-colors">
-                "{statement}"
-              </blockquote>
+            {/* Prominent Name & Credentials */}
+            <div>
+              <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight group-hover:text-slate-100 transition-colors leading-tight">
+                {name}
+              </h3>
+              <p className="text-sm sm:text-base text-slate-400 font-medium mt-1">
+                {role} {department ? `• ${department}` : ''}
+              </p>
             </div>
 
-            {/* Author Info & Direct Actions */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-white/10">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-px bg-white/20" />
-                <div>
-                  <p className="text-base font-semibold text-white tracking-tight">{name}</p>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    {role} {department ? `• ${department}` : ''}
-                  </p>
-                </div>
-              </div>
+            {/* Short Description of what they do (No quotes!) */}
+            <p className="text-base sm:text-lg md:text-[20px] font-light leading-[1.5] text-slate-200/90 tracking-normal max-w-2xl">
+              {description}
+            </p>
 
-              {/* Direct Actions & Drawer Trigger */}
-              <div className="flex items-center gap-2.5 flex-wrap">
-                {scholarUrl && (
-                  <a
-                    href={scholarUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-white text-xs font-medium transition-colors"
-                    title="Google Scholar Profile"
-                  >
-                    <GraduationCap size={13} className="text-slate-300" />
-                    <span>Scholar</span>
-                    <ExternalLink size={10} className="text-slate-400" />
-                  </a>
-                )}
+            {/* Direct Actions & Drawer Link */}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              {scholarUrl && (
+                <a
+                  href={scholarUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-white text-xs font-medium transition-colors"
+                  title="Google Scholar Profile"
+                >
+                  <GraduationCap size={14} className="text-slate-300" />
+                  <span>Scholar</span>
+                  <ExternalLink size={10} className="text-slate-400" />
+                </a>
+              )}
 
-                {linkedinUrl && (
-                  <a
-                    href={linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="p-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-slate-300 hover:text-white transition-colors"
-                    title="LinkedIn Profile"
-                  >
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                      <rect x="2" y="9" width="4" height="12" />
-                      <circle cx="4" cy="4" r="2" />
-                    </svg>
-                  </a>
-                )}
+              {linkedinUrl && (
+                <a
+                  href={linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="p-2 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-slate-300 hover:text-white transition-colors"
+                  title="LinkedIn Profile"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                    <rect x="2" y="9" width="4" height="12" />
+                    <circle cx="4" cy="4" r="2" />
+                  </svg>
+                </a>
+              )}
 
-                {effectiveEmail && (
-                  <a
-                    href={effectiveEmail}
-                    onClick={(e) => e.stopPropagation()}
-                    className="p-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-slate-300 hover:text-white transition-colors"
-                    title="Send Email"
-                  >
-                    <Mail size={13} className="text-slate-300" />
-                  </a>
-                )}
+              {effectiveEmail && (
+                <a
+                  href={effectiveEmail}
+                  onClick={(e) => e.stopPropagation()}
+                  className="p-2 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-slate-300 hover:text-white transition-colors"
+                  title="Send Email"
+                >
+                  <Mail size={13} className="text-slate-300" />
+                </a>
+              )}
 
-                {onViewPublications && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onViewPublications();
-                    }}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition-colors cursor-pointer"
-                    title="Browse Lab Publications"
-                  >
-                    <BookOpen size={13} />
-                    <span>Publications</span>
-                  </button>
-                )}
+              {onViewPublications && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onViewPublications();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition-colors cursor-pointer"
+                  title="Browse Lab Publications"
+                >
+                  <BookOpen size={13} />
+                  <span>Publications</span>
+                </button>
+              )}
 
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 group-hover:text-white transition-colors ml-1">
-                  <span>Profile</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-colors" />
-                </div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 group-hover:text-white transition-colors ml-1">
+                <span>View Full Profile</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-colors" />
               </div>
             </div>
           </div>
 
-          {/* Right: Visual Element (Portrait) */}
-          <div className="relative w-44 h-56 sm:w-48 sm:h-64 md:w-52 md:h-68 flex-shrink-0 mx-auto md:mx-0">
+          {/* Right: Larger Portrait */}
+          <div className="relative w-52 h-68 sm:w-60 sm:h-80 md:w-68 md:h-88 lg:w-72 lg:h-92 flex-shrink-0 mx-auto md:mx-0">
             <div className="w-full h-full rounded-2xl overflow-hidden border border-white/15 group-hover:border-white/30 shadow-2xl transition-all duration-300 bg-slate-950">
               <img
                 src={imgSrc}

@@ -36,7 +36,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
 
   return (
     <div className="page-wrapper subpage-wrapper">
-      <div className="subpage-content" style={{ maxWidth: '1060px', margin: '0 auto', width: '100%' }}>
+      <div className="subpage-content" style={{ maxWidth: '1080px', margin: '0 auto', width: '100%' }}>
         {/* Choreographed Editorial Hero Sequence */}
         <HeroSequence>
           {/* Breadcrumbs */}
@@ -60,7 +60,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* ========================================================================= */}
         {/* LABORATORY LIFE & MOMENTS AUTO-SLIDER                                     */}
         {/* ========================================================================= */}
-        <ScrollReveal asSection style={{ marginBottom: '56px' }}>
+        <ScrollReveal asSection style={{ marginBottom: '60px' }}>
           <div style={{ marginBottom: '16px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               Laboratory Life &amp; Moments
@@ -80,8 +80,8 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* ========================================================================= */}
         {/* 1. HEAD OF THE LABORATORY                                                 */}
         {/* ========================================================================= */}
-        <ScrollReveal asSection style={{ marginBottom: '56px' }}>
-          <div style={{ marginBottom: '20px' }}>
+        <ScrollReveal asSection style={{ marginBottom: '64px' }}>
+          <div style={{ marginBottom: '12px' }}>
             <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
               Head of the Laboratory
             </h2>
@@ -89,7 +89,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
 
           <PersonSplitCard
             tag="Department of Biomedical Engineering • Ben-Gurion University"
-            statement="The human body is constantly speaking in micro-signals. We derive the mathematics and algorithms to translate physiological biosignals into life-saving clinical intelligence."
+            description="Leads laboratory research and clinical translation in biomedical signal processing, machine learning, and physiological computing in partnership with Soroka University Medical Center, Tel Aviv University, and medical industry leaders."
             name="Prof. Yaniv Zigel"
             role="Head of Laboratory • Principal Investigator"
             department="Building 64, Room 104 • yaniv@bgu.ac.il"
@@ -110,8 +110,8 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* ========================================================================= */}
         {/* 2. DOCTORAL RESEARCHERS (PH.D.)                                           */}
         {/* ========================================================================= */}
-        <ScrollReveal asSection style={{ marginBottom: '56px' }}>
-          <div style={{ marginBottom: '20px' }}>
+        <ScrollReveal asSection style={{ marginBottom: '64px' }}>
+          <div style={{ marginBottom: '12px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               Doctoral Researchers (Ph.D.)
             </h2>
@@ -119,7 +119,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
 
           <PersonSplitCard
             tag="Doctoral Researcher • Acoustic & Respiratory AI"
-            statement="Developing advanced acoustic and respiratory signal processing algorithms for clinical diagnostics, cough classification, and real-time healthcare monitoring."
+            description="Develops advanced acoustic biosignal processing algorithms and deep learning models for clinical diagnostics, cough classification, and real-time audio-based healthcare monitoring."
             name="Nir Iakoby"
             role="Ph.D. Candidate in Biomedical Engineering"
             department="Building 64, Room 103 • iakoby@post.bgu.ac.il"
@@ -138,52 +138,56 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* ========================================================================= */}
         {/* 3. MASTER OF SCIENCE (M.SC.) RESEARCHERS                                  */}
         {/* ========================================================================= */}
-        <ScrollReveal asSection style={{ marginBottom: '56px' }}>
-          <div style={{ marginBottom: '20px' }}>
+        <ScrollReveal asSection style={{ marginBottom: '64px' }}>
+          <div style={{ marginBottom: '12px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               Master of Science (M.Sc.) Researchers
             </h2>
           </div>
 
-          <div className="space-y-8">
-            <PersonSplitCard
-              tag="Graduate Researcher • Epilepsy EEG & Critical Brain Dynamics"
-              statement="Identifying interictal epileptiform discharges in scalp EEG signals by integrating clinician-seeded template matching with neuronal avalanches for clinical decision support."
-              name="Tal Hefer Malichi"
-              role="M.Sc. Candidate in Biomedical Engineering"
-              department="Building 64 • In collaboration with Ichilov Hospital"
-              image="/images/people/tal-hefer-malichi.jpg"
-              office="Building 64"
-              focus="EEG Interictal Epileptiform Discharge (IED) Detection, Critical Brain Dynamics & Neuronal Avalanches"
-              bio="I am an M.Sc. student co-supervised by Prof. Yaniv Zigel and Prof. Oren Shriki, in collaboration with Ichilov Hospital. My research centers on identifying interictal epileptiform discharges (IEDs) in scalp EEG signals. To address inter-subject variability, we integrate personalized clinician-seeded template matching with measures of critical brain dynamics (neuronal avalanches), aiming to provide an interpretable, high-precision decision-support tool for clinical epilepsy management."
-              socialLinks={{
-                linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
-              }}
-            />
+          <div className="space-y-6 md:space-y-8 divide-y divide-white/10">
+            <div>
+              <PersonSplitCard
+                tag="Graduate Researcher • Epilepsy EEG & Neurodynamics"
+                description="Detects interictal epileptiform discharges in scalp EEG signals by combining clinician-seeded template matching with measures of critical brain dynamics (neuronal avalanches) for clinical decision support."
+                name="Tal Hefer Malichi"
+                role="M.Sc. Candidate in Biomedical Engineering"
+                department="Building 64 • In collaboration with Ichilov Hospital"
+                image="/images/people/tal-hefer-malichi.jpg"
+                office="Building 64"
+                focus="EEG Interictal Epileptiform Discharge (IED) Detection, Critical Brain Dynamics & Neuronal Avalanches"
+                bio="I am an M.Sc. student co-supervised by Prof. Yaniv Zigel and Prof. Oren Shriki, in collaboration with Ichilov Hospital. My research centers on identifying interictal epileptiform discharges (IEDs) in scalp EEG signals. To address inter-subject variability, we integrate personalized clinician-seeded template matching with measures of critical brain dynamics (neuronal avalanches), aiming to provide an interpretable, high-precision decision-support tool for clinical epilepsy management."
+                socialLinks={{
+                  linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
+                }}
+              />
+            </div>
 
-            <PersonSplitCard
-              tag="Graduate Researcher • Medical Computer Vision & DBT"
-              statement="Engineering deep convolutional and transformer architectures for digital breast tomosynthesis lesion classification and diagnostic computer vision."
-              name="Eden Koresh"
-              role="M.Sc. Candidate in Biomedical Engineering"
-              department="Building 64, Room 101 • edenkor@post.bgu.ac.il"
-              image="https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/thumbnail-labpic-eden-koresh.jpg?1730368352"
-              office="Building 64, Room 101"
-              email="edenkor@post.bgu.ac.il"
-              focus="Medical Computer Vision, Breast Cancer Detection & Deep Learning Models"
-              bio="Working on deep convolutional and transformer-based neural network architectures for digital breast tomosynthesis (DBT) lesion classification."
-              socialLinks={{
-                linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
-              }}
-            />
+            <div className="pt-6 md:pt-8">
+              <PersonSplitCard
+                tag="Graduate Researcher • Medical Computer Vision & DBT"
+                description="Designs deep convolutional neural networks and transformer vision architectures for digital breast tomosynthesis (DBT) lesion classification and diagnostic computer vision."
+                name="Eden Koresh"
+                role="M.Sc. Candidate in Biomedical Engineering"
+                department="Building 64, Room 101 • edenkor@post.bgu.ac.il"
+                image="https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/thumbnail-labpic-eden-koresh.jpg?1730368352"
+                office="Building 64, Room 101"
+                email="edenkor@post.bgu.ac.il"
+                focus="Medical Computer Vision, Breast Cancer Detection & Deep Learning Models"
+                bio="Working on deep convolutional and transformer-based neural network architectures for digital breast tomosynthesis (DBT) lesion classification."
+                socialLinks={{
+                  linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
+                }}
+              />
+            </div>
           </div>
         </ScrollReveal>
 
         {/* ========================================================================= */}
         {/* 4. BACHELOR OF SCIENCE (B.SC.) RESEARCH ASSISTANTS                        */}
         {/* ========================================================================= */}
-        <ScrollReveal asSection style={{ marginBottom: '60px' }}>
-          <div style={{ marginBottom: '20px' }}>
+        <ScrollReveal asSection style={{ marginBottom: '68px' }}>
+          <div style={{ marginBottom: '12px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               Bachelor of Science (B.Sc.) Research Assistants
             </h2>
@@ -191,7 +195,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
 
           <PersonSplitCard
             tag="Undergraduate Researcher • Signal Processing Pipelines"
-            statement="Supporting computational signal processing pipelines, algorithmic development, and biomedical laboratory research engineering across active clinical diagnostics projects."
+            description="Supports computational signal processing pipelines, algorithmic optimization, and laboratory research engineering across active BSPLab clinical diagnostics projects."
             name="Roman Reitman"
             role="B.Sc. Student & Research Assistant"
             department="Building 64, Room 103"
