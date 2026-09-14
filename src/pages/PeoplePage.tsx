@@ -213,13 +213,10 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* 1. HEAD OF THE LABORATORY                                                 */}
         {/* ========================================================================= */}
         <ScrollReveal asSection style={{ marginBottom: '52px' }}>
-          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ marginBottom: '18px' }}>
             <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
               Head of the Laboratory
             </h2>
-            <span className="text-[11px] font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
-              Principal Investigator
-            </span>
           </div>
 
           <TeamCardDrawer
@@ -233,13 +230,10 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* 2. DOCTORAL RESEARCHERS (PH.D.)                                           */}
         {/* ========================================================================= */}
         <ScrollReveal asSection style={{ marginBottom: '52px' }}>
-          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ marginBottom: '18px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               Doctoral Researchers (Ph.D.)
             </h2>
-            <span className="text-[11px] font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
-              1 Ph.D. Candidate
-            </span>
           </div>
 
           <TeamCardDrawer
@@ -253,13 +247,10 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* 3. MASTER OF SCIENCE (M.SC.) RESEARCHERS                                  */}
         {/* ========================================================================= */}
         <ScrollReveal asSection style={{ marginBottom: '52px' }}>
-          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ marginBottom: '18px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               Master of Science (M.Sc.) Researchers
             </h2>
-            <span className="text-[11px] font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
-              2 M.Sc. Candidates
-            </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
@@ -278,13 +269,10 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* 4. BACHELOR OF SCIENCE (B.SC.) RESEARCH ASSISTANTS                        */}
         {/* ========================================================================= */}
         <ScrollReveal asSection style={{ marginBottom: '56px' }}>
-          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ marginBottom: '18px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               Bachelor of Science (B.Sc.) Research Assistants
             </h2>
-            <span className="text-[11px] font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
-              1 B.Sc. Assistant
-            </span>
           </div>
 
           <TeamCardDrawer

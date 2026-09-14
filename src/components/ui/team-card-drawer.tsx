@@ -192,13 +192,7 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
               </motion.div>
               <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-transparent via-[#071226]/30 to-[#071226] pointer-events-none" />
               
-              {/* Expand badge overlay */}
-              <div className="absolute top-3 left-3 z-10">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-mono font-semibold bg-black/60 text-slate-200 border border-white/20 backdrop-blur-md">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  PI &amp; DIRECTOR
-                </span>
-              </div>
+
             </div>
 
             {/* Content & Metadata Area */}
