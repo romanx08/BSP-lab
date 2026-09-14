@@ -16,7 +16,7 @@ import {
   PAST_STUDENTS_BSC,
   LAB_PHOTOS,
 } from '../data/peopleData';
-import { TeamCardDrawer, TeamCardDrawerProps } from '../components/ui/team-card-drawer';
+import { PersonSplitCard } from '../components/ui/person-split-card';
 import { ImageAutoSlider } from '../components/ui/image-auto-slider';
 import { HeroSequence, ScrollReveal, heroItemVariants } from '../lib/motion';
 
@@ -27,138 +27,6 @@ interface PeoplePageProps {
 }
 
 export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
-  // 1. Principal Investigator (Head of Lab)
-  const HEAD_OF_LAB: TeamCardDrawerProps = {
-    content: {
-      image: {
-        src: 'https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/8251365_2.jpg',
-        alt: 'Prof. Yaniv Zigel',
-      },
-      name: 'Prof. Yaniv Zigel',
-      role: 'Head of Lab • Principal Investigator',
-      degreeBadge: 'HEAD OF LABORATORY • PRINCIPAL INVESTIGATOR',
-      department: 'Department of Biomedical Engineering, Ben-Gurion University of the Negev',
-      office: 'Building 64, Room 104',
-      phone: '08-6428372',
-      email: 'yaniv@bgu.ac.il',
-      shortBio: 'Associate Professor and Director of the Biomedical Signal Processing Research Laboratory (BSPLab). Leading clinical translation in physiological computing, acoustic AI, and cardiovascular diagnostics with Soroka University Medical Center and medical technology partners.',
-      bio: 'Associate Professor and Head of the Biomedical Signal Processing Research Laboratory (BSPLab) at Ben-Gurion University of the Negev. Directs cutting-edge clinical signal processing and pattern recognition systems developed in partnership with Soroka University Medical Center, Tel Aviv University, and medical industry leaders.',
-      focus: 'Biomedical Signal Processing, Acoustic Biosignals, Sleep Apnea (OSA) Diagnosis, Cardiac Electrophysiology (ECG), Fall Detection & Speech Analysis',
-    },
-    socialLinks: {
-      linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
-      scholarUrl: 'https://scholar.google.com/citations?user=K_27U3IAAAAJ',
-      onViewPublications: () => onNavigate('publications'),
-    },
-    cardSettings: {
-      layoutVariant: 'featured',
-      borderRadius: 16,
-    },
-  };
-
-  // 2. Doctoral Candidate (Ph.D.)
-  const PHD_RESEARCHER: TeamCardDrawerProps = {
-    content: {
-      image: {
-        src: 'https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/1356131473_2.jpg?1730368101',
-        alt: 'Nir Iakoby',
-      },
-      name: 'Nir Iakoby',
-      role: 'Ph.D. Researcher',
-      degreeBadge: 'DOCTORAL CANDIDATE • PH.D.',
-      department: 'Department of Biomedical Engineering, BGU',
-      office: 'Building 64, Room 103',
-      phone: '08-6428374',
-      email: 'iakoby@post.bgu.ac.il',
-      shortBio: 'Developing advanced acoustic and respiratory audio signal processing algorithms for clinical diagnostics, cough classification, and real-time healthcare monitoring.',
-      bio: 'Doctoral researcher in biomedical engineering developing advanced acoustic and respiratory signal processing algorithms for clinical diagnostics, cough classification, and real-time healthcare monitoring.',
-      focus: 'Biomedical Signal Processing, Acoustic Biosignals, Cough & Respiratory Audio AI Diagnostics',
-    },
-    socialLinks: {
-      linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
-    },
-    cardSettings: {
-      layoutVariant: 'standard',
-      borderRadius: 14,
-    },
-  };
-
-  // 3. Graduate Researchers (M.Sc.)
-  const MSC_RESEARCHERS: TeamCardDrawerProps[] = [
-    {
-      content: {
-        image: {
-          src: '/images/people/tal-hefer-malichi.jpg',
-          alt: 'Tal Hefer Malichi',
-        },
-        name: 'Tal Hefer Malichi',
-        role: 'M.Sc. Researcher',
-        degreeBadge: 'GRADUATE RESEARCHER • M.SC.',
-        department: 'Department of Biomedical Engineering, BGU',
-        office: 'Building 64 • Ichilov Hospital',
-        shortBio: 'Detecting interictal epileptiform discharges (IEDs) in scalp EEG signals by integrating clinician-seeded template matching with neuronal avalanches and critical brain dynamics.',
-        bio: 'I am an M.Sc. student co-supervised by Prof. Yaniv Zigel and Prof. Oren Shriki, in collaboration with Ichilov Hospital. My research centers on identifying interictal epileptiform discharges (IEDs) in scalp EEG signals. To address inter-subject variability, we integrate personalized clinician-seeded template matching with measures of critical brain dynamics (neuronal avalanches), aiming to provide an interpretable, high-precision decision-support tool for clinical epilepsy management.',
-        focus: 'EEG Interictal Epileptiform Discharge (IED) Detection, Critical Brain Dynamics & Neuronal Avalanches',
-      },
-      socialLinks: {
-        linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
-      },
-      cardSettings: {
-        layoutVariant: 'standard',
-        borderRadius: 14,
-      },
-    },
-    {
-      content: {
-        image: {
-          src: 'https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/thumbnail-labpic-eden-koresh.jpg?1730368352',
-          alt: 'Eden Koresh',
-        },
-        name: 'Eden Koresh',
-        role: 'M.Sc. Researcher',
-        degreeBadge: 'GRADUATE RESEARCHER • M.SC.',
-        department: 'Department of Biomedical Engineering, BGU',
-        office: 'Building 64, Room 101',
-        email: 'edenkor@post.bgu.ac.il',
-        shortBio: 'Developing deep convolutional and transformer architectures for digital breast tomosynthesis (DBT) lesion classification and medical computer vision.',
-        bio: 'Working on deep convolutional and transformer-based neural network architectures for digital breast tomosynthesis (DBT) lesion classification.',
-        focus: 'Medical Computer Vision, Breast Cancer Detection & Deep Learning Models',
-      },
-      socialLinks: {
-        linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
-      },
-      cardSettings: {
-        layoutVariant: 'standard',
-        borderRadius: 14,
-      },
-    },
-  ];
-
-  // 4. Undergraduate Research Assistant (B.Sc.)
-  const BSC_RESEARCHER: TeamCardDrawerProps = {
-    content: {
-      image: {
-        src: '/images/people/roman-reitman.png',
-        alt: 'Roman Reitman',
-      },
-      name: 'Roman Reitman',
-      role: 'B.Sc. Research Assistant',
-      degreeBadge: 'RESEARCH ASSISTANT • B.SC.',
-      department: 'Department of Biomedical Engineering, BGU',
-      office: 'Building 64, Room 103',
-      shortBio: 'Supporting computational research pipelines, biomedical signal processing algorithms, and laboratory engineering across active clinical diagnostics projects.',
-      bio: 'B.Sc. student and research assistant at the Biomedical Signal Processing Research Lab (BSPLab), supporting computational pipelines, signal processing development, and laboratory research engineering.',
-      focus: 'Biomedical Signal Processing & Research Engineering',
-    },
-    socialLinks: {
-      linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
-    },
-    cardSettings: {
-      layoutVariant: 'standard',
-      borderRadius: 14,
-    },
-  };
-
   const filteredPostDocAlumni = PAST_STUDENTS_POSTDOC_PHD;
   const filteredMScAlumni = PAST_STUDENTS_MSC;
   const filteredBScAlumni = PAST_STUDENTS_BSC;
@@ -168,7 +36,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
 
   return (
     <div className="page-wrapper subpage-wrapper">
-      <div className="subpage-content" style={{ maxWidth: '1040px', margin: '0 auto', width: '100%' }}>
+      <div className="subpage-content" style={{ maxWidth: '1060px', margin: '0 auto', width: '100%' }}>
         {/* Choreographed Editorial Hero Sequence */}
         <HeroSequence>
           {/* Breadcrumbs */}
@@ -192,7 +60,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* ========================================================================= */}
         {/* LABORATORY LIFE & MOMENTS AUTO-SLIDER                                     */}
         {/* ========================================================================= */}
-        <ScrollReveal asSection style={{ marginBottom: '52px' }}>
+        <ScrollReveal asSection style={{ marginBottom: '56px' }}>
           <div style={{ marginBottom: '16px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               Laboratory Life &amp; Moments
@@ -212,73 +80,128 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* ========================================================================= */}
         {/* 1. HEAD OF THE LABORATORY                                                 */}
         {/* ========================================================================= */}
-        <ScrollReveal asSection style={{ marginBottom: '52px' }}>
-          <div style={{ marginBottom: '18px' }}>
+        <ScrollReveal asSection style={{ marginBottom: '56px' }}>
+          <div style={{ marginBottom: '20px' }}>
             <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
               Head of the Laboratory
             </h2>
           </div>
 
-          <TeamCardDrawer
-            content={HEAD_OF_LAB.content}
-            socialLinks={HEAD_OF_LAB.socialLinks}
-            cardSettings={HEAD_OF_LAB.cardSettings}
+          <PersonSplitCard
+            tag="Department of Biomedical Engineering • Ben-Gurion University"
+            statement="The human body is constantly speaking in micro-signals. We derive the mathematics and algorithms to translate physiological biosignals into life-saving clinical intelligence."
+            name="Prof. Yaniv Zigel"
+            role="Head of Laboratory • Principal Investigator"
+            department="Building 64, Room 104 • yaniv@bgu.ac.il"
+            image="https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/8251365_2.jpg"
+            office="Building 64, Room 104"
+            phone="08-6428372"
+            email="yaniv@bgu.ac.il"
+            focus="Biomedical Signal Processing, Acoustic Biosignals, Sleep Apnea (OSA) Diagnosis, Cardiac Electrophysiology (ECG), Fall Detection & Speech Analysis"
+            bio="Associate Professor and Head of the Biomedical Signal Processing Research Laboratory (BSPLab) at Ben-Gurion University of the Negev. Directs cutting-edge clinical signal processing and pattern recognition systems developed in partnership with Soroka University Medical Center, Tel Aviv University, and medical industry leaders."
+            socialLinks={{
+              linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
+              scholarUrl: 'https://scholar.google.com/citations?user=K_27U3IAAAAJ',
+              onViewPublications: () => onNavigate('publications'),
+            }}
           />
         </ScrollReveal>
 
         {/* ========================================================================= */}
         {/* 2. DOCTORAL RESEARCHERS (PH.D.)                                           */}
         {/* ========================================================================= */}
-        <ScrollReveal asSection style={{ marginBottom: '52px' }}>
-          <div style={{ marginBottom: '18px' }}>
+        <ScrollReveal asSection style={{ marginBottom: '56px' }}>
+          <div style={{ marginBottom: '20px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               Doctoral Researchers (Ph.D.)
             </h2>
           </div>
 
-          <TeamCardDrawer
-            content={PHD_RESEARCHER.content}
-            socialLinks={PHD_RESEARCHER.socialLinks}
-            cardSettings={PHD_RESEARCHER.cardSettings}
+          <PersonSplitCard
+            tag="Doctoral Researcher • Acoustic & Respiratory AI"
+            statement="Developing advanced acoustic and respiratory signal processing algorithms for clinical diagnostics, cough classification, and real-time healthcare monitoring."
+            name="Nir Iakoby"
+            role="Ph.D. Candidate in Biomedical Engineering"
+            department="Building 64, Room 103 • iakoby@post.bgu.ac.il"
+            image="https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/1356131473_2.jpg?1730368101"
+            office="Building 64, Room 103"
+            phone="08-6428374"
+            email="iakoby@post.bgu.ac.il"
+            focus="Biomedical Signal Processing, Acoustic Biosignals, Cough & Respiratory Audio AI Diagnostics"
+            bio="Doctoral researcher in biomedical engineering developing advanced acoustic and respiratory signal processing algorithms for clinical diagnostics, cough classification, and real-time healthcare monitoring."
+            socialLinks={{
+              linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
+            }}
           />
         </ScrollReveal>
 
         {/* ========================================================================= */}
         {/* 3. MASTER OF SCIENCE (M.SC.) RESEARCHERS                                  */}
         {/* ========================================================================= */}
-        <ScrollReveal asSection style={{ marginBottom: '52px' }}>
-          <div style={{ marginBottom: '18px' }}>
+        <ScrollReveal asSection style={{ marginBottom: '56px' }}>
+          <div style={{ marginBottom: '20px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               Master of Science (M.Sc.) Researchers
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-            {MSC_RESEARCHERS.map((member) => (
-              <TeamCardDrawer
-                key={member.content?.name}
-                content={member.content}
-                socialLinks={member.socialLinks}
-                cardSettings={member.cardSettings}
-              />
-            ))}
+          <div className="space-y-8">
+            <PersonSplitCard
+              tag="Graduate Researcher • Epilepsy EEG & Critical Brain Dynamics"
+              statement="Identifying interictal epileptiform discharges in scalp EEG signals by integrating clinician-seeded template matching with neuronal avalanches for clinical decision support."
+              name="Tal Hefer Malichi"
+              role="M.Sc. Candidate in Biomedical Engineering"
+              department="Building 64 • In collaboration with Ichilov Hospital"
+              image="/images/people/tal-hefer-malichi.jpg"
+              office="Building 64"
+              focus="EEG Interictal Epileptiform Discharge (IED) Detection, Critical Brain Dynamics & Neuronal Avalanches"
+              bio="I am an M.Sc. student co-supervised by Prof. Yaniv Zigel and Prof. Oren Shriki, in collaboration with Ichilov Hospital. My research centers on identifying interictal epileptiform discharges (IEDs) in scalp EEG signals. To address inter-subject variability, we integrate personalized clinician-seeded template matching with measures of critical brain dynamics (neuronal avalanches), aiming to provide an interpretable, high-precision decision-support tool for clinical epilepsy management."
+              socialLinks={{
+                linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
+              }}
+            />
+
+            <PersonSplitCard
+              tag="Graduate Researcher • Medical Computer Vision & DBT"
+              statement="Engineering deep convolutional and transformer architectures for digital breast tomosynthesis lesion classification and diagnostic computer vision."
+              name="Eden Koresh"
+              role="M.Sc. Candidate in Biomedical Engineering"
+              department="Building 64, Room 101 • edenkor@post.bgu.ac.il"
+              image="https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/thumbnail-labpic-eden-koresh.jpg?1730368352"
+              office="Building 64, Room 101"
+              email="edenkor@post.bgu.ac.il"
+              focus="Medical Computer Vision, Breast Cancer Detection & Deep Learning Models"
+              bio="Working on deep convolutional and transformer-based neural network architectures for digital breast tomosynthesis (DBT) lesion classification."
+              socialLinks={{
+                linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
+              }}
+            />
           </div>
         </ScrollReveal>
 
         {/* ========================================================================= */}
         {/* 4. BACHELOR OF SCIENCE (B.SC.) RESEARCH ASSISTANTS                        */}
         {/* ========================================================================= */}
-        <ScrollReveal asSection style={{ marginBottom: '56px' }}>
-          <div style={{ marginBottom: '18px' }}>
+        <ScrollReveal asSection style={{ marginBottom: '60px' }}>
+          <div style={{ marginBottom: '20px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               Bachelor of Science (B.Sc.) Research Assistants
             </h2>
           </div>
 
-          <TeamCardDrawer
-            content={BSC_RESEARCHER.content}
-            socialLinks={BSC_RESEARCHER.socialLinks}
-            cardSettings={BSC_RESEARCHER.cardSettings}
+          <PersonSplitCard
+            tag="Undergraduate Researcher • Signal Processing Pipelines"
+            statement="Supporting computational signal processing pipelines, algorithmic development, and biomedical laboratory research engineering across active clinical diagnostics projects."
+            name="Roman Reitman"
+            role="B.Sc. Student & Research Assistant"
+            department="Building 64, Room 103"
+            image="/images/people/roman-reitman.png"
+            office="Building 64, Room 103"
+            focus="Biomedical Signal Processing & Research Engineering"
+            bio="B.Sc. student and research assistant at the Biomedical Signal Processing Research Lab (BSPLab), supporting computational pipelines, signal processing development, and laboratory research engineering."
+            socialLinks={{
+              linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
+            }}
           />
         </ScrollReveal>
 

@@ -55,3 +55,14 @@ const LatestNewsCardDemo = () => {
 };
 
 export default LatestNewsCardDemo;
+
+
+import { TestimonialsSplit } from './split-testimonial';
+
+export const TestimonialsSplitDemo = () => {
+  return (
+    <main className="min-h-screen flex items-center justify-center bg-background p-8 w-full">
+      <TestimonialsSplit />
+    </main>
+  );
+};
