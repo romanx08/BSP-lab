@@ -113,15 +113,15 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         <ScrollReveal asSection style={{ marginBottom: '64px' }}>
           <div style={{ marginBottom: '12px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
-              Doctoral Researchers (Ph.D.)
+              Ph.D. Students
             </h2>
           </div>
 
           <PersonSplitCard
-            tag="Doctoral Researcher • Acoustic & Respiratory AI"
+            tag="Ph.D. Student • Acoustic & Respiratory AI"
             description="Develops advanced acoustic biosignal processing algorithms and deep learning models for clinical diagnostics, cough classification, and real-time audio-based healthcare monitoring."
             name="Nir Iakoby"
-            role="Ph.D. Candidate in Biomedical Engineering"
+            role="Ph.D. Student, Biomedical Engineering"
             department="Building 64, Room 103 • iakoby@post.bgu.ac.il"
             image="https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/1356131473_2.jpg?1730368101"
             office="Building 64, Room 103"
@@ -141,17 +141,17 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         <ScrollReveal asSection style={{ marginBottom: '64px' }}>
           <div style={{ marginBottom: '12px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
-              Master of Science (M.Sc.) Researchers
+              M.Sc. Students
             </h2>
           </div>
 
           <div className="space-y-6 md:space-y-8 divide-y divide-white/10">
             <div>
               <PersonSplitCard
-                tag="Graduate Researcher • Epilepsy EEG & Neurodynamics"
+                tag="M.Sc. Student • Epilepsy EEG & Neurodynamics"
                 description="Detects interictal epileptiform discharges in scalp EEG signals by combining clinician-seeded template matching with measures of critical brain dynamics (neuronal avalanches) for clinical decision support."
                 name="Tal Hefer Malichi"
-                role="M.Sc. Candidate in Biomedical Engineering"
+                role="M.Sc. Student, Biomedical Engineering"
                 department="Building 64 • In collaboration with Ichilov Hospital"
                 image="/images/people/tal-hefer-malichi.jpg"
                 office="Building 64"
@@ -165,10 +165,10 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
 
             <div className="pt-6 md:pt-8">
               <PersonSplitCard
-                tag="Graduate Researcher • Medical Computer Vision & DBT"
+                tag="M.Sc. Student • Medical Computer Vision & DBT"
                 description="Designs deep convolutional neural networks and transformer vision architectures for digital breast tomosynthesis (DBT) lesion classification and diagnostic computer vision."
                 name="Eden Koresh"
-                role="M.Sc. Candidate in Biomedical Engineering"
+                role="M.Sc. Student, Biomedical Engineering"
                 department="Building 64, Room 101 • edenkor@post.bgu.ac.il"
                 image="https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/thumbnail-labpic-eden-koresh.jpg?1730368352"
                 office="Building 64, Room 101"
@@ -189,12 +189,12 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         <ScrollReveal asSection style={{ marginBottom: '68px' }}>
           <div style={{ marginBottom: '12px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
-              Bachelor of Science (B.Sc.) Research Assistants
+              B.Sc. Students
             </h2>
           </div>
 
           <PersonSplitCard
-            tag="Undergraduate Researcher • Signal Processing Pipelines"
+            tag="B.Sc. Student • Signal Processing Pipelines"
             description="Supports computational signal processing pipelines, algorithmic optimization, and laboratory research engineering across active BSPLab clinical diagnostics projects."
             name="Roman Reitman"
             role="B.Sc. Student & Research Assistant"

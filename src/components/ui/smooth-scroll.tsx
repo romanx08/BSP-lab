@@ -284,7 +284,7 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                   </ScrollReveal>
                   <ScrollReveal delay={0.16}>
                     <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-                      Our work is carried out by a multidisciplinary team of graduate researchers, doctoral candidates, and research engineers, in close collaboration with clinical staff at partner hospitals and through active participation in the international scientific community.
+                      Our work is carried out by a multidisciplinary team of graduate researchers, doctoral students, and research engineers, in close collaboration with clinical staff at partner hospitals and through active participation in the international scientific community.
                     </p>
                   </ScrollReveal>
                 </div>
