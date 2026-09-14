@@ -5,17 +5,26 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
-import { Plus } from 'lucide-react';
-import { NavProps } from '../types';
+import { NavProps, PageId } from '../types';
 import { BguLogo } from './BguLogo';
+import NavMenu, { NavMenuItem } from './ui/menu-hover-effects';
 
 const easeTransition = [0.16, 1, 0.3, 1] as const;
 
-export const Navbar: React.FC<NavProps> = ({
-  onNavigate,
-  onOpenMenu,
-}) => {
+const NAV_ITEMS: NavMenuItem[] = [
+  { id: 'home', label: 'Home' },
+  { id: 'research', label: 'Research' },
+  { id: 'people', label: 'People' },
+  { id: 'publications', label: 'Publications' },
+  { id: 'open-positions', label: 'Open Positions' },
+  { id: 'media', label: 'In The Media' },
+  { id: 'find-us', label: 'Find Us' },
+];
 
+export const Navbar: React.FC<NavProps> = ({
+  currentPage,
+  onNavigate,
+}) => {
   return (
     <motion.nav
       id="navbar"
@@ -24,9 +33,8 @@ export const Navbar: React.FC<NavProps> = ({
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: easeTransition }}
     >
-      {/* Left Side */}
+      {/* Left: Brand Logo */}
       <div className="nav-left nav-interactive">
-        {/* Logo + Brand */}
         <button
           id="brand-logo"
           className="brand-group"
@@ -47,24 +55,20 @@ export const Navbar: React.FC<NavProps> = ({
           </div>
           <span className="brand-title">BSPLab</span>
         </button>
+      </div>
 
-        {/* Menu Button */}
-        <button
-          id="btn-menu"
-          className="menu-btn"
-          onClick={onOpenMenu}
-          aria-label="Open Navigation Menu"
-        >
-          <div className="menu-circle">
-            <Plus size={10} strokeWidth={4} color="currentColor" />
-          </div>
-          <span className="menu-text">Menu</span>
-        </button>
+      {/* Center: Top Navigation Bar with Hover Effects */}
+      <div className="nav-interactive flex-1 flex justify-center px-2 lg:px-4">
+        <NavMenu
+          items={NAV_ITEMS}
+          activeItem={currentPage}
+          onSelect={(id) => onNavigate(id as PageId)}
+          variant="dark"
+        />
       </div>
 
       {/* Right Side: Ben-Gurion University Emblem */}
-      <div className="nav-right nav-interactive">
-        {/* Ben-Gurion University of the Negev Emblem */}
+      <div className="nav-right nav-interactive flex items-center gap-3">
         <a
           id="bgu-logo-link"
           href="https://www.bgu.ac.il/"

@@ -1,8 +1,19 @@
 import React from 'react';
+import NavMenu from '@/components/ui/menu-hover-effects';
 import { LatestNewsCard, NewsItem } from '@/components/ui/card-11';
 
-// --- MOCK DATA ---
-// Sample data to showcase the component's functionality.
+// --- MENU HOVER EFFECTS DEMO ---
+const DemoOne = () => {
+  return (
+    <div className="flex w-full h-screen justify-center items-center bg-slate-950">
+      <NavMenu />
+    </div>
+  );
+};
+
+export { DemoOne };
+
+// --- LATEST NEWS CARD DEMO ---
 const sampleNewsItems: NewsItem[] = [
   {
     id: 1,
@@ -30,9 +41,6 @@ const sampleNewsItems: NewsItem[] = [
   },
 ];
 
-/**
- * A demo page to display the LatestNewsCard component.
- */
 const LatestNewsCardDemo = () => {
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
