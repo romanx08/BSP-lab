@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Mail, Phone, MapPin, GraduationCap, ArrowUpRight, BookOpen } from 'lucide-react';
+import { X, Mail, Phone, MapPin, GraduationCap, ArrowUpRight, BookOpen, ExternalLink } from 'lucide-react';
 
 export interface TeamMemberContent {
   image: {
@@ -12,20 +12,23 @@ export interface TeamMemberContent {
   };
   name: string;
   role: string;
+  degreeBadge?: string;
   department?: string;
   office?: string;
   phone?: string;
   email?: string;
   focus?: string;
+  shortBio?: string;
   bio?: string;
+  tags?: string[];
 }
 
 export interface TeamCardSettings {
+  layoutVariant?: 'featured' | 'standard';
   cardBackgroundColor?: string;
   cardTextAlign?: 'left' | 'center' | 'right';
   borderRadius?: number;
   padding?: number;
-  cardHeight?: number | string;
   className?: string;
 }
 
@@ -76,26 +79,27 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
     image = { src: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80' },
     name = 'Researcher Name',
     role = 'Biomedical Researcher',
+    degreeBadge,
     department,
     office,
     phone,
     email,
     focus,
+    shortBio,
     bio = '',
+    tags = [],
   }: TeamMemberContent = content;
 
   const {
+    layoutVariant = 'standard',
     cardBackgroundColor = '#071226',
-    cardTextAlign = 'left',
     borderRadius = 14,
-    padding = 16,
-    cardHeight = 340,
     className = '',
   }: TeamCardSettings = cardSettings;
 
   const {
     drawerPosition = 'right',
-    drawerWidth = 480,
+    drawerWidth = 500,
     drawerBackgroundColor = '#040b17',
     textColor = '#f8fafc',
     roleColor = '#00f0ff',
@@ -110,7 +114,6 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
     scholarUrl,
     emailUrl,
     onViewPublications,
-    socialIconColor = '#00f0ff',
     socialIconBackgroundColor = 'rgba(255, 255, 255, 0.08)',
   }: TeamSocialLinks = socialLinks;
 
@@ -152,68 +155,329 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
     return createPortal(children, document.body);
   };
 
+  const isFeatured = layoutVariant === 'featured';
+
   return (
     <>
       {/* --- The Trigger Card --- */}
       <motion.div
-        className={`group relative overflow-hidden cursor-pointer select-none border border-white/10 hover:border-cyan-400/60 transition-all duration-300 shadow-xl ${className}`}
+        className={`group relative overflow-hidden cursor-pointer select-none border border-white/10 hover:border-cyan-400/50 transition-all duration-300 shadow-xl ${className}`}
         style={{
           width: '100%',
-          height: typeof cardHeight === 'number' ? `${cardHeight}px` : cardHeight,
           borderRadius: `${borderRadius}px`,
           backgroundColor: cardBackgroundColor,
         }}
         onHoverStart={() => setIsHovered(true)}
         onHoverEnd={() => setIsHovered(false)}
         onClick={() => setIsOpen(true)}
-        whileTap={{ scale: 0.98 }}
+        whileTap={{ scale: 0.99 }}
       >
-        {/* Member Image with smooth zoom */}
-        <motion.div
-          className="w-full h-full"
-          animate={{ scale: isHovered ? 1.06 : 1 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <img
-            src={imgSrc}
-            alt={name}
-            onError={() => {
-              setImgSrc('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80');
-            }}
-            className="w-full h-full object-cover object-top block"
-          />
-        </motion.div>
+        {isFeatured ? (
+          /* ========================================================================= */
+          /* FEATURED OVERSIZED HERO CARD (HEAD OF LAB / PI)                           */
+          /* ========================================================================= */
+          <div className="flex flex-col md:flex-row items-stretch">
+            {/* Portrait Image Container */}
+            <div className="relative w-full md:w-[280px] lg:w-[320px] min-h-[300px] md:min-h-[360px] overflow-hidden flex-shrink-0 bg-slate-950">
+              <motion.div
+                className="w-full h-full"
+                animate={{ scale: isHovered ? 1.05 : 1 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <img
+                  src={imgSrc}
+                  alt={name}
+                  onError={() => {
+                    setImgSrc('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80');
+                  }}
+                  className="w-full h-full object-cover object-top block"
+                />
+              </motion.div>
+              <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-transparent via-[#071226]/30 to-[#071226] pointer-events-none" />
+              
+              {/* Expand badge overlay */}
+              <div className="absolute top-3 left-3 z-10">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-mono font-semibold bg-cyan-950/80 text-cyan-300 border border-cyan-400/40 backdrop-blur-md">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                  PI &amp; DIRECTOR
+                </span>
+              </div>
+            </div>
 
-        {/* Ambient Darkening Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#020713]/95 via-[#020713]/35 to-transparent pointer-events-none" />
+            {/* Content & Metadata Area */}
+            <div className="flex-1 p-6 md:p-8 flex flex-col justify-between relative">
+              {/* Top Row: Degree badge & Drawer expand button */}
+              <div>
+                <div className="flex items-start justify-between gap-4 mb-2">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-semibold">
+                    {degreeBadge || role}
+                  </span>
+                  <motion.div
+                    className="w-8 h-8 rounded-full bg-white/5 border border-white/15 flex items-center justify-center text-slate-300 group-hover:bg-cyan-400 group-hover:text-slate-950 group-hover:border-cyan-300 transition-colors shadow"
+                    whileHover={{ scale: 1.1 }}
+                    title="View Full Profile Drawer"
+                  >
+                    <ArrowUpRight size={15} />
+                  </motion.div>
+                </div>
 
-        {/* Top-Right Expand Pill Icon */}
-        <div className="absolute top-3 right-3 z-10">
-          <motion.div
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-white group-hover:bg-cyan-400 group-hover:text-slate-950 group-hover:border-cyan-300 transition-colors duration-300 shadow-lg"
-            whileHover={{ scale: 1.1 }}
-          >
-            <ArrowUpRight size={14} />
-          </motion.div>
-        </div>
+                {/* Name */}
+                <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight group-hover:text-cyan-200 transition-colors leading-tight">
+                  {name}
+                </h3>
+                <div className="text-xs sm:text-sm font-semibold text-cyan-300/90 mt-1 uppercase tracking-wide">
+                  {role}
+                </div>
+                {department && (
+                  <div className="text-xs text-slate-400 mt-1">
+                    {department}
+                  </div>
+                )}
 
-        {/* Card Labels (Bottom) */}
-        <div
-          className="absolute bottom-0 left-0 right-0 flex flex-col justify-end pointer-events-none z-10"
-          style={{ padding: `${padding}px`, textAlign: cardTextAlign }}
-        >
-          <span className="text-[14px] sm:text-[15px] font-bold text-white leading-tight drop-shadow-md tracking-tight group-hover:text-cyan-200 transition-colors line-clamp-1">
-            {name}
-          </span>
-          <span className="text-[10px] sm:text-[11px] font-semibold text-cyan-400 uppercase tracking-wider mt-1 drop-shadow line-clamp-1">
-            {role}
-          </span>
-          {department && (
-            <span className="text-[9.5px] sm:text-[10px] text-slate-300/80 line-clamp-1 mt-0.5">
-              {department}
-            </span>
-          )}
-        </div>
+                {/* Office & Contact Strip */}
+                {(office || phone || email) && (
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-300 mt-3 pt-3 border-t border-white/10">
+                    {office && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin size={13} className="text-cyan-400" />
+                        <span>{office}</span>
+                      </span>
+                    )}
+                    {phone && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Phone size={13} className="text-cyan-400" />
+                        <span>{phone}</span>
+                      </span>
+                    )}
+                    {email && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Mail size={13} className="text-cyan-400" />
+                        <span className="text-sky-300">{email}</span>
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {/* Short Bio Synopsis */}
+                {shortBio && (
+                  <p className="text-xs sm:text-sm text-slate-300/95 leading-relaxed mt-3.5 mb-4">
+                    {shortBio}
+                  </p>
+                )}
+
+                {/* Discipline Tags */}
+                {tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 my-3">
+                    {tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-[11px] font-medium bg-cyan-950/50 text-cyan-300 border border-cyan-800/40 px-2.5 py-0.5 rounded-md"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Bottom Action Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 mt-2 border-t border-white/10">
+                {/* Direct Action Icons */}
+                <div className="flex items-center gap-2 flex-wrap">
+                  {scholarUrl && (
+                    <a
+                      href={scholarUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-white text-xs font-medium transition-colors"
+                      title="Google Scholar Profile"
+                    >
+                      <GraduationCap size={14} className="text-cyan-400" />
+                      <span>Scholar</span>
+                      <ExternalLink size={11} className="text-slate-400" />
+                    </a>
+                  )}
+
+                  {linkedinUrl && (
+                    <a
+                      href={linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-white text-xs font-medium transition-colors"
+                      title="LinkedIn Profile"
+                    >
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                        <rect x="2" y="9" width="4" height="12" />
+                        <circle cx="4" cy="4" r="2" />
+                      </svg>
+                      <span>LinkedIn</span>
+                    </a>
+                  )}
+
+                  {effectiveEmailUrl && (
+                    <a
+                      href={effectiveEmailUrl}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-white text-xs font-medium transition-colors"
+                      title="Send Direct Email"
+                    >
+                      <Mail size={13} className="text-cyan-400" />
+                      <span>Email</span>
+                    </a>
+                  )}
+
+                  {onViewPublications && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onViewPublications();
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-400/40 text-cyan-300 text-xs font-semibold transition-colors cursor-pointer"
+                      title="Browse Lab Publications"
+                    >
+                      <BookOpen size={13} />
+                      <span>Publications</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* Open Full Profile Drawer Prompt */}
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 group-hover:text-cyan-300 transition-colors">
+                  <span>View Full Profile</span>
+                  <ArrowUpRight size={13} />
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* ========================================================================= */
+          /* STANDARD HIGH-FIDELITY CARD (PH.D., M.SC., B.SC.)                         */
+          /* ========================================================================= */
+          <div className="flex flex-col sm:flex-row items-stretch h-full">
+            {/* Portrait Image (Split Left on sm screens) */}
+            <div className="relative w-full sm:w-[170px] md:w-[190px] min-h-[220px] sm:min-h-[260px] overflow-hidden flex-shrink-0 bg-slate-950">
+              <motion.div
+                className="w-full h-full"
+                animate={{ scale: isHovered ? 1.05 : 1 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <img
+                  src={imgSrc}
+                  alt={name}
+                  onError={() => {
+                    setImgSrc('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80');
+                  }}
+                  className="w-full h-full object-cover object-top block"
+                />
+              </motion.div>
+              <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-transparent via-[#071226]/20 to-[#071226] pointer-events-none" />
+              
+              {/* Expand pill button */}
+              <div className="absolute top-3 right-3 sm:hidden z-10">
+                <div className="w-7 h-7 rounded-full bg-black/60 border border-white/20 flex items-center justify-center text-white">
+                  <ArrowUpRight size={13} />
+                </div>
+              </div>
+            </div>
+
+            {/* Content Body */}
+            <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                {/* Degree Tier Label */}
+                <div className="flex items-start justify-between gap-2 mb-1">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-semibold line-clamp-1">
+                    {degreeBadge || role}
+                  </span>
+                  <div className="hidden sm:flex w-6 h-6 rounded-full bg-white/5 border border-white/10 items-center justify-center text-slate-400 group-hover:bg-cyan-400 group-hover:text-slate-950 group-hover:border-cyan-300 transition-colors shadow">
+                    <ArrowUpRight size={13} />
+                  </div>
+                </div>
+
+                {/* Name */}
+                <h4 className="text-lg sm:text-xl font-bold text-white tracking-tight group-hover:text-cyan-200 transition-colors leading-tight">
+                  {name}
+                </h4>
+                <div className="text-xs font-semibold text-cyan-300/80 mt-0.5 uppercase tracking-wide line-clamp-1">
+                  {role}
+                </div>
+                {department && (
+                  <div className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">
+                    {department}
+                  </div>
+                )}
+
+                {/* Short Bio Synopsis */}
+                {shortBio && (
+                  <p className="text-xs text-slate-300/90 leading-relaxed mt-2.5 line-clamp-3">
+                    {shortBio}
+                  </p>
+                )}
+
+                {/* Discipline Tags */}
+                {tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mt-3">
+                    {tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-[10.5px] font-medium bg-cyan-950/40 text-cyan-300/90 border border-cyan-800/30 px-2 py-0.5 rounded"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Bottom Social & Detail Row */}
+              <div className="flex items-center justify-between gap-2 pt-3.5 mt-3 border-t border-white/10">
+                <div className="flex items-center gap-2">
+                  {linkedinUrl && (
+                    <a
+                      href={linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="p-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-slate-300 hover:text-white transition-colors"
+                      title="LinkedIn Profile"
+                    >
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                        <rect x="2" y="9" width="4" height="12" />
+                        <circle cx="4" cy="4" r="2" />
+                      </svg>
+                    </a>
+                  )}
+
+                  {effectiveEmailUrl && (
+                    <a
+                      href={effectiveEmailUrl}
+                      onClick={(e) => e.stopPropagation()}
+                      className="p-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-slate-300 hover:text-white transition-colors"
+                      title="Send Direct Email"
+                    >
+                      <Mail size={12} className="text-cyan-400" />
+                    </a>
+                  )}
+
+                  {office && (
+                    <span className="text-[11px] text-slate-400 inline-flex items-center gap-1">
+                      <MapPin size={11} className="text-cyan-400" />
+                      <span className="line-clamp-1">{office}</span>
+                    </span>
+                  )}
+                </div>
+
+                <span className="text-[11.5px] font-semibold text-cyan-400 group-hover:text-cyan-300 transition-colors">
+                  View Profile &rarr;
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
       </motion.div>
 
       {/* --- Slide-Out Drawer --- */}
@@ -459,7 +723,7 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                           marginBottom: 6,
                         }}
                       >
-                        Biography & Research
+                        Biography &amp; Research
                       </div>
                       <p
                         style={{
@@ -473,6 +737,41 @@ export const TeamCardDrawer: React.FC<TeamCardDrawerProps> = ({
                       >
                         {bio}
                       </p>
+                    </div>
+                  )}
+
+                  {/* Discipline Tags in Drawer */}
+                  {tags.length > 0 && (
+                    <div>
+                      <div
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 600,
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.08em',
+                          color: 'rgba(255, 255, 255, 0.5)',
+                          marginBottom: 6,
+                        }}
+                      >
+                        Key Disciplines &amp; Methodologies
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                        {tags.map((tag) => (
+                          <span
+                            key={tag}
+                            style={{
+                              fontSize: 11,
+                              backgroundColor: 'rgba(0, 240, 255, 0.08)',
+                              color: '#67e8f9',
+                              border: '1px solid rgba(0, 240, 255, 0.25)',
+                              padding: '3px 8px',
+                              borderRadius: 4,
+                            }}
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   )}
 

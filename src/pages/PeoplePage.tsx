@@ -8,6 +8,10 @@ import { motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
+  ShieldCheck,
+  GraduationCap,
+  Sparkles,
+  Layers,
 } from 'lucide-react';
 import { PageId } from '../types';
 import {
@@ -16,7 +20,7 @@ import {
   PAST_STUDENTS_BSC,
   LAB_PHOTOS,
 } from '../data/peopleData';
-import { TeamCardDrawer } from '../components/ui/team-card-drawer';
+import { TeamCardDrawer, TeamCardDrawerProps } from '../components/ui/team-card-drawer';
 import { ImageAutoSlider } from '../components/ui/image-auto-slider';
 import { HeroSequence, ScrollReveal, heroItemVariants } from '../lib/motion';
 
@@ -27,47 +31,66 @@ interface PeoplePageProps {
 }
 
 export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
-  const SPOTLIGHT_MEMBERS = [
-    {
-      content: {
-        image: {
-          src: 'https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/8251365_2.jpg',
-          alt: 'Prof. Yaniv Zigel',
-        },
-        name: 'Prof. Yaniv Zigel',
-        role: 'HEAD OF LAB • PI',
-        department: 'Dept. of Biomedical Engineering, Ben-Gurion University',
-        office: 'Building 64, Room 104',
-        phone: '08-6428372',
-        email: 'yaniv@bgu.ac.il',
-        focus: 'Biomedical Signal Processing, Acoustic Biosignals, Sleep Apnea (OSA) Diagnosis, Cardiac Electrophysiology (ECG), Fall Detection & Speech Analysis',
-        bio: 'Associate Professor and Head of the Biomedical Signal Processing Research Laboratory (BSPLab) at Ben-Gurion University of the Negev. Directs cutting-edge clinical signal processing and pattern recognition systems developed in partnership with Soroka University Medical Center, Tel Aviv University, and medical industry leaders.',
+  // 1. Principal Investigator (Head of Lab)
+  const HEAD_OF_LAB: TeamCardDrawerProps = {
+    content: {
+      image: {
+        src: 'https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/8251365_2.jpg',
+        alt: 'Prof. Yaniv Zigel',
       },
-      socialLinks: {
-        linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
-        scholarUrl: 'https://scholar.google.com/citations?user=K_27U3IAAAAJ',
-        onViewPublications: () => onNavigate('publications'),
-      },
+      name: 'Prof. Yaniv Zigel',
+      role: 'Head of Lab • Principal Investigator',
+      degreeBadge: 'HEAD OF LABORATORY • PRINCIPAL INVESTIGATOR',
+      department: 'Department of Biomedical Engineering, Ben-Gurion University of the Negev',
+      office: 'Building 64, Room 104',
+      phone: '08-6428372',
+      email: 'yaniv@bgu.ac.il',
+      shortBio: 'Associate Professor and Director of the Biomedical Signal Processing Research Laboratory (BSPLab). Leading clinical translation in physiological computing, acoustic AI, and cardiovascular diagnostics with Soroka University Medical Center and medical technology partners.',
+      bio: 'Associate Professor and Head of the Biomedical Signal Processing Research Laboratory (BSPLab) at Ben-Gurion University of the Negev. Directs cutting-edge clinical signal processing and pattern recognition systems developed in partnership with Soroka University Medical Center, Tel Aviv University, and medical industry leaders.',
+      focus: 'Biomedical Signal Processing, Acoustic Biosignals, Sleep Apnea (OSA) Diagnosis, Cardiac Electrophysiology (ECG), Fall Detection & Speech Analysis',
+      tags: ['Physiological Computing', 'Signal Processing', 'Sleep Apnea (OSA)', 'Cardiac ECG', 'Acoustic AI', 'Clinical ML'],
     },
-    {
-      content: {
-        image: {
-          src: 'https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/1356131473_2.jpg?1730368101',
-          alt: 'Nir Iakoby',
-        },
-        name: 'Nir Iakoby',
-        role: 'PH.D. RESEARCHER',
-        department: 'Dept. of Biomedical Engineering, BGU',
-        office: 'Building 64, Room 103',
-        phone: '08-6428374',
-        email: 'iakoby@post.bgu.ac.il',
-        focus: 'Biomedical Signal Processing, Acoustic Biosignals, Cough & Respiratory Audio AI Diagnostics',
-        bio: 'Doctoral researcher in biomedical engineering developing advanced acoustic and respiratory signal processing algorithms for clinical diagnostics, cough classification, and real-time healthcare monitoring.',
-      },
-      socialLinks: {
-        linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
-      },
+    socialLinks: {
+      linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
+      scholarUrl: 'https://scholar.google.com/citations?user=K_27U3IAAAAJ',
+      onViewPublications: () => onNavigate('publications'),
     },
+    cardSettings: {
+      layoutVariant: 'featured',
+      borderRadius: 16,
+    },
+  };
+
+  // 2. Doctoral Candidate (Ph.D.)
+  const PHD_RESEARCHER: TeamCardDrawerProps = {
+    content: {
+      image: {
+        src: 'https://bsplab.weebly.com/uploads/1/4/1/1/141107438/published/1356131473_2.jpg?1730368101',
+        alt: 'Nir Iakoby',
+      },
+      name: 'Nir Iakoby',
+      role: 'Ph.D. Researcher',
+      degreeBadge: 'DOCTORAL CANDIDATE • PH.D.',
+      department: 'Department of Biomedical Engineering, BGU',
+      office: 'Building 64, Room 103',
+      phone: '08-6428374',
+      email: 'iakoby@post.bgu.ac.il',
+      shortBio: 'Developing advanced acoustic and respiratory audio signal processing algorithms for clinical diagnostics, cough classification, and real-time healthcare monitoring.',
+      bio: 'Doctoral researcher in biomedical engineering developing advanced acoustic and respiratory signal processing algorithms for clinical diagnostics, cough classification, and real-time healthcare monitoring.',
+      focus: 'Biomedical Signal Processing, Acoustic Biosignals, Cough & Respiratory Audio AI Diagnostics',
+      tags: ['Acoustic AI', 'Respiratory Audio', 'Cough Classification', 'Clinical Signal Processing'],
+    },
+    socialLinks: {
+      linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
+    },
+    cardSettings: {
+      layoutVariant: 'standard',
+      borderRadius: 14,
+    },
+  };
+
+  // 3. Graduate Researchers (M.Sc.)
+  const MSC_RESEARCHERS: TeamCardDrawerProps[] = [
     {
       content: {
         image: {
@@ -75,14 +98,21 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
           alt: 'Tal Hefer Malichi',
         },
         name: 'Tal Hefer Malichi',
-        role: 'M.SC. RESEARCHER',
-        department: 'Dept. of Biomedical Engineering, BGU',
-        office: 'Building 64',
-        focus: 'EEG Interictal Epileptiform Discharge (IED) Detection, Critical Brain Dynamics & Neuronal Avalanches',
+        role: 'M.Sc. Researcher',
+        degreeBadge: 'GRADUATE RESEARCHER • M.SC.',
+        department: 'Department of Biomedical Engineering, BGU',
+        office: 'Building 64 • Ichilov Hospital',
+        shortBio: 'Detecting interictal epileptiform discharges (IEDs) in scalp EEG signals by integrating clinician-seeded template matching with neuronal avalanches and critical brain dynamics.',
         bio: 'I am an M.Sc. student co-supervised by Prof. Yaniv Zigel and Prof. Oren Shriki, in collaboration with Ichilov Hospital. My research centers on identifying interictal epileptiform discharges (IEDs) in scalp EEG signals. To address inter-subject variability, we integrate personalized clinician-seeded template matching with measures of critical brain dynamics (neuronal avalanches), aiming to provide an interpretable, high-precision decision-support tool for clinical epilepsy management.',
+        focus: 'EEG Interictal Epileptiform Discharge (IED) Detection, Critical Brain Dynamics & Neuronal Avalanches',
+        tags: ['Epilepsy EEG', 'Critical Dynamics', 'Neuronal Avalanches', 'Decision Support'],
       },
       socialLinks: {
         linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
+      },
+      cardSettings: {
+        layoutVariant: 'standard',
+        borderRadius: 14,
       },
     },
     {
@@ -92,35 +122,51 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
           alt: 'Eden Koresh',
         },
         name: 'Eden Koresh',
-        role: 'M.SC. RESEARCHER',
-        department: 'Dept. of Biomedical Engineering, BGU',
+        role: 'M.Sc. Researcher',
+        degreeBadge: 'GRADUATE RESEARCHER • M.SC.',
+        department: 'Department of Biomedical Engineering, BGU',
         office: 'Building 64, Room 101',
         email: 'edenkor@post.bgu.ac.il',
-        focus: 'Medical Computer Vision, Breast Cancer Detection & Deep Learning Models',
+        shortBio: 'Developing deep convolutional and transformer architectures for digital breast tomosynthesis (DBT) lesion classification and medical computer vision.',
         bio: 'Working on deep convolutional and transformer-based neural network architectures for digital breast tomosynthesis (DBT) lesion classification.',
+        focus: 'Medical Computer Vision, Breast Cancer Detection & Deep Learning Models',
+        tags: ['Medical Vision', 'Deep Learning', 'DBT Imaging', 'Lesion Detection'],
       },
       socialLinks: {
         linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
       },
-    },
-    {
-      content: {
-        image: {
-          src: '/images/people/roman-reitman.png',
-          alt: 'Roman Reitman',
-        },
-        name: 'Roman Reitman',
-        role: 'B.SC. RESEARCH ASSISTANT',
-        department: 'Dept. of Biomedical Engineering, BGU',
-        office: 'Building 64, Room 103',
-        focus: 'Biomedical Signal Processing & Research Engineering',
-        bio: 'B.Sc. student and research assistant at the Biomedical Signal Processing Research Lab (BSPLab), supporting computational pipelines, signal processing development, and laboratory research engineering.',
-      },
-      socialLinks: {
-        linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
+      cardSettings: {
+        layoutVariant: 'standard',
+        borderRadius: 14,
       },
     },
   ];
+
+  // 4. Undergraduate Research Assistant (B.Sc.)
+  const BSC_RESEARCHER: TeamCardDrawerProps = {
+    content: {
+      image: {
+        src: '/images/people/roman-reitman.png',
+        alt: 'Roman Reitman',
+      },
+      name: 'Roman Reitman',
+      role: 'B.Sc. Research Assistant',
+      degreeBadge: 'RESEARCH ASSISTANT • B.SC.',
+      department: 'Department of Biomedical Engineering, BGU',
+      office: 'Building 64, Room 103',
+      shortBio: 'Supporting computational research pipelines, biomedical signal processing algorithms, and laboratory engineering across active clinical diagnostics projects.',
+      bio: 'B.Sc. student and research assistant at the Biomedical Signal Processing Research Lab (BSPLab), supporting computational pipelines, signal processing development, and laboratory research engineering.',
+      focus: 'Biomedical Signal Processing & Research Engineering',
+      tags: ['Signal Processing', 'Biosignals', 'Research Engineering', 'Data Pipelines'],
+    },
+    socialLinks: {
+      linkedinUrl: 'https://www.linkedin.com/school/ben-gurion-university-of-the-negev/',
+    },
+    cardSettings: {
+      layoutVariant: 'standard',
+      borderRadius: 14,
+    },
+  };
 
   const filteredPostDocAlumni = PAST_STUDENTS_POSTDOC_PHD;
   const filteredMScAlumni = PAST_STUDENTS_MSC;
@@ -131,7 +177,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
 
   return (
     <div className="page-wrapper subpage-wrapper">
-      <div className="subpage-content" style={{ maxWidth: '960px', margin: '0 auto', width: '100%' }}>
+      <div className="subpage-content" style={{ maxWidth: '1040px', margin: '0 auto', width: '100%' }}>
         {/* Choreographed Editorial Hero Sequence */}
         <HeroSequence>
           {/* Breadcrumbs */}
@@ -155,7 +201,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* ========================================================================= */}
         {/* LABORATORY LIFE & MOMENTS AUTO-SLIDER                                     */}
         {/* ========================================================================= */}
-        <ScrollReveal asSection style={{ marginBottom: '48px' }}>
+        <ScrollReveal asSection style={{ marginBottom: '52px' }}>
           <div style={{ marginBottom: '16px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               Laboratory Life &amp; Moments
@@ -173,41 +219,124 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         </ScrollReveal>
 
         {/* ========================================================================= */}
-        {/* RESEARCH TEAM SPOTLIGHT (TEAM CARD DRAWER)                                */}
+        {/* 1. HEAD OF THE LABORATORY (PROMINENT OVERSIZED CARD)                       */}
         {/* ========================================================================= */}
-        <ScrollReveal style={{ marginBottom: '56px' }}>
-          <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '8px' }}>
+        <ScrollReveal asSection style={{ marginBottom: '52px' }}>
+          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '8px' }}>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
-                Research Team Spotlight
+              <div className="flex items-center gap-2 mb-1">
+                <ShieldCheck size={16} className="text-cyan-400" />
+                <span className="text-[11px] font-mono text-cyan-400 font-semibold tracking-wider uppercase">
+                  Laboratory Direction
+                </span>
+              </div>
+              <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                Head of the Laboratory
               </h2>
-              <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
-                Click any researcher card to view their profile, research focus, and contact details
-              </p>
             </div>
-            <span className="text-[11px] font-mono text-cyan-400 bg-cyan-950/40 border border-cyan-800/40 px-2.5 py-1 rounded-full">
-              5 Core Members
+            <span className="text-[11px] font-mono text-cyan-300 bg-cyan-950/60 border border-cyan-800/50 px-2.5 py-1 rounded-full">
+              Principal Investigator
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {SPOTLIGHT_MEMBERS.map((member) => (
+          <TeamCardDrawer
+            content={HEAD_OF_LAB.content}
+            socialLinks={HEAD_OF_LAB.socialLinks}
+            cardSettings={HEAD_OF_LAB.cardSettings}
+          />
+        </ScrollReveal>
+
+        {/* ========================================================================= */}
+        {/* 2. DOCTORAL RESEARCHERS (PH.D.)                                           */}
+        {/* ========================================================================= */}
+        <ScrollReveal asSection style={{ marginBottom: '52px' }}>
+          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '8px' }}>
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <GraduationCap size={16} className="text-cyan-400" />
+                <span className="text-[11px] font-mono text-cyan-400 font-semibold tracking-wider uppercase">
+                  Doctoral Program
+                </span>
+              </div>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+                Doctoral Researchers (Ph.D.)
+              </h2>
+            </div>
+            <span className="text-[11px] font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
+              1 Ph.D. Candidate
+            </span>
+          </div>
+
+          <TeamCardDrawer
+            content={PHD_RESEARCHER.content}
+            socialLinks={PHD_RESEARCHER.socialLinks}
+            cardSettings={PHD_RESEARCHER.cardSettings}
+          />
+        </ScrollReveal>
+
+        {/* ========================================================================= */}
+        {/* 3. MASTER OF SCIENCE (M.SC.) RESEARCHERS                                  */}
+        {/* ========================================================================= */}
+        <ScrollReveal asSection style={{ marginBottom: '52px' }}>
+          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '8px' }}>
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <Sparkles size={16} className="text-cyan-400" />
+                <span className="text-[11px] font-mono text-cyan-400 font-semibold tracking-wider uppercase">
+                  Graduate Program
+                </span>
+              </div>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+                Master of Science (M.Sc.) Researchers
+              </h2>
+            </div>
+            <span className="text-[11px] font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
+              2 M.Sc. Candidates
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+            {MSC_RESEARCHERS.map((member) => (
               <TeamCardDrawer
-                key={member.content.name}
+                key={member.content?.name}
                 content={member.content}
                 socialLinks={member.socialLinks}
-                cardSettings={{
-                  cardHeight: 340,
-                  borderRadius: 14,
-                  padding: 16,
-                }}
+                cardSettings={member.cardSettings}
               />
             ))}
           </div>
         </ScrollReveal>
 
         {/* ========================================================================= */}
-        {/* ALUMNI & PAST GRADUATES NETWORK                                           */}
+        {/* 4. BACHELOR OF SCIENCE (B.SC.) RESEARCH ASSISTANTS                        */}
+        {/* ========================================================================= */}
+        <ScrollReveal asSection style={{ marginBottom: '56px' }}>
+          <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '8px' }}>
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <Layers size={16} className="text-cyan-400" />
+                <span className="text-[11px] font-mono text-cyan-400 font-semibold tracking-wider uppercase">
+                  Undergraduate Research
+                </span>
+              </div>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+                Bachelor of Science (B.Sc.) Research Assistants
+              </h2>
+            </div>
+            <span className="text-[11px] font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
+              1 B.Sc. Assistant
+            </span>
+          </div>
+
+          <TeamCardDrawer
+            content={BSC_RESEARCHER.content}
+            socialLinks={BSC_RESEARCHER.socialLinks}
+            cardSettings={BSC_RESEARCHER.cardSettings}
+          />
+        </ScrollReveal>
+
+        {/* ========================================================================= */}
+        {/* 5. ALUMNI & PAST GRADUATES NETWORK                                        */}
         {/* ========================================================================= */}
         {(filteredPostDocAlumni.length > 0 || filteredMScAlumni.length > 0 || filteredBScAlumni.length > 0) && (
           <section style={{ marginBottom: '64px' }}>
