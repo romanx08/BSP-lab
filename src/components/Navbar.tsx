@@ -75,7 +75,7 @@ export const Navbar: React.FC<NavProps> = ({
       <div className="nav-right nav-interactive flex items-center gap-3">
         <a
           id="bgu-logo-link"
-          href="https://www.bgu.ac.il/"
+          href="https://www.bgu.ac.il/en/"
           target="_blank"
           rel="noopener noreferrer"
           className="bgu-seal-btn"
