@@ -1,3 +1,4 @@
+import { BspPulseLogo } from './BspPulseLogo';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -106,16 +107,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
               }}
             >
               <div className="brand-icon-wrapper">
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 40 40"
-                  style={{ transform: 'rotate(-35deg)' }}
-                  fill="currentColor"
-                >
-                  <rect x="8" y="12" width="8" height="16" rx="4" fill="currentColor" />
-                  <rect x="24" y="12" width="8" height="16" rx="4" fill="currentColor" />
-                </svg>
+                <BspPulseLogo size={24} />
               </div>
               <span style={{ fontWeight: 600, fontSize: '15px', letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
                 BSPLab

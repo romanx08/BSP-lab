@@ -1,3 +1,4 @@
+import { BspPulseLogo } from './BspPulseLogo';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -37,21 +38,12 @@ export const Navbar: React.FC<NavProps> = ({
       <div className="nav-left nav-interactive">
         <button
           id="brand-logo"
-          className="brand-group"
+          className="brand-group group"
           onClick={() => onNavigate('home')}
           aria-label="BSPLab Home"
         >
-          <div className="brand-icon-wrapper">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 40 40"
-              style={{ transform: 'rotate(-35deg)' }}
-              fill="currentColor"
-            >
-              <rect x="8" y="12" width="8" height="16" rx="4" fill="currentColor" />
-              <rect x="24" y="12" width="8" height="16" rx="4" fill="currentColor" />
-            </svg>
+          <div className="brand-icon-wrapper group-hover:scale-105 transition-transform duration-300">
+            <BspPulseLogo size={28} />
           </div>
           <span className="brand-title">BSPLab</span>
         </button>
