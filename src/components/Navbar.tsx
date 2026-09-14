@@ -38,19 +38,31 @@ export const Navbar: React.FC<NavProps> = ({
       <div className="nav-left nav-interactive">
         <button
           id="brand-logo"
-          className="brand-group group"
+          className="brand-group group flex items-center"
           onClick={() => onNavigate('home')}
           aria-label="BSPLab Home"
         >
-          <div className="brand-icon-wrapper group-hover:scale-105 transition-transform duration-300">
-            <BspPulseLogo size={28} />
+          {/* Phone scale: Full Logo (Pulse + BSP Lab) */}
+          <div className="block md:hidden py-1">
+            <img
+              src="/images/bsp-full-logo.png?v=1"
+              alt="BSP Lab Logo"
+              className="h-9 sm:h-10 w-auto object-contain drop-shadow-[0_0_8px_rgba(254,76,11,0.35)] transition-transform duration-300 group-hover:scale-105"
+            />
           </div>
-          <span className="brand-title">BSPLab</span>
+
+          {/* Desktop scale: Pulse icon + BSPLab text */}
+          <div className="hidden md:flex items-center gap-2">
+            <div className="brand-icon-wrapper group-hover:scale-105 transition-transform duration-300">
+              <BspPulseLogo size={28} />
+            </div>
+            <span className="brand-title">BSPLab</span>
+          </div>
         </button>
       </div>
 
       {/* Center: Top Navigation Bar with Hover Effects */}
-      <div className="nav-interactive flex-1 flex justify-center px-2 lg:px-4">
+      <div className="nav-interactive flex-1 flex justify-end md:justify-center px-2 lg:px-4">
         <NavMenu
           items={NAV_ITEMS}
           activeItem={currentPage}
