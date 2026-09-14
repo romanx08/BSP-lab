@@ -3589,39 +3589,21 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Interactive Alumni & Co-Supervised Roster */
+/* Alumni & Co-Supervised Roster */
 .alumni-interactive-item {
   position: relative;
   display: flex;
   flex-direction: column;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
   cursor: default;
   padding: 4px 0;
 }
 
-.alumni-interactive-item:hover {
-  transform: translateX(4px);
-}
-
 .alumni-interactive-item .alumni-name {
-  transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.alumni-interactive-item:hover .alumni-name {
-  color: #0284c7; /* Primary editorial cyan-blue accent */
-}
-
-.alumni-interactive-item .alumni-meta {
-  transition: opacity 0.2s ease, color 0.2s ease;
+  color: var(--text-primary);
 }
 
 .alumni-interactive-item .alumni-meta {
   color: var(--text-muted);
-}
-
-.alumni-interactive-item:hover .alumni-meta {
-  opacity: 0.9;
-  color: var(--text-secondary);
 }
 
 /* ========================================================================== */
@@ -3950,17 +3932,14 @@ h1, h2, h3, h4, h5, h6 {
   stroke: var(--btn-primary-text) !important;
 }
 
-/* 4. Title Hover States in Dark Mode: Light Readable Accent / Light Gray */
-[data-theme="dark"] h1:hover, [data-theme="dark"] h2:hover, [data-theme="dark"] h3:hover,
-[data-theme="dark"] h4:hover, [data-theme="dark"] h5:hover, [data-theme="dark"] h6:hover,
-.dark h1:hover, .dark h2:hover, .dark h3:hover, .dark h4:hover, .dark h5:hover, .dark h6:hover,
+/* 4. Title Hover States in Dark Mode: Only for Titles Inside Clickable Links or Buttons */
 [data-theme="dark"] a:hover h1, [data-theme="dark"] a:hover h2, [data-theme="dark"] a:hover h3,
 [data-theme="dark"] a:hover h4, [data-theme="dark"] a:hover h5, [data-theme="dark"] a:hover h6,
 .dark a:hover h1, .dark a:hover h2, .dark a:hover h3, .dark a:hover h4, .dark a:hover h5, .dark a:hover h6,
 [data-theme="dark"] a:hover [class*="title"], .dark a:hover [class*="title"],
 [data-theme="dark"] a:hover [class*="headline"], .dark a:hover [class*="headline"],
-[data-theme="dark"] .alumni-interactive-item:hover .alumni-name,
-.dark .alumni-interactive-item:hover .alumni-name {
+[data-theme="dark"] button:hover [class*="title"], .dark button:hover [class*="title"],
+[data-theme="dark"] button:hover [class*="headline"], .dark button:hover [class*="headline"] {
   color: var(--title-hover-color, #93c5fd) !important;
 }
 
