@@ -449,7 +449,7 @@ export const ALL_PUBLICATIONS: PublicationItem[] = [
     "fullCitation": "E. Dafna , A. Tarasiuk, Y. Zigel , \"Sleep Staging using Nocturnal Sound Analysis,\" accepted for publication, Nature: Scientific Reports , 2018.",
     "highlight": "",
     "topic": "sleep",
-    "externalLink": null,
+    "externalLink": "https://doi.org/10.1038/s41598-018-31748-0",
     "indexInSection": 24,
     "htmlCitation": "<u>E. Dafna</u>, A. Tarasiuk, <strong>Y. Zigel</strong>, \"Sleep Staging using Nocturnal Sound Analysis,\" accepted for publication, <em>Nature: Scientific Reports</em>, 2018."
   },
@@ -479,7 +479,7 @@ export const ALL_PUBLICATIONS: PublicationItem[] = [
     "fullCitation": "M. Eni , I. Dinstein, M. Ilan, I. Menashe, G. Meiri, Y. Zigel , \"Estimating Autism Severity in Young Children from Speech Signals Using a Deep Neural Network,\" IEEE Access , Vol. 8, 2020. Special Section on Emerging Deep Learning Theories and Methods for Biomedical Engineering.",
     "highlight": "",
     "topic": "speech",
-    "externalLink": null,
+    "externalLink": "https://doi.org/10.1109/ACCESS.2020.3012532",
     "indexInSection": 26,
     "htmlCitation": "<u>M. Eni</u>, I. Dinstein, M. Ilan, I. Menashe, G. Meiri, <strong>Y. Zigel</strong>, \"Estimating Autism Severity in Young Children from Speech Signals Using a Deep Neural Network,\" <em>IEEE Access</em>, Vol. 8, 2020.<br/><strong><em>Special Section on Emerging Deep Learning Theories and Methods for Biomedical Engineering.</em></strong>"
   },
@@ -554,7 +554,7 @@ export const ALL_PUBLICATIONS: PublicationItem[] = [
     "fullCitation": "Kassis, I. , Lederman, D., Ben-Arie, G. et al. \"Detection of breast cancer in digital breast tomosynthesis with vision transformers\". Sci Rep 14 , 22149 (2024).",
     "highlight": "",
     "topic": "imaging",
-    "externalLink": null,
+    "externalLink": "https://doi.org/10.1038/s41598-024-72707-2",
     "indexInSection": 31,
     "htmlCitation": "<span><u>Kassis, I.</u>, Lederman, D., Ben-Arie, G. </span><em>et al.</em><span> \"Detection of breast cancer in digital breast tomosynthesis with vision transformers\". </span><em>Sci Rep</em><span>14</span><span>, 22149 (2024).</span>"
   },

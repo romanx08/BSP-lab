@@ -9,6 +9,7 @@ export interface Category {
   subtitle?: string;
   icon?: React.ReactNode;
   onClick?: () => void;
+  href?: string;
   featured?: boolean;
 }
 
@@ -29,6 +30,14 @@ export const CategoryList = ({
   className,
 }: CategoryListProps) => {
   const [hoveredItem, setHoveredItem] = useState<string | number | null>(null);
+
+  const handleItemClick = (category: Category) => {
+    if (category.onClick) {
+      category.onClick();
+    } else if (category.href) {
+      window.open(category.href, '_blank', 'noopener,noreferrer');
+    }
+  };
 
   return (
     <div className={cn("w-full bg-background text-foreground p-8", className)}>
@@ -54,7 +63,7 @@ export const CategoryList = ({
               className="relative group"
               onMouseEnter={() => setHoveredItem(category.id)}
               onMouseLeave={() => setHoveredItem(null)}
-              onClick={category.onClick}
+              onClick={() => handleItemClick(category)}
             >
               <div
                 className={cn(
