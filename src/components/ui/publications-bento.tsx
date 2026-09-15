@@ -69,7 +69,7 @@ export const PublicationsBento: React.FC<PublicationsBentoProps> = ({ onNavigate
       </ScrollReveal>
 
       {/* Bottom Catalog Banner */}
-      <div className="max-w-4xl mx-auto px-8 pb-16 sm:pb-20">
+      <div className="max-w-6xl mx-auto px-8 pb-16 sm:pb-20">
         <ScrollReveal delay={0.2}>
           <div className="p-5 sm:p-6 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">

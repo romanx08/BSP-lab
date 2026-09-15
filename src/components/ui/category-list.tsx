@@ -20,6 +20,7 @@ export interface CategoryListProps {
   categories: Category[];
   headerIcon?: React.ReactNode;
   className?: string;
+  containerClassName?: string;
 }
 
 export const CategoryList = ({
@@ -28,6 +29,7 @@ export const CategoryList = ({
   categories,
   headerIcon,
   className,
+  containerClassName,
 }: CategoryListProps) => {
   const [hoveredItem, setHoveredItem] = useState<string | number | null>(null);
 
@@ -41,11 +43,11 @@ export const CategoryList = ({
 
   return (
     <div className={cn("w-full bg-background text-foreground p-8", className)}>
-      <div className="max-w-4xl mx-auto">
+      <div className={cn("max-w-6xl mx-auto w-full", containerClassName)}>
         {/* Header Section */}
         <div className="text-center mb-12 md:mb-16">
           {headerIcon && (
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-primary/80 to-primary mb-6 text-primary-foreground">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-primary/80 to-primary mb-6 text-primary-foreground shadow-sm">
               {headerIcon}
             </div>
           )}
@@ -67,54 +69,71 @@ export const CategoryList = ({
             >
               <div
                 className={cn(
-                  "relative overflow-hidden border bg-card transition-all duration-300 ease-in-out cursor-pointer",
-                  // Hover state styles
+                  "relative overflow-hidden border bg-card cursor-pointer",
+                  "transition-[height,border-color,background-color,box-shadow] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                  // Hover state styles with buttery smooth height expansion
                   hoveredItem === category.id
-                    ? 'min-h-[6.5rem] md:min-h-[7rem] border-primary shadow-lg shadow-primary/20 bg-primary/5'
-                    : 'min-h-[5.25rem] md:min-h-[5.5rem] border-border hover:border-primary/50'
+                    ? 'h-28 md:h-[7.25rem] border-primary shadow-lg shadow-primary/15 bg-primary/[0.04]'
+                    : 'h-20 md:h-[5.25rem] border-border hover:border-primary/50'
                 )}
               >
-                {/* Corner brackets that appear on hover */}
-                {hoveredItem === category.id && (
-                  <>
-                    <div className="absolute top-3 left-3 w-6 h-6">
-                      <div className="absolute top-0 left-0 w-4 h-0.5 bg-primary" />
-                      <div className="absolute top-0 left-0 w-0.5 h-4 bg-primary" />
-                    </div>
-                    <div className="absolute bottom-3 right-3 w-6 h-6">
-                      <div className="absolute bottom-0 right-0 w-4 h-0.5 bg-primary" />
-                      <div className="absolute bottom-0 right-0 w-0.5 h-4 bg-primary" />
-                    </div>
-                  </>
-                )}
+                {/* Corner brackets that smoothly fade and scale into view on hover */}
+                <div
+                  className={cn(
+                    "absolute top-3 left-3 w-6 h-6 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none",
+                    hoveredItem === category.id ? "opacity-100 scale-100" : "opacity-0 scale-75"
+                  )}
+                >
+                  <div className="absolute top-0 left-0 w-4 h-0.5 bg-primary" />
+                  <div className="absolute top-0 left-0 w-0.5 h-4 bg-primary" />
+                </div>
+                <div
+                  className={cn(
+                    "absolute bottom-3 right-3 w-6 h-6 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none",
+                    hoveredItem === category.id ? "opacity-100 scale-100" : "opacity-0 scale-75"
+                  )}
+                >
+                  <div className="absolute bottom-0 right-0 w-4 h-0.5 bg-primary" />
+                  <div className="absolute bottom-0 right-0 w-0.5 h-4 bg-primary" />
+                </div>
 
                 {/* Content */}
-                <div className="flex items-center justify-between h-full px-6 md:px-8 py-3.5 md:py-4">
-                  <div className="flex-1 pr-3">
+                <div className="flex items-center justify-between h-full px-6 md:px-8">
+                  <div className="flex-1 min-w-0 pr-4">
                     <h3
                       className={cn(
                         "font-semibold leading-snug transition-colors duration-300",
-                        "text-base sm:text-[17px] md:text-lg",
+                        "text-[15px] sm:text-[16px] md:text-[17px]",
+                        "truncate",
                         hoveredItem === category.id ? 'text-primary' : 'text-foreground'
                       )}
+                      title={category.title}
                     >
                       {category.title}
                     </h3>
                     {category.subtitle && (
                       <p
                         className={cn(
-                          "mt-1.5 transition-colors duration-300 text-xs sm:text-sm font-mono leading-relaxed",
-                           hoveredItem === category.id ? 'text-foreground/90' : 'text-muted-foreground'
+                          "mt-1 transition-colors duration-300 text-xs sm:text-[13px] font-mono leading-normal truncate",
+                          hoveredItem === category.id ? 'text-foreground/90' : 'text-muted-foreground'
                         )}
+                        title={category.subtitle}
                       >
                         {category.subtitle}
                       </p>
                     )}
                   </div>
 
-                  {/* Icon appears on the right on hover */}
-                  {category.icon && hoveredItem === category.id && (
-                    <div className="text-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300 ml-4 shrink-0">
+                  {/* Icon smoothly glides and fades in on hover */}
+                  {category.icon && (
+                    <div
+                      className={cn(
+                        "text-primary transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shrink-0 ml-4 pointer-events-none",
+                        hoveredItem === category.id
+                          ? "opacity-100 translate-x-0 scale-100"
+                          : "opacity-0 -translate-x-3 scale-90"
+                      )}
+                    >
                       {category.icon}
                     </div>
                   )}
