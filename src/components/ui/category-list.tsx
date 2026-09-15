@@ -42,8 +42,8 @@ export const CategoryList = ({
   };
 
   return (
-    <div className={cn("w-full bg-background text-foreground p-8", className)}>
-      <div className={cn("max-w-6xl mx-auto w-full", containerClassName)}>
+    <div className={cn("w-full bg-background text-foreground px-4 sm:px-8 lg:px-12 py-8", className)}>
+      <div className={cn("max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px] mx-auto w-full", containerClassName)}>
         {/* Header Section */}
         <div className="text-center mb-12 md:mb-16">
           {headerIcon && (
@@ -73,8 +73,8 @@ export const CategoryList = ({
                   "transition-[height,border-color,background-color,box-shadow] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]",
                   // Hover state styles with buttery smooth height expansion
                   hoveredItem === category.id
-                    ? 'h-28 md:h-[7.25rem] border-primary shadow-lg shadow-primary/15 bg-primary/[0.04]'
-                    : 'h-20 md:h-[5.25rem] border-border hover:border-primary/50'
+                    ? 'h-28 sm:h-[7.5rem] border-primary shadow-lg shadow-primary/15 bg-primary/[0.04]'
+                    : 'h-20 sm:h-[5.5rem] border-border hover:border-primary/50'
                 )}
               >
                 {/* Corner brackets that smoothly fade and scale into view on hover */}
@@ -103,7 +103,7 @@ export const CategoryList = ({
                     <h3
                       className={cn(
                         "font-semibold leading-snug transition-colors duration-300",
-                        "text-[15px] sm:text-[16px] md:text-[17px]",
+                        "text-[14px] sm:text-[15.5px] md:text-[16px] lg:text-[17px]",
                         "truncate",
                         hoveredItem === category.id ? 'text-primary' : 'text-foreground'
                       )}
@@ -114,7 +114,7 @@ export const CategoryList = ({
                     {category.subtitle && (
                       <p
                         className={cn(
-                          "mt-1 transition-colors duration-300 text-xs sm:text-[13px] font-mono leading-normal truncate",
+                          "mt-1.5 transition-colors duration-300 text-xs sm:text-[13px] font-mono leading-normal truncate",
                           hoveredItem === category.id ? 'text-foreground/90' : 'text-muted-foreground'
                         )}
                         title={category.subtitle}
