@@ -20,7 +20,7 @@ export const PublicationsBento: React.FC<PublicationsBentoProps> = ({ onNavigate
       title: 'Sleep Staging using Nocturnal Sound Analysis',
       subtitle: 'E. Dafna, A. Tarasiuk, Y. Zigel • Nature: Scientific Reports (2018) • Journal #24',
       onClick: () => onNavigate?.('publications'),
-      icon: <ArrowRight className="w-7 h-7" />,
+      icon: <ArrowRight className="w-6 h-6" />,
       featured: false,
     },
     {
@@ -28,7 +28,7 @@ export const PublicationsBento: React.FC<PublicationsBentoProps> = ({ onNavigate
       title: 'Estimating Autism Severity in Young Children from Speech Signals Using Deep Neural Networks',
       subtitle: 'M. Eni, I. Dinstein, M. Ilan, I. Menashe, G. Meiri, Y. Zigel • IEEE Access (2020) • Journal #26',
       onClick: () => onNavigate?.('publications'),
-      icon: <ArrowRight className="w-7 h-7" />,
+      icon: <ArrowRight className="w-6 h-6" />,
       featured: false,
     },
     {
@@ -36,7 +36,7 @@ export const PublicationsBento: React.FC<PublicationsBentoProps> = ({ onNavigate
       title: 'Detection of breast cancer in digital breast tomosynthesis with vision transformers',
       subtitle: 'I. Kassis, D. Lederman, G. Ben-Arie et al. • Nature: Scientific Reports (2024) • Journal #31',
       onClick: () => onNavigate?.('publications'),
-      icon: <ArrowRight className="w-7 h-7" />,
+      icon: <ArrowRight className="w-6 h-6" />,
       featured: false,
     },
     {
@@ -44,8 +44,8 @@ export const PublicationsBento: React.FC<PublicationsBentoProps> = ({ onNavigate
       title: 'Identifying Crying and Screaming in Audio Recordings of Autistic Children Using Transfer Learning',
       subtitle: 'M. Eni, I. Dinstein, Y. Zigel • IEEE Transactions on Computational Social Systems (2026) • Journal #34',
       onClick: () => window.open('https://doi.org/10.1109/TCSS.2026.3678782', '_blank'),
-      icon: <ExternalLink className="w-7 h-7" />,
-      featured: true,
+      icon: <ExternalLink className="w-6 h-6" />,
+      featured: false,
     },
   ];
 

@@ -61,8 +61,8 @@ export const CategoryList = ({
                   "relative overflow-hidden border bg-card transition-all duration-300 ease-in-out cursor-pointer",
                   // Hover state styles
                   hoveredItem === category.id
-                    ? 'min-h-[7.5rem] md:h-32 border-primary shadow-lg shadow-primary/20 bg-primary/5'
-                    : 'min-h-[5.5rem] md:h-24 border-border hover:border-primary/50'
+                    ? 'min-h-[6.5rem] md:min-h-[7rem] border-primary shadow-lg shadow-primary/20 bg-primary/5'
+                    : 'min-h-[5.25rem] md:min-h-[5.5rem] border-border hover:border-primary/50'
                 )}
               >
                 {/* Corner brackets that appear on hover */}
@@ -80,12 +80,12 @@ export const CategoryList = ({
                 )}
 
                 {/* Content */}
-                <div className="flex items-center justify-between h-full px-6 md:px-8 py-3">
-                  <div className="flex-1">
+                <div className="flex items-center justify-between h-full px-6 md:px-8 py-3.5 md:py-4">
+                  <div className="flex-1 pr-3">
                     <h3
                       className={cn(
-                        "font-bold transition-colors duration-300",
-                        category.featured ? 'text-xl sm:text-2xl md:text-3xl' : 'text-lg sm:text-xl md:text-2xl',
+                        "font-semibold leading-snug transition-colors duration-300",
+                        "text-base sm:text-[17px] md:text-lg",
                         hoveredItem === category.id ? 'text-primary' : 'text-foreground'
                       )}
                     >
@@ -94,7 +94,7 @@ export const CategoryList = ({
                     {category.subtitle && (
                       <p
                         className={cn(
-                          "mt-1 transition-colors duration-300 text-sm md:text-base",
+                          "mt-1.5 transition-colors duration-300 text-xs sm:text-sm font-mono leading-relaxed",
                            hoveredItem === category.id ? 'text-foreground/90' : 'text-muted-foreground'
                         )}
                       >
