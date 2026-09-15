@@ -31,6 +31,7 @@ import { PageId } from '../../types';
 import { SqueezeCarousel, type SqueezeSlide } from './carousel-squeeze';
 import { PhotoGallery } from './gallery';
 import { NewsBento } from './news-bento';
+import { PublicationsBento } from './publications-bento';
 
 
 export interface SmoothScrollProps extends React.HTMLAttributes<HTMLElement> {
@@ -260,6 +261,11 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                 </ScrollReveal>
               </div>
             </section>
+
+            {/* ========================================================================= */}
+            {/* ACT 2B: RECENT RESEARCH PUBLICATIONS (Dedicated Publications Section)      */}
+            {/* ========================================================================= */}
+            <PublicationsBento onNavigate={onNavigate} />
 
             {/* ========================================================================= */}
             {/* ACT 3: RESEARCH TEAM & FACILITIES */}
