@@ -4,58 +4,47 @@
  */
 
 import React from 'react';
-import { ArrowRight, ExternalLink, Radio, Newspaper, Tv } from 'lucide-react';
+import { ArrowRight, Radio } from 'lucide-react';
 import { PageId } from '../../types';
 import { ScrollReveal } from '../../lib/motion';
+import { Casestudy5, CasestudyItem } from './casestudy-5';
 
-interface NewsBentoProps {
+export interface NewsBentoProps {
   onNavigate?: (page: PageId) => void;
 }
 
-interface MediaNewsCardItem {
-  id: string;
-  outlet: string;
-  badge: string;
-  date: string;
-  title: string;
-  summary: string;
-  href: string;
-  icon: 'press' | 'feature' | 'broadcast';
-}
+const scienceDailyLogo = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="%236F9CAF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31L4.69 18.1A2 2 0 0 0 6.4 21h11.2a2 2 0 0 0 1.71-2.9L14 9.31V2"/><line x1="8.5" y1="2" x2="15.5" y2="2"/><line x1="14" y1="9.3" x2="10" y2="9.3"/></svg>`;
+const liveScienceLogo = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="%236F9CAF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>`;
+const radioDaromLogo = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="%236F9CAF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>`;
 
-const FEATURED_MEDIA_STORIES: MediaNewsCardItem[] = [
+const FEATURED_CASESTUDY_NEWS: CasestudyItem = {
+  logo: scienceDailyLogo,
+  company: "ScienceDaily",
+  tags: "INTERNATIONAL SCIENCE PRESS / CLINICAL SLEEP DIAGNOSTICS",
+  title: "Groundbreaking approach to evaluate sleep disorders developed.",
+  subtitle: "Non-contact acoustic analysis methodology evaluating obstructive sleep apnea and sleep architecture from ambient audio alone.",
+  image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=1200&auto=format&fit=crop",
+  link: "http://www.sciencedaily.com/releases/2015/03/150316122506.htm",
+};
+
+const SECONDARY_CASESTUDY_NEWS: CasestudyItem[] = [
   {
-    id: 'sciencedaily-2015',
-    outlet: 'ScienceDaily',
-    badge: 'International Science Press',
-    date: 'March 2015',
-    title: 'Groundbreaking approach to evaluate sleep disorders developed',
-    summary:
-      'Coverage of BSPLab’s non-contact acoustic analysis methodology that accurately evaluates obstructive sleep apnea and sleep architecture from ambient audio alone.',
-    href: 'http://www.sciencedaily.com/releases/2015/03/150316122506.htm',
-    icon: 'press',
+    logo: liveScienceLogo,
+    company: "Live Science",
+    tags: "TECH & SCIENCE FEATURE / BREATHING SOUNDS",
+    title: "This device records snores to track sleep architecture.",
+    subtitle: "In-depth exploration of snore sound analysis distinguishing benign snoring from obstructive airway collapse episodes.",
+    image: "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=1200&auto=format&fit=crop",
+    link: "http://www.livescience.com/50287-breath-recording-sleep-tracker.html",
   },
   {
-    id: 'livescience-2015',
-    outlet: 'Live Science',
-    badge: 'Tech & Science Feature',
-    date: 'March 2015',
-    title: 'This device records your snores to track your sleep architecture',
-    summary:
-      'In-depth exploration of BSPLab’s breathing sound and snore detection apparatus distinguishing between benign snoring and airway collapse episodes.',
-    href: 'http://www.livescience.com/50287-breath-recording-sleep-tracker.html',
-    icon: 'feature',
-  },
-  {
-    id: 'radio-darom-2016',
-    outlet: 'Radio Darom (101.5 FM)',
-    badge: 'Broadcast Interview',
-    date: '2016',
-    title: 'Dr. Yaniv Zigel on sound-based sleep medicine innovation',
-    summary:
-      'In-depth radio interview detailing the translational journey of BSPLab acoustic processing patents into clinical sleep medicine centers.',
-    href: 'https://www.youtube.com/watch?v=Zq_J4E63TwA',
-    icon: 'broadcast',
+    logo: radioDaromLogo,
+    company: "Radio Darom (101.5 FM)",
+    tags: "BROADCAST INTERVIEW / TRANSLATIONAL MEDICINE",
+    title: "Dr. Yaniv Zigel on sound-based sleep medicine innovation.",
+    subtitle: "Translational journey of BSPLab acoustic processing patents into clinical sleep centers.",
+    image: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=1200&auto=format&fit=crop",
+    link: "https://www.youtube.com/watch?v=Zq_J4E63TwA",
   },
 ];
 
@@ -101,59 +90,14 @@ export const NewsBento: React.FC<NewsBentoProps> = ({ onNavigate }) => {
           )}
         </div>
 
-        {/* 3-Column Responsive Editorial Media Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-10">
-          {FEATURED_MEDIA_STORIES.map((story, idx) => (
-            <ScrollReveal key={story.id} delay={0.1 + idx * 0.08} className="h-full">
-              <a
-                href={story.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col justify-between h-full p-6 sm:p-7 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-[#6F9CAF]/60 transition-all duration-300 shadow-sm hover:shadow-md"
-              >
-                <div>
-                  {/* Top Metadata Row */}
-                  <div className="flex items-center justify-between gap-3 text-xs mb-3.5">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#6F9CAF] uppercase tracking-wider bg-[#6F9CAF]/10 px-2.5 py-0.5 rounded">
-                      {story.icon === 'broadcast' ? (
-                        <Tv size={11} />
-                      ) : story.icon === 'feature' ? (
-                        <Radio size={11} />
-                      ) : (
-                        <Newspaper size={11} />
-                      )}
-                      {story.outlet}
-                    </span>
-                    <span className="font-mono text-xs text-[var(--text-muted)]">
-                      {story.date}
-                    </span>
-                  </div>
-
-                  {/* Title */}
-                  <h3 className="text-base sm:text-lg font-medium text-[var(--text-primary)] group-hover:text-[#6F9CAF] transition-colors leading-snug mb-2.5">
-                    {story.title}
-                  </h3>
-
-                  {/* Summary */}
-                  <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] leading-relaxed">
-                    {story.summary}
-                  </p>
-                </div>
-
-                {/* Bottom Action Row */}
-                <div className="mt-5 pt-4 border-t border-[var(--border-color)] flex items-center justify-between text-xs">
-                  <span className="text-[11px] font-mono text-[var(--text-muted)] uppercase tracking-wider">
-                    {story.badge}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-mono text-[#6F9CAF] group-hover:underline">
-                    <span>Read Article</span>
-                    <ExternalLink size={12} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </span>
-                </div>
-              </a>
-            </ScrollReveal>
-          ))}
-        </div>
+        {/* 21st.dev Casestudy5 News Layout */}
+        <ScrollReveal delay={0.16} className="mb-10">
+          <Casestudy5
+            featuredCasestudy={FEATURED_CASESTUDY_NEWS}
+            casestudies={SECONDARY_CASESTUDY_NEWS}
+            className="py-0"
+          />
+        </ScrollReveal>
 
         {/* Bottom Archive Banner */}
         <ScrollReveal delay={0.32}>
