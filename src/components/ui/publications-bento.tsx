@@ -62,9 +62,8 @@ export const PublicationsBento: React.FC<PublicationsBentoProps> = ({ onNavigate
         <CategoryList
           title="Recent Research"
           subtitle="Publications"
-          headerIcon={<BookOpen className="w-8 h-8" />}
           categories={publicationCategories}
-          className="bg-transparent pt-16 pb-8 md:pt-24 md:pb-12"
+          className="bg-transparent pt-12 pb-6 md:pt-16 md:pb-10"
           containerClassName="max-w-5xl mx-auto w-full"
         />
       </ScrollReveal>

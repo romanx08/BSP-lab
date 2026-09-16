@@ -21,6 +21,7 @@ export interface CategoryListProps {
   headerIcon?: React.ReactNode;
   className?: string;
   containerClassName?: string;
+  headerAlign?: 'center' | 'left';
 }
 
 export const CategoryList = ({
@@ -30,6 +31,7 @@ export const CategoryList = ({
   headerIcon,
   className,
   containerClassName,
+  headerAlign = 'left',
 }: CategoryListProps) => {
   const [hoveredItem, setHoveredItem] = useState<string | number | null>(null);
 
@@ -45,15 +47,21 @@ export const CategoryList = ({
     <div className={cn("w-full bg-background text-foreground px-4 sm:px-6 md:px-8 py-8", className)}>
       <div className={cn("max-w-5xl mx-auto w-full", containerClassName)}>
         {/* Header Section */}
-        <div className="text-center mb-12 md:mb-16">
+        <div className={cn(
+          "mb-8 md:mb-10",
+          headerAlign === 'center' ? "text-center" : "text-left"
+        )}>
           {headerIcon && (
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-primary/80 to-primary mb-6 text-primary-foreground shadow-sm">
+            <div className={cn(
+              "inline-flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-primary/80 to-primary mb-5 text-primary-foreground shadow-sm",
+              headerAlign === 'center' ? "mx-auto" : ""
+            )}>
               {headerIcon}
             </div>
           )}
-          <h1 className="text-4xl md:text-5xl font-bold mb-2 tracking-tight">{title}</h1>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-1 tracking-tight text-foreground">{title}</h1>
           {subtitle && (
-            <h2 className="text-4xl md:text-5xl font-bold text-muted-foreground">{subtitle}</h2>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-muted-foreground tracking-tight">{subtitle}</h2>
           )}
         </div>
 
