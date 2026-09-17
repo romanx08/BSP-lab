@@ -55,92 +55,94 @@ export const Casestudy5 = ({
   className,
 }: Casestudy5Props) => {
   return (
-    <section className={cn("py-8", className)}>
+    <section className={cn("py-4 sm:py-6", className)}>
       <div className="w-full">
         <div className="border border-border bg-card/40 rounded-xl overflow-hidden shadow-sm">
+          {/* Featured Story */}
           <a
             href={featuredCasestudy.link || "#"}
             target={featuredCasestudy.link?.startsWith("http") ? "_blank" : undefined}
             rel={featuredCasestudy.link?.startsWith("http") ? "noopener noreferrer" : undefined}
-            className="group grid gap-4 overflow-hidden px-6 transition-colors duration-500 ease-out hover:bg-muted/40 lg:grid-cols-2 xl:px-16"
+            className="group grid gap-6 p-5 sm:p-7 md:p-8 transition-colors duration-300 ease-out hover:bg-muted/30 lg:grid-cols-12 items-center"
           >
-            <div className="flex flex-col justify-between gap-4 pt-8 md:pt-14 lg:pb-14">
-              <div className="flex items-center gap-3 text-2xl font-medium text-foreground">
-                {featuredCasestudy.logo && (
-                  <img src={featuredCasestudy.logo} alt={featuredCasestudy.company} className="h-9 w-9 object-contain shrink-0" />
-                )}
-                <span>{featuredCasestudy.company}</span>
-              </div>
+            {/* Left Info Column */}
+            <div className="lg:col-span-7 flex flex-col justify-between h-full gap-3">
               <div>
-                <span className="text-xs font-mono text-[#6F9CAF] sm:text-sm uppercase tracking-wider">
+                <div className="flex items-center gap-2.5 text-base sm:text-lg font-semibold text-foreground mb-2">
+                  {featuredCasestudy.logo && (
+                    <img
+                      src={featuredCasestudy.logo}
+                      alt={featuredCasestudy.company}
+                      className="h-6 w-6 object-contain shrink-0"
+                    />
+                  )}
+                  <span>{featuredCasestudy.company}</span>
+                </div>
+                <span className="text-[11px] font-mono text-[#6F9CAF] uppercase tracking-wider block mb-2">
                   {featuredCasestudy.tags}
                 </span>
-                <h2 className="mt-4 mb-5 text-2xl font-semibold text-balance sm:text-3xl sm:leading-10 text-foreground">
+                <h3 className="text-lg sm:text-xl md:text-2xl font-semibold text-foreground tracking-tight leading-snug">
                   {featuredCasestudy.title}
-                  <span className="font-medium text-muted-foreground transition-colors duration-500 ease-out group-hover:text-primary">
-                    {" "}
-                    {featuredCasestudy.subtitle}
-                  </span>
-                </h2>
-                <div className="flex items-center gap-2 font-medium text-sm sm:text-base text-[#6F9CAF] group-hover:underline">
-                  <span>Read case study</span>
-                  <MoveRight className="h-4 w-4 transition-transform duration-500 ease-out group-hover:translate-x-1.5" />
-                </div>
+                </h3>
+                <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  {featuredCasestudy.subtitle}
+                </p>
+              </div>
+
+              <div className="pt-2 flex items-center gap-2 text-xs sm:text-sm font-mono font-medium text-[#6F9CAF] group-hover:underline">
+                <span>Read case study</span>
+                <MoveRight className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1" />
               </div>
             </div>
-            <div className="relative isolate py-8 lg:py-12">
-              <div className="relative isolate h-full border border-border bg-background rounded-lg p-2 shadow-inner">
-                <div className="h-full overflow-hidden rounded">
-                  <img
-                    src={featuredCasestudy.image}
-                    alt={featuredCasestudy.title}
-                    className="aspect-[14/9] h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                </div>
-              </div>
+
+            {/* Right Image Column */}
+            <div className="lg:col-span-5 relative overflow-hidden rounded-lg border border-border/80 bg-background/80 shadow-sm">
+              <img
+                src={featuredCasestudy.image}
+                alt={featuredCasestudy.title}
+                className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              />
             </div>
           </a>
-          <div className="flex border-t border-border">
-            <div className="hidden w-16 shrink-0 bg-[radial-gradient(var(--muted-foreground)_1px,transparent_1px)] [background-size:10px_10px] opacity-15 xl:block"></div>
-            <div className="grid lg:grid-cols-2 w-full">
-              {casestudies.map((item, idx) => (
-                <a
-                  key={item.company}
-                  href={item.link || "#"}
-                  target={item.link?.startsWith("http") ? "_blank" : undefined}
-                  rel={item.link?.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className={`group flex flex-col justify-between gap-8 border-border bg-background/60 px-6 py-8 transition-colors duration-500 ease-out hover:bg-muted/40 md:py-12 lg:pb-12 xl:gap-12 ${
-                    idx === 0
-                      ? "xl:border-l xl:pl-8"
-                      : "border-t lg:border-t-0 lg:border-l xl:border-r xl:pl-8"
-                  }`}
-                >
-                  <div className="flex items-center gap-3 text-2xl font-medium text-foreground">
+
+          {/* Secondary Stories Row */}
+          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-border divide-y md:divide-y-0 md:divide-x divide-border">
+            {casestudies.map((item) => (
+              <a
+                key={item.company}
+                href={item.link || "#"}
+                target={item.link?.startsWith("http") ? "_blank" : undefined}
+                rel={item.link?.startsWith("http") ? "noopener noreferrer" : undefined}
+                className="group flex flex-col justify-between p-5 sm:p-6 transition-colors duration-300 ease-out hover:bg-muted/30 bg-background/40 gap-4"
+              >
+                <div>
+                  <div className="flex items-center gap-2 text-sm sm:text-base font-semibold text-foreground mb-1.5">
                     {item.logo && (
-                      <img src={item.logo} alt={item.company} className="h-9 w-9 object-contain shrink-0" />
+                      <img
+                        src={item.logo}
+                        alt={item.company}
+                        className="h-5 w-5 object-contain shrink-0"
+                      />
                     )}
                     <span>{item.company}</span>
                   </div>
-                  <div>
-                    <span className="text-xs font-mono text-[#6F9CAF] sm:text-sm uppercase tracking-wider">
-                      {item.tags}
-                    </span>
-                    <h2 className="mt-4 mb-5 text-xl font-semibold text-balance sm:text-2xl sm:leading-9 text-foreground">
-                      {item.title}
-                      <span className="font-medium text-muted-foreground transition-colors duration-500 ease-out group-hover:text-primary">
-                        {" "}
-                        {item.subtitle}
-                      </span>
-                    </h2>
-                    <div className="flex items-center gap-2 font-medium text-sm sm:text-base text-[#6F9CAF] group-hover:underline">
-                      <span>Read case study</span>
-                      <MoveRight className="h-4 w-4 transition-transform duration-500 ease-out group-hover:translate-x-1.5" />
-                    </div>
-                  </div>
-                </a>
-              ))}
-            </div>
-            <div className="hidden w-16 shrink-0 bg-[radial-gradient(var(--muted-foreground)_1px,transparent_1px)] [background-size:10px_10px] opacity-15 xl:block"></div>
+                  <span className="text-[10px] sm:text-[11px] font-mono text-[#6F9CAF] uppercase tracking-wider block mb-1.5">
+                    {item.tags}
+                  </span>
+                  <h4 className="text-sm sm:text-base font-semibold text-foreground leading-snug tracking-tight">
+                    {item.title}
+                  </h4>
+                  <p className="mt-1 text-xs sm:text-[13px] text-muted-foreground leading-relaxed line-clamp-2">
+                    {item.subtitle}
+                  </p>
+                </div>
+
+                <div className="pt-2 flex items-center gap-2 text-xs font-mono font-medium text-[#6F9CAF] group-hover:underline">
+                  <span>Read case study</span>
+                  <MoveRight className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1" />
+                </div>
+              </a>
+            ))}
           </div>
         </div>
       </div>

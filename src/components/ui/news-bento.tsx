@@ -52,11 +52,11 @@ export const NewsBento: React.FC<NewsBentoProps> = ({ onNavigate }) => {
   return (
     <section
       id="news-section"
-      className="relative w-full px-6 sm:px-10 lg:px-16 py-20 md:py-28 border-b border-[var(--border-color)] bg-[var(--bg-card)]/40"
+      className="relative w-full px-6 sm:px-10 lg:px-16 py-16 md:py-20 border-b border-[var(--border-color)] bg-[var(--bg-card)]/40"
     >
       <div className="max-w-7xl mx-auto w-full">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
           <div className="max-w-3xl">
             <ScrollReveal delay={0.04}>
               <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-[#6F9CAF] mb-3">
@@ -70,7 +70,7 @@ export const NewsBento: React.FC<NewsBentoProps> = ({ onNavigate }) => {
               </h2>
             </ScrollReveal>
             <ScrollReveal delay={0.12}>
-              <p className="text-sm sm:text-base text-[var(--text-secondary)] mt-3 leading-relaxed">
+              <p className="text-sm sm:text-base text-[var(--text-secondary)] mt-2.5 leading-relaxed">
                 International science reporting, national press features, and radio interviews covering BSPLab diagnostic inventions and hospital clinical trials.
               </p>
             </ScrollReveal>
@@ -91,43 +91,47 @@ export const NewsBento: React.FC<NewsBentoProps> = ({ onNavigate }) => {
         </div>
 
         {/* 21st.dev Casestudy5 News Layout */}
-        <ScrollReveal delay={0.16} className="mb-10">
-          <Casestudy5
-            featuredCasestudy={FEATURED_CASESTUDY_NEWS}
-            casestudies={SECONDARY_CASESTUDY_NEWS}
-            className="py-0"
-          />
-        </ScrollReveal>
+        <div className="max-w-6xl mx-auto w-full mb-6 sm:mb-8">
+          <ScrollReveal delay={0.16}>
+            <Casestudy5
+              featuredCasestudy={FEATURED_CASESTUDY_NEWS}
+              casestudies={SECONDARY_CASESTUDY_NEWS}
+              className="py-0"
+            />
+          </ScrollReveal>
+        </div>
 
         {/* Bottom Archive Banner */}
-        <ScrollReveal delay={0.32}>
-          <div className="p-5 sm:p-6 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-lg bg-[#6F9CAF]/10 text-[#6F9CAF] shrink-0">
-                <Radio size={18} />
+        <div className="max-w-6xl mx-auto w-full">
+          <ScrollReveal delay={0.24}>
+            <div className="p-5 sm:p-6 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-lg bg-[#6F9CAF]/10 text-[#6F9CAF] shrink-0">
+                  <Radio size={18} />
+                </div>
+                <div>
+                  <h4 className="text-sm font-medium text-[var(--text-primary)]">
+                    Complete Media Coverage Archive
+                  </h4>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    Browse Israeli and international press features, print coverage, television interviews, and radio recordings.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h4 className="text-sm font-medium text-[var(--text-primary)]">
-                  Complete Media Coverage Archive
-                </h4>
-                <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                  Browse Israeli and international press features, print coverage, television interviews, and radio recordings.
-                </p>
-              </div>
-            </div>
 
-            {onNavigate && (
-              <button
-                type="button"
-                onClick={() => onNavigate('media')}
-                className="inline-flex items-center gap-1.5 text-xs font-mono text-[#6F9CAF] hover:underline cursor-pointer shrink-0 font-medium"
-              >
-                <span>Browse media archive</span>
-                <ArrowRight size={13} />
-              </button>
-            )}
-          </div>
-        </ScrollReveal>
+              {onNavigate && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('media')}
+                  className="inline-flex items-center gap-1.5 text-xs font-mono text-[#6F9CAF] hover:underline cursor-pointer shrink-0 font-medium"
+                >
+                  <span>Browse media archive</span>
+                  <ArrowRight size={13} />
+                </button>
+              )}
+            </div>
+          </ScrollReveal>
+        </div>
       </div>
     </section>
   );
