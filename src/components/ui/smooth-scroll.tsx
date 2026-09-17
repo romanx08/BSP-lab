@@ -272,7 +272,7 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
             {/* ========================================================================= */}
             <section
               id="living-lab-section"
-              className="relative w-full px-6 sm:px-10 lg:px-16 py-20 md:py-28 border-b border-[var(--border-color)] bg-[var(--bg-primary)]"
+              className="relative w-full px-6 sm:px-10 lg:px-16 py-20 md:py-28 border-b border-[var(--border-color)] bg-[var(--bg-card)]/40"
             >
               <div className="max-w-7xl mx-auto w-full">
                 {/* Header */}
@@ -316,7 +316,7 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
             {/* ========================================================================= */}
             <section
               id="community-section"
-              className="relative w-full px-6 sm:px-10 lg:px-16 py-20 md:py-32 bg-[var(--bg-primary)]"
+              className="relative w-full px-6 sm:px-10 lg:px-16 py-20 md:py-32 bg-[var(--bg-card)]/40"
             >
               <div className="max-w-7xl mx-auto w-full">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">

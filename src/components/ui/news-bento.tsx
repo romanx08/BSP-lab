@@ -52,7 +52,7 @@ export const NewsBento: React.FC<NewsBentoProps> = ({ onNavigate }) => {
   return (
     <section
       id="news-section"
-      className="relative w-full px-6 sm:px-10 lg:px-16 py-16 md:py-20 border-b border-[var(--border-color)] bg-[var(--bg-card)]/40"
+      className="relative w-full px-6 sm:px-10 lg:px-16 py-16 md:py-20 border-b border-[var(--border-color)] bg-[var(--bg-primary)]"
     >
       <div className="max-w-7xl mx-auto w-full">
         {/* Section Header */}
@@ -104,7 +104,7 @@ export const NewsBento: React.FC<NewsBentoProps> = ({ onNavigate }) => {
         {/* Bottom Archive Banner */}
         <div className="max-w-6xl mx-auto w-full">
           <ScrollReveal delay={0.24}>
-            <div className="p-5 sm:p-6 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 sm:p-6 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-lg bg-[#6F9CAF]/10 text-[#6F9CAF] shrink-0">
                   <Radio size={18} />
