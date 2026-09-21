@@ -199,7 +199,6 @@ export const InteractiveImageBentoGallery: React.FC<
         let nextX = x.get() - moveBy
         if (nextX <= -loopDistance) {
           nextX += loopDistance
-          triggerEndWrap()
         }
         x.set(nextX)
       }
@@ -215,45 +214,41 @@ export const InteractiveImageBentoGallery: React.FC<
   const grabOffsetRef = useRef(0)
   const cleanupDragRef = useRef<(() => void) | null>(null)
 
-  // End-of-reel animation states
-  const [isNearEnd, setIsNearEnd] = useState(false)
-  const [isNearStart, setIsNearStart] = useState(false)
-  const [showEndRipple, setShowEndRipple] = useState(false)
-  const [showShimmerSweep, setShowShimmerSweep] = useState(false)
-  const [thumbFade, setThumbFade] = useState(1)
-  const wrapTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-
-  // Trigger celebration animation when reel reaches or wraps at the end
-  const triggerEndWrap = () => {
-    setShowEndRipple(true)
-    setShowShimmerSweep(true)
-    setThumbFade(0.35)
-
-    if (wrapTimeoutRef.current) clearTimeout(wrapTimeoutRef.current)
-    wrapTimeoutRef.current = setTimeout(() => {
-      setThumbFade(1)
-      setShowEndRipple(false)
-      setShowShimmerSweep(false)
-    }, 700)
-  }
-
-  // Reactive progress tracking for endcap beacons and glow effects
-  useMotionValueEvent(x, "change", (val) => {
-    if (!loopDistance) return
-    const normalized = ((-val % loopDistance) + loopDistance) % loopDistance
-    const progress = normalized / loopDistance
-    setIsNearEnd(progress >= 0.92)
-    setIsNearStart(progress <= 0.08)
-  })
-
-  // Dynamic thumb width & travel for infinite desktop track
+  // Dynamic thumb width: proportional to viewport vs full reel
   const thumbRatio = loopDistance > 0 ? Math.min(1, trackWidth / loopDistance) : 0.25
   const thumbWidth = Math.max(56, Math.min(trackWidth * 0.75, trackWidth * thumbRatio))
-  const maxThumbTravel = Math.max(1, trackWidth - thumbWidth)
+
+  // Continuous portal thumb transforms
+  // thumbX maps [0, -loopDistance] -> [0, trackWidth]
   const thumbX = useTransform(x, (val) => {
-    if (!loopDistance) return 0
+    if (!loopDistance || trackWidth <= 0) return 0
     const normalized = ((-val % loopDistance) + loopDistance) % loopDistance
-    return (normalized / loopDistance) * maxThumbTravel
+    return (normalized / loopDistance) * trackWidth
+  })
+
+  // Left clone thumb: emerges from the left edge as primary thumb enters the right portal
+  const leftCloneThumbX = useTransform(x, (val) => {
+    if (!loopDistance || trackWidth <= 0) return -9999
+    const normalized = ((-val % loopDistance) + loopDistance) % loopDistance
+    return (normalized / loopDistance) * trackWidth - trackWidth
+  })
+
+  // Right clone thumb: emerges from the right edge if dragging backwards into the left portal
+  const rightCloneThumbX = useTransform(x, (val) => {
+    if (!loopDistance || trackWidth <= 0) return 9999
+    const normalized = ((-val % loopDistance) + loopDistance) % loopDistance
+    return (normalized / loopDistance) * trackWidth + trackWidth
+  })
+
+  // Portal gateway active state (true whenever thumb is crossing the portal boundary)
+  const [isPortaling, setIsPortaling] = useState(false)
+
+  useMotionValueEvent(x, "change", (val) => {
+    if (!loopDistance || trackWidth <= 0) return
+    const normalized = ((-val % loopDistance) + loopDistance) % loopDistance
+    const currentX = (normalized / loopDistance) * trackWidth
+    const portaling = currentX > (trackWidth - thumbWidth) || currentX < 4
+    setIsPortaling(portaling)
   })
 
   const pause = () => { isPausedRef.current = true }
@@ -263,17 +258,16 @@ export const InteractiveImageBentoGallery: React.FC<
     }
   }
 
-  // Cleanup drag listeners and animation timers on unmount
+  // Cleanup drag listeners on unmount
   useEffect(() => {
     return () => {
       cleanupDragRef.current?.()
-      if (wrapTimeoutRef.current) clearTimeout(wrapTimeoutRef.current)
     }
   }, [])
 
-  // Drag & scrub handler for scrollbar track and thumb
+  // Drag & scrub handler for scrollbar track and thumb (supporting continuous portal wrap)
   const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!trackRef.current || loopDistance <= 0 || maxThumbTravel <= 0) return
+    if (!trackRef.current || loopDistance <= 0 || trackWidth <= 0) return
     if (e.button !== 0) return // Only primary mouse button or touch
 
     e.preventDefault()
@@ -286,29 +280,39 @@ export const InteractiveImageBentoGallery: React.FC<
 
     const track = trackRef.current
     const trackRect = track.getBoundingClientRect()
-    const currentThumbPos = thumbX.get()
-    const clickXInTrack = e.clientX - trackRect.left
+    const currentX = thumbX.get()
+    const clickX = e.clientX - trackRect.left
 
-    // If clicked inside the thumb, preserve the grab offset so the thumb does not jump
-    if (clickXInTrack >= currentThumbPos && clickXInTrack <= currentThumbPos + thumbWidth) {
-      grabOffsetRef.current = clickXInTrack - currentThumbPos
+    // Check if clicked inside primary thumb or either clone thumb segment
+    const insidePrimary = clickX >= currentX && clickX <= currentX + thumbWidth
+    const leftClonePos = currentX - trackWidth
+    const insideLeftClone = clickX >= leftClonePos && clickX <= leftClonePos + thumbWidth
+    const rightClonePos = currentX + trackWidth
+    const insideRightClone = clickX >= rightClonePos && clickX <= rightClonePos + thumbWidth
+
+    if (insidePrimary) {
+      grabOffsetRef.current = clickX - currentX
+    } else if (insideLeftClone) {
+      grabOffsetRef.current = clickX - leftClonePos
+    } else if (insideRightClone) {
+      grabOffsetRef.current = clickX - rightClonePos
     } else {
       // Clicked on track outside thumb: center thumb on click position
       grabOffsetRef.current = thumbWidth / 2
-      const rawThumbX = clickXInTrack - grabOffsetRef.current
-      const clampedThumbX = Math.max(0, Math.min(maxThumbTravel, rawThumbX))
-      const ratio = clampedThumbX / maxThumbTravel
-      const targetX = -ratio * (loopDistance - 1)
+      const rawThumbX = clickX - grabOffsetRef.current
+      const normalizedThumbX = ((rawThumbX % trackWidth) + trackWidth) % trackWidth
+      const ratio = normalizedThumbX / trackWidth
+      const targetX = -ratio * loopDistance
       x.set(targetX)
     }
 
     const handlePointerMove = (moveEvent: PointerEvent) => {
-      if (!isScrubbingRef.current || !trackRef.current || maxThumbTravel <= 0) return
+      if (!isScrubbingRef.current || !trackRef.current || trackWidth <= 0) return
       const currentTrackRect = trackRef.current.getBoundingClientRect()
       const rawThumbX = moveEvent.clientX - currentTrackRect.left - grabOffsetRef.current
-      const clampedThumbX = Math.max(0, Math.min(maxThumbTravel, rawThumbX))
-      const ratio = clampedThumbX / maxThumbTravel
-      const targetX = -ratio * (loopDistance - 1)
+      const normalizedThumbX = ((rawThumbX % trackWidth) + trackWidth) % trackWidth
+      const ratio = normalizedThumbX / trackWidth
+      const targetX = -ratio * loopDistance
       x.set(targetX)
     }
 
@@ -320,9 +324,6 @@ export const InteractiveImageBentoGallery: React.FC<
       window.removeEventListener("pointerup", handlePointerUp)
       window.removeEventListener("pointercancel", handlePointerUp)
       cleanupDragRef.current = null
-      if (isNearEnd) {
-        triggerEndWrap()
-      }
       resume()
     }
 
@@ -361,13 +362,8 @@ export const InteractiveImageBentoGallery: React.FC<
       onComplete: () => {
         let cur = x.get()
         if (loopDistance > 0) {
-          let wrapped = false
           while (cur > 0) cur -= loopDistance
-          while (cur <= -loopDistance) {
-            cur += loopDistance
-            wrapped = true
-          }
-          if (wrapped) triggerEndWrap()
+          while (cur <= -loopDistance) cur += loopDistance
           x.set(cur)
         }
         resume()
@@ -456,17 +452,15 @@ export const InteractiveImageBentoGallery: React.FC<
             <span
               className={cn(
                 "absolute inline-flex h-full w-full rounded-full bg-[#6F9CAF]",
-                showEndRipple ? "animate-ping opacity-100" : "animate-pulse opacity-75"
+                isPortaling ? "animate-ping opacity-100" : "animate-pulse opacity-75"
               )}
             />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-[#6F9CAF]" />
           </span>
-          <span className={cn("transition-colors duration-300", isNearEnd && "text-[#6F9CAF] font-semibold")}>
-            {showEndRipple
-              ? "Reel Cycle Renewed • Looping"
-              : isNearEnd
-                ? "Approaching Loop End"
-                : "Continuous Reel • Hover to pause"}
+          <span className={cn("transition-colors duration-300", isPortaling && "text-[#6F9CAF] font-semibold")}>
+            {isPortaling
+              ? "Continuous Loop • Portal Transition"
+              : "Continuous Reel • Hover to pause"}
           </span>
         </div>
         <div className="hidden sm:flex items-center gap-2">
@@ -561,28 +555,57 @@ export const InteractiveImageBentoGallery: React.FC<
           )}
           title="Drag thumb or click track to scrub through reel"
         >
-          {/* Groove */}
+          {/* Groove with overflow-hidden for seamless portal clipping */}
           <div className="relative w-full h-2.5 bg-[var(--border-color)]/60 group-hover:bg-[var(--border-color)]/90 rounded-full overflow-hidden transition-colors">
-            {/* Shimmer Light Wave on Loop Wrap */}
-            <AnimatePresence>
-              {showShimmerSweep && (
-                <motion.div
-                  initial={{ x: "100%", opacity: 0.9 }}
-                  animate={{ x: "-100%", opacity: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.65, ease: [0.2, 0, 0, 1] }}
-                  className="absolute inset-0 bg-gradient-to-r from-transparent via-[#6F9CAF]/80 to-transparent pointer-events-none z-10"
-                />
-              )}
-            </AnimatePresence>
-
-            {/* Draggable Thumb */}
-            <motion.div
-              style={{ x: thumbX, width: thumbWidth, opacity: thumbFade }}
+            {/* Left Portal Glow Aura */}
+            <div
               className={cn(
-                "absolute top-0 bottom-0 rounded-full shadow-sm transition-[opacity,box-shadow,background-color] duration-200",
-                isNearEnd
-                  ? "bg-gradient-to-r from-[#6F9CAF] via-[#8fc1d6] to-[#bde5f7] shadow-[0_0_16px_rgba(111,156,175,0.9)] ring-1 ring-[#6F9CAF]"
+                "absolute left-0 top-0 bottom-0 w-4 bg-gradient-to-r from-[#6F9CAF]/50 to-transparent pointer-events-none z-10 transition-opacity duration-300",
+                isPortaling ? "opacity-100" : "opacity-0"
+              )}
+            />
+
+            {/* Right Portal Glow Aura */}
+            <div
+              className={cn(
+                "absolute right-0 top-0 bottom-0 w-4 bg-gradient-to-l from-[#6F9CAF]/50 to-transparent pointer-events-none z-10 transition-opacity duration-300",
+                isPortaling ? "opacity-100" : "opacity-0"
+              )}
+            />
+
+            {/* Left Clone Thumb (gradually emerges from left portal as primary enters right) */}
+            <motion.div
+              style={{ x: leftCloneThumbX, width: thumbWidth }}
+              className={cn(
+                "absolute top-0 bottom-0 rounded-full shadow-sm transition-[box-shadow,background-color] duration-200 pointer-events-none",
+                isPortaling
+                  ? "bg-gradient-to-r from-[#6F9CAF] via-[#8fc1d6] to-[#bde5f7] shadow-[0_0_14px_rgba(111,156,175,0.85)] ring-1 ring-[#6F9CAF]"
+                  : isScrubbing
+                    ? "bg-[#9fc3d3] shadow-md cursor-grabbing"
+                    : "bg-[#6F9CAF] hover:bg-[#8bb4c7] cursor-grab active:cursor-grabbing"
+              )}
+            />
+
+            {/* Primary Thumb */}
+            <motion.div
+              style={{ x: thumbX, width: thumbWidth }}
+              className={cn(
+                "absolute top-0 bottom-0 rounded-full shadow-sm transition-[box-shadow,background-color] duration-200",
+                isPortaling
+                  ? "bg-gradient-to-r from-[#6F9CAF] via-[#8fc1d6] to-[#bde5f7] shadow-[0_0_14px_rgba(111,156,175,0.85)] ring-1 ring-[#6F9CAF]"
+                  : isScrubbing
+                    ? "bg-[#9fc3d3] shadow-md cursor-grabbing"
+                    : "bg-[#6F9CAF] hover:bg-[#8bb4c7] cursor-grab active:cursor-grabbing"
+              )}
+            />
+
+            {/* Right Clone Thumb (gradually emerges from right portal on reverse drag) */}
+            <motion.div
+              style={{ x: rightCloneThumbX, width: thumbWidth }}
+              className={cn(
+                "absolute top-0 bottom-0 rounded-full shadow-sm transition-[box-shadow,background-color] duration-200 pointer-events-none",
+                isPortaling
+                  ? "bg-gradient-to-r from-[#6F9CAF] via-[#8fc1d6] to-[#bde5f7] shadow-[0_0_14px_rgba(111,156,175,0.85)] ring-1 ring-[#6F9CAF]"
                   : isScrubbing
                     ? "bg-[#9fc3d3] shadow-md cursor-grabbing"
                     : "bg-[#6F9CAF] hover:bg-[#8bb4c7] cursor-grab active:cursor-grabbing"
@@ -590,40 +613,30 @@ export const InteractiveImageBentoGallery: React.FC<
             />
           </div>
 
-          {/* Left Terminal Beacon */}
+          {/* Left Portal Node Beacon */}
           <div
             className={cn(
-              "absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1.5 w-3 h-3 rounded-full transition-all duration-300 pointer-events-none z-20 flex items-center justify-center",
-              isNearStart
-                ? "bg-[#6F9CAF] shadow-[0_0_10px_#6F9CAF] scale-110 opacity-100"
-                : "bg-[var(--border-color)] scale-75 opacity-30"
+              "absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1.5 w-3.5 h-3.5 rounded-full transition-all duration-300 pointer-events-none z-20 flex items-center justify-center",
+              isPortaling
+                ? "bg-[#6F9CAF] shadow-[0_0_12px_#6F9CAF] scale-110 opacity-100 ring-2 ring-[#6F9CAF]/40 animate-pulse"
+                : "bg-[var(--border-color)] scale-75 opacity-35"
             )}
+            title="Portal Entrance"
           >
             <div className="w-1.5 h-1.5 rounded-full bg-white/90" />
           </div>
 
-          {/* Right Terminal Beacon (End Animation Anchor) */}
+          {/* Right Portal Node Beacon */}
           <div
             className={cn(
-              "absolute right-0 top-1/2 -translate-y-1/2 translate-x-1.5 w-3 h-3 rounded-full transition-all duration-300 pointer-events-none z-20 flex items-center justify-center",
-              isNearEnd
-                ? "bg-[#6F9CAF] shadow-[0_0_14px_#6F9CAF] scale-125 opacity-100"
-                : "bg-[var(--border-color)] scale-75 opacity-30"
+              "absolute right-0 top-1/2 -translate-y-1/2 translate-x-1.5 w-3.5 h-3.5 rounded-full transition-all duration-300 pointer-events-none z-20 flex items-center justify-center",
+              isPortaling
+                ? "bg-[#6F9CAF] shadow-[0_0_12px_#6F9CAF] scale-110 opacity-100 ring-2 ring-[#6F9CAF]/40 animate-pulse"
+                : "bg-[var(--border-color)] scale-75 opacity-35"
             )}
+            title="Portal Exit"
           >
             <div className="w-1.5 h-1.5 rounded-full bg-white/90" />
-            {/* End Wrap Ripple Ring */}
-            <AnimatePresence>
-              {showEndRipple && (
-                <motion.span
-                  initial={{ scale: 0.8, opacity: 1 }}
-                  animate={{ scale: 3.2, opacity: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.75, ease: "easeOut" }}
-                  className="absolute inset-0 rounded-full border-2 border-[#6F9CAF] bg-[#6F9CAF]/40 pointer-events-none"
-                />
-              )}
-            </AnimatePresence>
           </div>
         </div>
 
