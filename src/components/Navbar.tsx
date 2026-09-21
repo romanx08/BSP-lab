@@ -29,7 +29,7 @@ export const Navbar: React.FC<NavProps> = ({
   return (
     <motion.nav
       id="navbar"
-      className="navbar"
+      className="navbar z-[1000]"
       initial={{ y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: easeTransition }}

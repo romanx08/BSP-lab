@@ -169,7 +169,7 @@ export const PhotoGallery = ({
   };
 
   return (
-    <div ref={containerRef} className={cn("relative w-full overflow-hidden select-none", className)}>
+    <div ref={containerRef} className={cn("relative w-full overflow-hidden select-none isolate", className)}>
       {showHeader && (
         <>
           <p className="my-2 text-center text-xs font-light uppercase tracking-widest text-slate-600 dark:text-slate-400">
@@ -211,7 +211,7 @@ export const PhotoGallery = ({
                   <motion.div
                     key={photo.id}
                     className="absolute left-0 top-0"
-                    style={{ zIndex: 10 + (photo.order === 2 ? 40 : photo.order === 1 || photo.order === 3 ? 30 : 20) }}
+                    style={{ zIndex: photo.order === 2 ? 5 : photo.order === 1 || photo.order === 3 ? 3 : 1 }}
                     variants={photoVariants}
                     custom={{
                       x: xOffset,
@@ -299,15 +299,15 @@ export const Photo = ({
     <motion.div
       drag
       dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
-      whileTap={{ scale: 1.12, zIndex: 9999 }}
+      whileTap={{ scale: 1.12, zIndex: 20 }}
       whileHover={{
         scale: 1.06,
         rotateZ: 2 * (direction === "left" ? -1 : 1),
-        zIndex: 9999,
+        zIndex: 20,
       }}
       whileDrag={{
         scale: 1.08,
-        zIndex: 9999,
+        zIndex: 20,
       }}
       initial={{ rotate: 0 }}
       animate={{ rotate: rotation }}
