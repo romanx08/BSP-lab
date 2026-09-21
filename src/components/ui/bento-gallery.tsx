@@ -6,9 +6,12 @@ import {
   useScroll,
   useTransform,
   AnimatePresence,
+  useMotionValue,
+  useMotionValueEvent,
+  animate,
 } from "framer-motion"
 import { cn } from "@/lib/utils"
-import { X, ArrowRight } from "lucide-react"
+import { X, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react"
 
 // Defines the structure for each image item in the gallery
 export type ImageItem = {
@@ -124,19 +127,29 @@ export const InteractiveImageBentoGallery: React.FC<
 }) => {
   const [selectedItem, setSelectedItem] = useState<ImageItem | null>(null)
   const [dragConstraint, setDragConstraint] = useState(0)
+  const [trackWidth, setTrackWidth] = useState(360)
+  const [contentMetrics, setContentMetrics] = useState({ containerWidth: 1000, gridWidth: 2000 })
+  const [isAtStart, setIsAtStart] = useState(true)
+  const [isAtEnd, setIsAtEnd] = useState(false)
+
+  const x = useMotionValue(0)
   const containerRef = useRef<HTMLDivElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
   const targetRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
 
-  // Calculate the draggable area constraint
+  // Calculate draggable constraint & metrics
   useEffect(() => {
     const calculateConstraints = () => {
       if (gridRef.current && containerRef.current) {
-        const containerWidth = containerRef.current.offsetWidth
-        const gridWidth = gridRef.current.scrollWidth
-        // The '- 32' provides some padding at the end
-        const newConstraint = Math.min(0, containerWidth - gridWidth - 32)
+        const containerW = containerRef.current.offsetWidth
+        const gridW = gridRef.current.scrollWidth
+        const newConstraint = Math.min(0, containerW - gridW - 32)
         setDragConstraint(newConstraint)
+        setContentMetrics({ containerWidth: containerW, gridWidth: gridW })
+      }
+      if (trackRef.current) {
+        setTrackWidth(trackRef.current.offsetWidth)
       }
     }
 
@@ -148,6 +161,69 @@ export const InteractiveImageBentoGallery: React.FC<
       window.removeEventListener("resize", calculateConstraints)
     }
   }, [imageItems])
+
+  useMotionValueEvent(x, "change", (latest) => {
+    setIsAtStart(latest >= -10)
+    setIsAtEnd(latest <= dragConstraint + 10)
+  })
+
+  // Dynamic thumb width & travel for desktop scrollbar
+  const thumbRatio = Math.min(1, contentMetrics.containerWidth / Math.max(1, contentMetrics.gridWidth))
+  const thumbWidth = Math.max(56, Math.min(trackWidth * 0.75, trackWidth * thumbRatio))
+  const maxThumbTravel = Math.max(1, trackWidth - thumbWidth)
+  const thumbX = useTransform(x, [0, dragConstraint || -1], [0, maxThumbTravel])
+
+  const handleTrackClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!trackRef.current || dragConstraint >= 0) return
+    const rect = trackRef.current.getBoundingClientRect()
+    const clickX = e.clientX - rect.left
+    const ratio = Math.max(0, Math.min(1, (clickX - thumbWidth / 2) / maxThumbTravel))
+    const targetX = ratio * dragConstraint
+    animate(x, targetX, { type: "spring", stiffness: 280, damping: 30 })
+  }
+
+  const handleScrollLeft = () => {
+    const current = x.get()
+    const step = Math.max(320, (containerRef.current?.offsetWidth || 600) * 0.5)
+    const target = Math.min(0, current + step)
+    animate(x, target, { type: "spring", stiffness: 280, damping: 30 })
+  }
+
+  const handleScrollRight = () => {
+    const current = x.get()
+    const step = Math.max(320, (containerRef.current?.offsetWidth || 600) * 0.5)
+    const target = Math.max(dragConstraint, current - step)
+    animate(x, target, { type: "spring", stiffness: 280, damping: 30 })
+  }
+
+  const isDraggingThumb = useRef(false)
+  const startPointerX = useRef(0)
+  const startXVal = useRef(0)
+
+  const handleThumbPointerDown = (e: React.PointerEvent) => {
+    e.stopPropagation()
+    isDraggingThumb.current = true
+    startPointerX.current = e.clientX
+    startXVal.current = x.get()
+
+    const handlePointerMove = (moveEvent: PointerEvent) => {
+      if (!isDraggingThumb.current || maxThumbTravel <= 0) return
+      const deltaPointer = moveEvent.clientX - startPointerX.current
+      const deltaRatio = deltaPointer / maxThumbTravel
+      const deltaX = deltaRatio * dragConstraint
+      const newX = Math.max(dragConstraint, Math.min(0, startXVal.current + deltaX))
+      x.set(newX)
+    }
+
+    const handlePointerUp = () => {
+      isDraggingThumb.current = false
+      window.removeEventListener("pointermove", handlePointerMove)
+      window.removeEventListener("pointerup", handlePointerUp)
+    }
+
+    window.addEventListener("pointermove", handlePointerMove)
+    window.addEventListener("pointerup", handlePointerUp)
+  }
 
   // Framer Motion scroll animations
   const { scrollYProgress } = useScroll({
@@ -192,6 +268,7 @@ export const InteractiveImageBentoGallery: React.FC<
       >
         <motion.div
           className="w-max"
+          style={{ x }}
           drag="x"
           dragConstraints={{ left: dragConstraint, right: 0 }}
           dragElastic={0.05}
@@ -248,6 +325,41 @@ export const InteractiveImageBentoGallery: React.FC<
             ))}
           </motion.div>
         </motion.div>
+      </div>
+
+      {/* Desktop Scrollbar Controls */}
+      <div className="hidden md:flex items-center justify-between max-w-xl mx-auto mt-6 px-4">
+        <button
+          onClick={handleScrollLeft}
+          disabled={isAtStart}
+          aria-label="Previous photos"
+          className="p-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+        >
+          <ChevronLeft size={18} />
+        </button>
+
+        {/* Scrollbar Track */}
+        <div
+          ref={trackRef}
+          onClick={handleTrackClick}
+          className="relative flex-1 mx-4 h-2.5 bg-[var(--border-color)]/60 hover:bg-[var(--border-color)]/90 rounded-full cursor-pointer transition-colors overflow-hidden"
+          title="Click or drag to navigate gallery"
+        >
+          <motion.div
+            style={{ x: thumbX, width: thumbWidth }}
+            onPointerDown={handleThumbPointerDown}
+            className="absolute top-0 bottom-0 bg-[#6F9CAF] hover:bg-[#8bb4c7] active:bg-[#9fc3d3] rounded-full cursor-grab active:cursor-grabbing transition-colors shadow-sm"
+          />
+        </div>
+
+        <button
+          onClick={handleScrollRight}
+          disabled={isAtEnd}
+          aria-label="Next photos"
+          className="p-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+        >
+          <ChevronRight size={18} />
+        </button>
       </div>
 
       {onAction && actionLabel && (
