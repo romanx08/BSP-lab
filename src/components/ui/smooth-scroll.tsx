@@ -29,9 +29,68 @@ import { cn } from '@/lib/utils';
 import { EDITORIAL_EASE, MOTION_DURATIONS, ScrollReveal } from '../../lib/motion';
 import { PageId } from '../../types';
 import { SqueezeCarousel, type SqueezeSlide } from './carousel-squeeze';
-import { PhotoGallery } from './gallery';
+import { InteractiveImageBentoGallery, type ImageItem } from './bento-gallery';
 import { NewsBento } from './news-bento';
 import { PublicationsBento } from './publications-bento';
+
+const TEAM_GROUP_PHOTOS: ImageItem[] = [
+  {
+    id: 'lab-celebration-2024',
+    title: 'Annual Lab Dinner & Celebration',
+    desc: 'BSPLab team gathering and social celebration with faculty, graduate students, and researchers.',
+    url: '/images/gallery/lab-social-2024.jpg',
+    span: 'md:col-span-2 md:row-span-2',
+  },
+  {
+    id: 'embc-delegation',
+    title: 'EMBC International Delegation',
+    desc: 'BSPLab researchers representing biomedical signal processing research at IEEE EMBC.',
+    url: '/images/gallery/embc-conference-delegation.jpg',
+    span: 'md:row-span-1',
+  },
+  {
+    id: 'toast-celebration',
+    title: 'Academic Milestones & Toast',
+    desc: 'Laboratory toast celebrating successful thesis defenses and peer-reviewed journal publications.',
+    url: '/images/gallery/toast-celebration.jpg',
+    span: 'md:row-span-1',
+  },
+  {
+    id: 'campus-gathering',
+    title: 'Campus Research Gathering',
+    desc: 'Faculty members, postdoctoral fellows, and graduate researchers on the BGU university campus.',
+    url: '/images/gallery/lab-members-2018.jpg',
+    span: 'md:row-span-2',
+  },
+  {
+    id: 'scientific-presentations',
+    title: 'Scientific Keynote & Presentations',
+    desc: 'Presenting state-of-the-art physiological algorithms and clinical monitoring technologies.',
+    url: '/images/gallery/conference-presentation.jpg',
+    span: 'md:row-span-1',
+  },
+  {
+    id: 'poster-session',
+    title: 'Biomedical Engineering Poster Session',
+    desc: 'Students presenting clinical audio analysis and sleep apnea diagnostic findings.',
+    url: '/images/gallery/poster-session.jpg',
+    span: 'md:col-span-2 md:row-span-1',
+  },
+  {
+    id: 'department-workshop',
+    title: 'Interdisciplinary Research Workshop',
+    desc: 'Collaborative workshop uniting engineering researchers with clinical hospital partners.',
+    url: '/images/gallery/bgu-event-gathering.jpg',
+    span: 'md:row-span-1',
+  },
+  {
+    id: 'lab-banner',
+    title: 'BSPLab Research Team',
+    desc: 'Department of Biomedical Engineering, Ben-Gurion University of the Negev.',
+    url: '/images/gallery/lab-poster-banner.png',
+    span: 'md:row-span-1',
+  },
+];
 
 
 export interface SmoothScrollProps extends React.HTMLAttributes<HTMLElement> {
@@ -272,11 +331,11 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
             {/* ========================================================================= */}
             <section
               id="living-lab-section"
-              className="relative w-full px-6 sm:px-10 lg:px-16 py-20 md:py-28 border-b border-[var(--border-color)] bg-[var(--bg-card)]/40"
+              className="relative w-full px-6 sm:px-10 lg:px-16 py-20 md:py-28 border-b border-[var(--border-color)] bg-[var(--bg-card)]/40 overflow-hidden"
             >
               <div className="max-w-7xl mx-auto w-full">
                 {/* Header */}
-                <div className="flex flex-col items-start max-w-4xl mb-4 sm:mb-6">
+                <div className="flex flex-col items-start max-w-4xl mb-6 sm:mb-8">
                   <ScrollReveal delay={0.05}>
                     <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-[#6F9CAF] mb-3">
                       <Users size={14} />
@@ -295,9 +354,10 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                   </ScrollReveal>
                 </div>
 
-                {/* Interactive Laboratory Photo Gallery */}
-                <ScrollReveal delay={0.2} className="w-full mb-10 sm:mb-14">
-                  <PhotoGallery
+                {/* Interactive Laboratory Bento Photo Gallery */}
+                <ScrollReveal delay={0.2} className="w-full">
+                  <InteractiveImageBentoGallery
+                    imageItems={TEAM_GROUP_PHOTOS}
                     onAction={() => onNavigate?.('people')}
                     actionLabel="Meet Our Team & Alumni"
                   />
