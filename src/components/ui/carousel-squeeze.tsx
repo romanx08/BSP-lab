@@ -14,6 +14,7 @@ import {
 } from "react";
 
 import { cn } from "@/lib/utils";
+import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 
 /* -------------------------------------------------------------------------- */
 /*                                   slides                                   */
@@ -562,22 +563,14 @@ function Arrow({
             aria-label={label}
             onClick={onClick}
             className={cn(
-                "grid size-9 cursor-pointer place-items-center rounded-md",
-                "bg-[var(--sq-fill)] text-[var(--sq-on-fill)]",
-                "transition-opacity hover:opacity-85 outline-none",
-                "focus-visible:ring-2 focus-visible:ring-[var(--sq-fill)]",
+                "w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--border-color)]",
+                "bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] hover:border-[#6F9CAF] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+                "transition-all shadow-sm active:scale-95 outline-none cursor-pointer",
+                "focus-visible:ring-2 focus-visible:ring-[#6F9CAF]",
                 "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             )}
         >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path
-                    d={
-                        back
-                            ? "M9.6 2.6 5.1 7.1h9.1v1.8H5.1l4.5 4.5-1.2 1.2-6-6L1.8 8l.6-.6 6-6 1.2 1.2Z"
-                            : "M6.4 2.6l4.5 4.5H1.8v1.8h9.1l-4.5 4.5 1.2 1.2 6-6 .6-.6-.6-.6-6-6-1.2 1.2Z"
-                    }
-                />
-            </svg>
+            {back ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
         </button>
     );
 }
@@ -586,33 +579,12 @@ function Arrow({
 function Action({ slide, shown }: { slide: SqueezeSlide; shown: boolean }) {
     const inside = (
         <>
-            {slide.action}
-            <svg
-                width="6"
-                height="9"
-                viewBox="0 0 6 9"
-                fill="none"
-                aria-hidden="true"
-                className="transition-transform duration-200 group-hover/sq-action:translate-x-0.5"
-            >
-                <path
-                    d="M1.2 1 4.7 4.5 1.2 8"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                />
-            </svg>
+            <span>{slide.action}</span>
+            <ArrowRight size={14} className="ml-1" />
         </>
     );
 
-    const dress = cn(
-        "group/sq-action inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-md",
-        "bg-[var(--sq-fill)] px-4 py-2.5 text-sm font-medium text-[var(--sq-on-fill)]",
-        "transition-opacity hover:opacity-85 outline-none",
-        "focus-visible:ring-2 focus-visible:ring-[var(--sq-fill)]",
-        "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    );
+    const dress = "btn-primary";
 
     if (slide.href) {
         return (

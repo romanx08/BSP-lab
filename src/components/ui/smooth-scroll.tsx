@@ -277,7 +277,7 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                     autoplay={false}
                     controls={true}
                     accent="#6F9CAF"
-                    accentForeground="#ffffff"
+                    accentForeground="#010a1a"
                     label="Our research focus"
                     panelClassName="border border-[var(--border-color)] shadow-sm"
                   />
@@ -294,10 +294,10 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                       <button
                         type="button"
                         onClick={() => onNavigate('research')}
-                        className="inline-flex items-center gap-1.5 text-xs font-mono text-[#6F9CAF] hover:underline cursor-pointer"
+                        className="btn-secondary text-xs h-8 px-3.5"
                       >
                         <span>Explore all 8 research directions &amp; datasets</span>
-                        <ChevronRight size={13} />
+                        <ChevronRight size={13} className="ml-1 text-[#6F9CAF]" />
                       </button>
                     )}
                   </div>
