@@ -199,6 +199,7 @@ export const InteractiveImageBentoGallery: React.FC<
         let nextX = x.get() - moveBy
         if (nextX <= -loopDistance) {
           nextX += loopDistance
+          triggerEndWrap()
         }
         x.set(nextX)
       }
@@ -213,6 +214,37 @@ export const InteractiveImageBentoGallery: React.FC<
   const [isScrubbing, setIsScrubbing] = useState(false)
   const grabOffsetRef = useRef(0)
   const cleanupDragRef = useRef<(() => void) | null>(null)
+
+  // End-of-reel animation states
+  const [isNearEnd, setIsNearEnd] = useState(false)
+  const [isNearStart, setIsNearStart] = useState(false)
+  const [showEndRipple, setShowEndRipple] = useState(false)
+  const [showShimmerSweep, setShowShimmerSweep] = useState(false)
+  const [thumbFade, setThumbFade] = useState(1)
+  const wrapTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  // Trigger celebration animation when reel reaches or wraps at the end
+  const triggerEndWrap = () => {
+    setShowEndRipple(true)
+    setShowShimmerSweep(true)
+    setThumbFade(0.35)
+
+    if (wrapTimeoutRef.current) clearTimeout(wrapTimeoutRef.current)
+    wrapTimeoutRef.current = setTimeout(() => {
+      setThumbFade(1)
+      setShowEndRipple(false)
+      setShowShimmerSweep(false)
+    }, 700)
+  }
+
+  // Reactive progress tracking for endcap beacons and glow effects
+  useMotionValueEvent(x, "change", (val) => {
+    if (!loopDistance) return
+    const normalized = ((-val % loopDistance) + loopDistance) % loopDistance
+    const progress = normalized / loopDistance
+    setIsNearEnd(progress >= 0.92)
+    setIsNearStart(progress <= 0.08)
+  })
 
   // Dynamic thumb width & travel for infinite desktop track
   const thumbRatio = loopDistance > 0 ? Math.min(1, trackWidth / loopDistance) : 0.25
@@ -231,10 +263,11 @@ export const InteractiveImageBentoGallery: React.FC<
     }
   }
 
-  // Cleanup drag listeners on unmount
+  // Cleanup drag listeners and animation timers on unmount
   useEffect(() => {
     return () => {
       cleanupDragRef.current?.()
+      if (wrapTimeoutRef.current) clearTimeout(wrapTimeoutRef.current)
     }
   }, [])
 
@@ -287,6 +320,9 @@ export const InteractiveImageBentoGallery: React.FC<
       window.removeEventListener("pointerup", handlePointerUp)
       window.removeEventListener("pointercancel", handlePointerUp)
       cleanupDragRef.current = null
+      if (isNearEnd) {
+        triggerEndWrap()
+      }
       resume()
     }
 
@@ -325,8 +361,13 @@ export const InteractiveImageBentoGallery: React.FC<
       onComplete: () => {
         let cur = x.get()
         if (loopDistance > 0) {
+          let wrapped = false
           while (cur > 0) cur -= loopDistance
-          while (cur <= -loopDistance) cur += loopDistance
+          while (cur <= -loopDistance) {
+            cur += loopDistance
+            wrapped = true
+          }
+          if (wrapped) triggerEndWrap()
           x.set(cur)
         }
         resume()
@@ -411,8 +452,22 @@ export const InteractiveImageBentoGallery: React.FC<
       {/* Reel status badge */}
       <div className="flex items-center justify-between px-4 md:px-8 mb-3 text-xs font-mono text-[var(--text-muted)] tracking-wider select-none">
         <div className="flex items-center gap-2">
-          <span className="inline-block w-2 h-2 rounded-full bg-[#6F9CAF] animate-pulse" />
-          <span>Continuous Reel • Hover to pause</span>
+          <span className="relative flex h-2 w-2">
+            <span
+              className={cn(
+                "absolute inline-flex h-full w-full rounded-full bg-[#6F9CAF]",
+                showEndRipple ? "animate-ping opacity-100" : "animate-pulse opacity-75"
+              )}
+            />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#6F9CAF]" />
+          </span>
+          <span className={cn("transition-colors duration-300", isNearEnd && "text-[#6F9CAF] font-semibold")}>
+            {showEndRipple
+              ? "Reel Cycle Renewed • Looping"
+              : isNearEnd
+                ? "Approaching Loop End"
+                : "Continuous Reel • Hover to pause"}
+          </span>
         </div>
         <div className="hidden sm:flex items-center gap-2">
           <span>← Drag or use arrows to navigate →</span>
@@ -506,14 +561,69 @@ export const InteractiveImageBentoGallery: React.FC<
           )}
           title="Drag thumb or click track to scrub through reel"
         >
+          {/* Groove */}
           <div className="relative w-full h-2.5 bg-[var(--border-color)]/60 group-hover:bg-[var(--border-color)]/90 rounded-full overflow-hidden transition-colors">
+            {/* Shimmer Light Wave on Loop Wrap */}
+            <AnimatePresence>
+              {showShimmerSweep && (
+                <motion.div
+                  initial={{ x: "100%", opacity: 0.9 }}
+                  animate={{ x: "-100%", opacity: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.65, ease: [0.2, 0, 0, 1] }}
+                  className="absolute inset-0 bg-gradient-to-r from-transparent via-[#6F9CAF]/80 to-transparent pointer-events-none z-10"
+                />
+              )}
+            </AnimatePresence>
+
+            {/* Draggable Thumb */}
             <motion.div
-              style={{ x: thumbX, width: thumbWidth }}
+              style={{ x: thumbX, width: thumbWidth, opacity: thumbFade }}
               className={cn(
-                "absolute top-0 bottom-0 bg-[#6F9CAF] hover:bg-[#8bb4c7] rounded-full shadow-sm transition-colors",
-                isScrubbing ? "bg-[#9fc3d3] cursor-grabbing" : "cursor-grab active:cursor-grabbing"
+                "absolute top-0 bottom-0 rounded-full shadow-sm transition-[opacity,box-shadow,background-color] duration-200",
+                isNearEnd
+                  ? "bg-gradient-to-r from-[#6F9CAF] via-[#8fc1d6] to-[#bde5f7] shadow-[0_0_16px_rgba(111,156,175,0.9)] ring-1 ring-[#6F9CAF]"
+                  : isScrubbing
+                    ? "bg-[#9fc3d3] shadow-md cursor-grabbing"
+                    : "bg-[#6F9CAF] hover:bg-[#8bb4c7] cursor-grab active:cursor-grabbing"
               )}
             />
+          </div>
+
+          {/* Left Terminal Beacon */}
+          <div
+            className={cn(
+              "absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1.5 w-3 h-3 rounded-full transition-all duration-300 pointer-events-none z-20 flex items-center justify-center",
+              isNearStart
+                ? "bg-[#6F9CAF] shadow-[0_0_10px_#6F9CAF] scale-110 opacity-100"
+                : "bg-[var(--border-color)] scale-75 opacity-30"
+            )}
+          >
+            <div className="w-1.5 h-1.5 rounded-full bg-white/90" />
+          </div>
+
+          {/* Right Terminal Beacon (End Animation Anchor) */}
+          <div
+            className={cn(
+              "absolute right-0 top-1/2 -translate-y-1/2 translate-x-1.5 w-3 h-3 rounded-full transition-all duration-300 pointer-events-none z-20 flex items-center justify-center",
+              isNearEnd
+                ? "bg-[#6F9CAF] shadow-[0_0_14px_#6F9CAF] scale-125 opacity-100"
+                : "bg-[var(--border-color)] scale-75 opacity-30"
+            )}
+          >
+            <div className="w-1.5 h-1.5 rounded-full bg-white/90" />
+            {/* End Wrap Ripple Ring */}
+            <AnimatePresence>
+              {showEndRipple && (
+                <motion.span
+                  initial={{ scale: 0.8, opacity: 1 }}
+                  animate={{ scale: 3.2, opacity: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.75, ease: "easeOut" }}
+                  className="absolute inset-0 rounded-full border-2 border-[#6F9CAF] bg-[#6F9CAF]/40 pointer-events-none"
+                />
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
