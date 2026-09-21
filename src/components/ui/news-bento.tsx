@@ -81,10 +81,10 @@ export const NewsBento: React.FC<NewsBentoProps> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => onNavigate('media')}
-                className="group inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-xs font-mono uppercase tracking-wider text-[var(--text-primary)] transition-all cursor-pointer shadow-sm hover:border-[#6F9CAF]"
+                className="btn-secondary"
               >
                 <span>All media stories</span>
-                <ArrowRight size={13} className="text-[#6F9CAF] group-hover:translate-x-1 transition-transform duration-200" />
+                <ArrowRight size={15} className="ml-1 text-[#6F9CAF]" />
               </button>
             </ScrollReveal>
           )}

@@ -144,7 +144,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   className="btn-secondary"
                   onClick={() => onNavigate('publications')}
                 >
-                  Publications
+                  <span>Publications</span>
                 </button>
               </motion.div>
             </div>

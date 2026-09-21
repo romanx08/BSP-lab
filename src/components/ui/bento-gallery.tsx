@@ -333,16 +333,16 @@ export const InteractiveImageBentoGallery: React.FC<
           onClick={handleScrollLeft}
           disabled={isAtStart}
           aria-label="Previous photos"
-          className="p-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+          className="w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] hover:border-[#6F9CAF] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
         >
-          <ChevronLeft size={18} />
+          <ChevronLeft size={16} />
         </button>
 
         {/* Scrollbar Track */}
         <div
           ref={trackRef}
           onClick={handleTrackClick}
-          className="relative flex-1 mx-4 h-2.5 bg-[var(--border-color)]/60 hover:bg-[var(--border-color)]/90 rounded-full cursor-pointer transition-colors overflow-hidden"
+          className="relative flex-1 mx-4 h-2 bg-[var(--border-color)]/60 hover:bg-[var(--border-color)]/90 rounded-full cursor-pointer transition-colors overflow-hidden"
           title="Click or drag to navigate gallery"
         >
           <motion.div
@@ -356,9 +356,9 @@ export const InteractiveImageBentoGallery: React.FC<
           onClick={handleScrollRight}
           disabled={isAtEnd}
           aria-label="Next photos"
-          className="p-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+          className="w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] hover:border-[#6F9CAF] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
         >
-          <ChevronRight size={18} />
+          <ChevronRight size={16} />
         </button>
       </div>
 
@@ -366,10 +366,10 @@ export const InteractiveImageBentoGallery: React.FC<
         <div className="mt-8 flex justify-center">
           <button
             onClick={onAction}
-            className="group relative inline-flex items-center gap-3 px-6 py-3 rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] text-sm font-medium text-[var(--text-primary)] transition-all duration-200 hover:border-[#6F9CAF]/60 shadow-sm hover:shadow"
+            className="btn-secondary"
           >
             <span>{actionLabel}</span>
-            <ArrowRight size={16} className="text-[#6F9CAF] transition-transform duration-200 group-hover:translate-x-1" />
+            <ArrowRight size={15} className="ml-1 text-[#6F9CAF]" />
           </button>
         </div>
       )}

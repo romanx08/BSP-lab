@@ -92,12 +92,12 @@ export const PublicationsBento: React.FC<PublicationsBentoProps> = ({ onNavigate
               <ScrollReveal delay={0.2}>
                 <Button
                   onClick={() => onNavigate('publications')}
-                  size="lg"
-                  className="group inline-flex items-center gap-2 bg-[#6F9CAF] hover:bg-[#5E8B9E] text-white px-7 py-3 rounded-xl font-medium cursor-pointer shadow-sm hover:shadow-md transition-all text-sm"
+                  variant="default"
+                  size="default"
                 >
-                  <BookOpen size={16} className="text-white/90" />
+                  <BookOpen size={15} />
                   <span>View Full Publications List</span>
-                  <ArrowRight size={15} className="ml-1 transition-transform duration-200 group-hover:translate-x-1" />
+                  <ArrowRight size={15} />
                 </Button>
               </ScrollReveal>
             </div>
