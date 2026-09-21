@@ -39,52 +39,59 @@ export interface SmoothScrollProps extends React.HTMLAttributes<HTMLElement> {
   onNavigate?: (page: PageId) => void;
 }
 
-const renderTopicWordmark = (title: string) => (
-  <div className="font-mono text-xs sm:text-sm tracking-widest uppercase font-medium text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] select-none">
-    {title}
+const renderTopicWordmark = (title: string, category?: string) => (
+  <div className="flex flex-col items-start gap-1 max-w-xl text-left select-none">
+    {category && (
+      <span className="font-mono text-[10px] sm:text-xs tracking-wider uppercase text-[#6F9CAF] font-semibold drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+        {category}
+      </span>
+    )}
+    <div className="font-sans text-base sm:text-lg md:text-xl font-semibold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] leading-snug">
+      {title}
+    </div>
   </div>
 );
 
 const RESEARCH_SLIDES: SqueezeSlide[] = [
   {
     id: 'sleep-acoustics',
-    title: 'Non-contact acoustic screening for obstructive sleep apnea.',
+    title: 'Non-contact nocturnal sound analysis for Obstructive Sleep Apnea (OSA) diagnosis.',
     description:
-      'We isolate acoustic formant trajectories, snore pitch dynamics, and inspiratory airflow turbulence with ambient microphones to classify obstructive sleep apnea severity without a single sensor touching the patient.',
+      'We isolate acoustic formant trajectories, snore pitch dynamics, and inspiratory airflow turbulence with ambient microphones to classify Obstructive Sleep Apnea severity without a single sensor touching the patient.',
     image: '/images/research-sleep-acoustics.jpg',
-    imageAlt: 'Non-contact acoustic screening for obstructive sleep apnea',
-    overlay: renderTopicWordmark('Sleep Acoustics'),
-    action: 'Explore Sleep Research',
+    imageAlt: 'Non-contact nocturnal sound analysis for Obstructive Sleep Apnea (OSA) diagnosis',
+    overlay: renderTopicWordmark('Obstructive Sleep Apnea (OSA) Detection', 'Sleep Medicine Research'),
+    action: 'Explore OSA Research',
   },
   {
     id: 'autism-speech',
-    title: 'Speech prosody and acoustic markers for autism diagnosis in toddlers.',
+    title: 'Quantification of Autism Spectrum Disorder (ASD) symptoms using speech signal processing.',
     description:
-      'Quantifying micro-fluctuations in vocalizations and speech prosody during ADOS evaluations to enable early, objective neurodevelopmental screening before clinical onset.',
+      'Quantifying acoustic and prosodic micro-fluctuations in toddler vocalizations during clinical ADOS evaluations to enable objective, early neurodevelopmental screening before formal clinical onset.',
     image: '/images/research-autism-speech.jpg',
-    imageAlt: 'Speech prosody and acoustic markers for autism diagnosis in toddlers',
-    overlay: renderTopicWordmark('Autism Diagnostics'),
-    action: 'Explore Autism Diagnostics',
+    imageAlt: 'Quantification of Autism Spectrum Disorder symptoms using speech signal processing',
+    overlay: renderTopicWordmark('Autism Symptom Quantification from Speech', 'Speech Signal Processing'),
+    action: 'Explore Autism Speech Research',
   },
   {
     id: 'breast-cancer',
-    title: 'Deep learning and multi-layer imaging for early breast cancer diagnosis.',
+    title: 'Detection of breast cancer in Digital Breast Tomosynthesis (DBT) with vision transformers.',
     description:
-      'Extracting high-resolution morphological and spectral tissue signatures with deep neural architectures to assist physicians in making well-founded decisions and reduce biopsy subjectivity.',
+      'Deploying Swin Vision Transformers and cross-slice contextual aggregation on 3D Digital Breast Tomosynthesis volumes for computer-aided diagnostic lesion detection and biopsy subjectivity reduction.',
     image: '/images/research-breast-cancer.jpg',
-    imageAlt: 'Deep learning and multi-layer imaging for early breast cancer diagnosis',
-    overlay: renderTopicWordmark('Oncology Imaging'),
-    action: 'Explore Cancer Imaging',
+    imageAlt: 'Detection of breast cancer in Digital Breast Tomosynthesis (DBT) with vision transformers',
+    overlay: renderTopicWordmark('Breast Cancer Detection in Digital Breast Tomosynthesis (DBT)', 'Medical Vision Transformers'),
+    action: 'Explore DBT Cancer Research',
   },
   {
     id: 'covid19-respiratory',
-    title: 'Acoustic profiling of respiratory sounds and COVID-19 detection.',
+    title: 'COVID-19 screening and diagnosis using cough audio signal processing.',
     description:
-      'Deploying time-frequency wavelet analysis and neural classifiers on respiratory acoustics to identify viral pulmonary compromise and airway obstruction in real time.',
+      'Deploying YAMNet automated acoustic event segmentation and Recurrent Convolutional Neural Networks on mobile cough sound waveforms to classify viral respiratory compromise in real time.',
     image: '/images/research-covid19-respiratory.jpg',
-    imageAlt: 'Acoustic profiling of respiratory sounds and COVID-19 detection',
-    overlay: renderTopicWordmark('Pulmonary Dynamics'),
-    action: 'Explore Pulmonary Acoustics',
+    imageAlt: 'COVID-19 screening and diagnosis using cough audio signal processing',
+    overlay: renderTopicWordmark('COVID-19 Diagnosis Using Cough Audio Signals', 'Acoustic Pattern Recognition'),
+    action: 'Explore Cough Audio Research',
   },
 ];
 

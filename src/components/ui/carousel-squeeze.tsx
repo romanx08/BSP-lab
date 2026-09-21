@@ -425,6 +425,7 @@ export function SqueezeCarousel({
                                 aria-selected={front}
                                 aria-controls={`${ids}-panel`}
                                 aria-label={slide.title}
+                                title={slide.title}
                                 tabIndex={front ? 0 : -1}
                                 onMouseMove={() => hoverGrow && setHover(col)}
                                 onClick={() => col > 0 && step(col)}
@@ -458,7 +459,7 @@ export function SqueezeCarousel({
                                             opacity: front ? 1 : 0,
                                             transition: `opacity var(--sq-ms) var(--sq-ease)`,
                                             backgroundImage:
-                                                "linear-gradient(to top, rgb(0 0 0 / 0.55), transparent)",
+                                                "linear-gradient(to top, rgb(0 0 0 / 0.85) 0%, rgb(0 0 0 / 0.45) 60%, transparent 100%)",
                                         }}
                                     >
                                         {slide.overlay}
