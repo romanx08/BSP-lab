@@ -218,7 +218,8 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                         <img
                           src="/images/lab-vision-monitoring.jpg"
                           alt="Computer-based diagnostic and monitoring systems research"
-                          className="w-full h-auto object-cover aspect-4/3 contrast-[1.02] group-hover:scale-[1.01] transition-transform duration-500"
+                          decoding="async"
+                          className="w-full h-auto object-cover aspect-4/3 contrast-[1.02] group-hover:scale-[1.01] transition-transform duration-500 ease-out transform-gpu [backface-visibility:hidden] [-webkit-backface-visibility:hidden]"
                         />
                         <div className="p-4 sm:p-5 border-t border-[var(--border-color)] bg-[var(--bg-primary)]">
                           <span className="text-[11px] font-mono text-[#6F9CAF] uppercase tracking-wider block mb-1">
@@ -476,7 +477,8 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                         <img
                           src="/images/gallery/conference-presentation.jpg"
                           alt="The Biomedical Signal Processing Research Lab Team at Ben-Gurion University"
-                          className="w-full h-auto object-cover aspect-[16/10] object-top contrast-[1.02] group-hover:scale-[1.01] transition-transform duration-500"
+                          decoding="async"
+                          className="w-full h-auto object-cover aspect-[16/10] object-top contrast-[1.02] group-hover:scale-[1.01] transition-transform duration-500 ease-out transform-gpu [backface-visibility:hidden] [-webkit-backface-visibility:hidden]"
                         />
                         <div className="p-5 bg-[var(--bg-primary)] border-t border-[var(--border-color)] space-y-3">
                           <div>

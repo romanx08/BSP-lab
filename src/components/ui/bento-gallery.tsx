@@ -37,19 +37,18 @@ const containerVariants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.1,
+      staggerChildren: 0.06,
     },
   },
 }
 
-// Animation variants for each gallery item
+// Animation variants for each gallery item - smooth editorial ease without spring bounce or scale jitter
 const itemVariants = {
-  hidden: { opacity: 0, y: 20, scale: 0.95 },
+  hidden: { opacity: 0, y: 14 },
   visible: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    transition: { type: "spring", stiffness: 100, damping: 15 },
+    transition: { duration: 0.45, ease: [0.2, 0.0, 0.0, 1.0] },
   },
 }
 
@@ -145,16 +144,21 @@ export const InteractiveImageBentoGallery: React.FC<
         const containerW = containerRef.current.offsetWidth
         const gridW = gridRef.current.scrollWidth
         const newConstraint = Math.min(0, containerW - gridW - 32)
-        setDragConstraint(newConstraint)
-        setContentMetrics({ containerWidth: containerW, gridWidth: gridW })
+        setDragConstraint(prev => (prev !== newConstraint ? newConstraint : prev))
+        setContentMetrics(prev =>
+          prev.containerWidth !== containerW || prev.gridWidth !== gridW
+            ? { containerWidth: containerW, gridWidth: gridW }
+            : prev
+        )
       }
       if (trackRef.current) {
-        setTrackWidth(trackRef.current.offsetWidth)
+        const newTrackW = trackRef.current.offsetWidth
+        setTrackWidth(prev => (prev !== newTrackW ? newTrackW : prev))
       }
     }
 
     calculateConstraints()
-    const timer = setTimeout(calculateConstraints, 200)
+    const timer = setTimeout(calculateConstraints, 250)
     window.addEventListener("resize", calculateConstraints)
     return () => {
       clearTimeout(timer)
@@ -286,11 +290,11 @@ export const InteractiveImageBentoGallery: React.FC<
                 key={item.id}
                 variants={itemVariants}
                 className={cn(
-                  "group relative flex h-full w-full cursor-pointer items-end overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5 shadow-sm transition-all duration-300 ease-in-out hover:shadow-xl hover:border-[#6F9CAF]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] focus-visible:ring-offset-2",
+                  "group relative flex h-full w-full cursor-pointer items-end overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5 shadow-sm transition-[border-color,box-shadow] duration-200 ease-out hover:shadow-xl hover:border-[#6F9CAF]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] focus-visible:ring-offset-2 transform-gpu [backface-visibility:hidden] [-webkit-backface-visibility:hidden]",
                   item.span,
                 )}
                 whileHover={{ scale: 1.02 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                transition={{ duration: 0.25, ease: [0.2, 0.0, 0.0, 1.0] }}
                 onClick={() => setSelectedItem(item)}
                 onKeyDown={(e) => e.key === "Enter" && setSelectedItem(item)}
                 tabIndex={0}
@@ -299,8 +303,8 @@ export const InteractiveImageBentoGallery: React.FC<
                 <img
                   src={item.url}
                   alt={item.title || "BSPLab research group photo"}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 transform-gpu [backface-visibility:hidden] [-webkit-backface-visibility:hidden]"
                 />
                 {(item.title || item.desc) ? (
                   <>
