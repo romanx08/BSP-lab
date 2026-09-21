@@ -8,6 +8,7 @@ import { BookOpen, ArrowRight, ExternalLink } from 'lucide-react';
 import { PageId } from '../../types';
 import { CategoryList, Category } from './category-list';
 import { ScrollReveal } from '../../lib/motion';
+import { Button } from './button';
 
 interface PublicationsBentoProps {
   onNavigate?: (page: PageId) => void;
@@ -85,37 +86,22 @@ export const PublicationsBento: React.FC<PublicationsBentoProps> = ({ onNavigate
             />
           </ScrollReveal>
 
-          {/* Bottom Catalog Banner */}
-          <div className="mt-6 sm:mt-8">
-            <ScrollReveal delay={0.2}>
-              <div className="p-5 sm:p-6 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-lg bg-[#6F9CAF]/10 text-[#6F9CAF] shrink-0">
-                    <BookOpen size={18} />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-medium text-[var(--text-primary)]">
-                      Complete BSPLab Academic Archive
-                    </h4>
-                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                      Over 200 publications across Textbooks, Book Chapters, Peer-Reviewed Journals, Conferences, and Medical Patents.
-                    </p>
-                  </div>
-                </div>
-
-                {onNavigate && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('publications')}
-                    className="inline-flex items-center gap-1.5 text-xs font-mono text-[#6F9CAF] hover:underline cursor-pointer shrink-0 font-medium"
-                  >
-                    <span>Browse full publications catalog</span>
-                    <ArrowRight size={13} />
-                  </button>
-                )}
-              </div>
-            </ScrollReveal>
-          </div>
+          {/* Action button to full publications list */}
+          {onNavigate && (
+            <div className="mt-8 sm:mt-10 flex justify-center">
+              <ScrollReveal delay={0.2}>
+                <Button
+                  onClick={() => onNavigate('publications')}
+                  size="lg"
+                  className="group inline-flex items-center gap-2 bg-[#6F9CAF] hover:bg-[#5E8B9E] text-white px-7 py-3 rounded-xl font-medium cursor-pointer shadow-sm hover:shadow-md transition-all text-sm"
+                >
+                  <BookOpen size={16} className="text-white/90" />
+                  <span>View Full Publications List</span>
+                  <ArrowRight size={15} className="ml-1 transition-transform duration-200 group-hover:translate-x-1" />
+                </Button>
+              </ScrollReveal>
+            </div>
+          )}
         </div>
       </div>
     </section>
