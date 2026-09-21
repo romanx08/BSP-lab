@@ -13,8 +13,8 @@ import { X, ArrowRight } from "lucide-react"
 // Defines the structure for each image item in the gallery
 export type ImageItem = {
   id: number | string
-  title: string
-  desc: string
+  title?: string
+  desc?: string
   url: string
   span: string // Tailwind CSS grid span classes (e.g., "md:col-span-2")
 }
@@ -80,19 +80,25 @@ const ImageModal = ({
             className="h-auto max-h-[75vh] w-full rounded-lg object-contain"
           />
         </div>
-        <div className="mt-4 px-2 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
-          <div>
-            <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
-              {item.title}
-            </h3>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              {item.desc}
-            </p>
+        {(item.title || item.desc) && (
+          <div className="mt-4 px-2 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+            <div>
+              {item.title && (
+                <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+                  {item.title}
+                </h3>
+              )}
+              {item.desc && (
+                <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                  {item.desc}
+                </p>
+              )}
+            </div>
+            <span className="text-xs font-mono text-[#6F9CAF] uppercase tracking-wider shrink-0">
+              BSPLab Archive
+            </span>
           </div>
-          <span className="text-xs font-mono text-[#6F9CAF] uppercase tracking-wider shrink-0">
-            BSPLab Archive
-          </span>
-        </div>
+        )}
       </motion.div>
       <button
         onClick={onClose}
@@ -211,23 +217,33 @@ export const InteractiveImageBentoGallery: React.FC<
                 onClick={() => setSelectedItem(item)}
                 onKeyDown={(e) => e.key === "Enter" && setSelectedItem(item)}
                 tabIndex={0}
-                aria-label={`View ${item.title}`}
+                aria-label={item.title ? `View ${item.title}` : `View photo ${item.id}`}
               >
                 <img
                   src={item.url}
-                  alt={item.title}
+                  alt={item.title || "BSPLab research group photo"}
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-75 transition-opacity duration-300 group-hover:opacity-95" />
-                <div className="relative z-10 translate-y-1 transition-all duration-300 group-hover:translate-y-0">
-                  <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs sm:text-sm text-white/80 line-clamp-2 leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
+                {(item.title || item.desc) ? (
+                  <>
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-75 transition-opacity duration-300 group-hover:opacity-95" />
+                    <div className="relative z-10 translate-y-1 transition-all duration-300 group-hover:translate-y-0">
+                      {item.title && (
+                        <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight leading-snug">
+                          {item.title}
+                        </h3>
+                      )}
+                      {item.desc && (
+                        <p className="mt-1.5 text-xs sm:text-sm text-white/80 line-clamp-2 leading-relaxed">
+                          {item.desc}
+                        </p>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <div className="pointer-events-none absolute inset-0 bg-black/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                )}
               </motion.div>
             ))}
           </motion.div>
