@@ -246,10 +246,9 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                 {/* Section Header */}
                 <div className="flex flex-col items-start mb-8 sm:mb-12">
                   <ScrollReveal delay={0.05}>
-                    <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-[#6F9CAF] mb-3">
-                      <Sparkles size={14} />
-                      <span>Clinical Frontiers &amp; Diagnostics</span>
-                    </div>
+                    <p className="text-xs font-mono uppercase tracking-[0.25em] text-[#6F9CAF] mb-3">
+                      Clinical Frontiers &amp; Diagnostics
+                    </p>
                   </ScrollReveal>
                   <ScrollReveal delay={0.1}>
                     <h2 className="text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-[var(--text-primary)] mb-4">
@@ -321,10 +320,9 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                 {/* Header */}
                 <div className="flex flex-col items-start max-w-4xl mb-6 sm:mb-8">
                   <ScrollReveal delay={0.05}>
-                    <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-[#6F9CAF] mb-3">
-                      <Users size={14} />
-                      <span>Fieldwork &amp; Research Culture</span>
-                    </div>
+                    <p className="text-xs font-mono uppercase tracking-[0.25em] text-[#6F9CAF] mb-3">
+                      Fieldwork &amp; Research Culture
+                    </p>
                   </ScrollReveal>
                   <ScrollReveal delay={0.1}>
                     <h2 className="text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-[var(--text-primary)] leading-[120%] mb-4">

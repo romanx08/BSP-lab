@@ -63,10 +63,9 @@ export const PublicationsBento: React.FC<PublicationsBentoProps> = ({ onNavigate
         {/* Section Header - Exactly in line with all other homepage section titles */}
         <div className="flex flex-col items-start mb-10 sm:mb-14">
           <ScrollReveal delay={0.05}>
-            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-[#6F9CAF] mb-3">
-              <BookOpen size={14} />
-              <span>Peer-Reviewed Journals • Scholarly Impact</span>
-            </div>
+            <p className="text-xs font-mono uppercase tracking-[0.25em] text-[#6F9CAF] mb-3">
+              Peer-Reviewed Journals • Scholarly Impact
+            </p>
           </ScrollReveal>
           <ScrollReveal delay={0.1}>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-[var(--text-primary)] mb-3">

@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { ArrowRight, Radio } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { PageId } from '../../types';
 import { ScrollReveal } from '../../lib/motion';
 import { Casestudy5, CasestudyItem } from './casestudy-5';
@@ -59,10 +59,9 @@ export const NewsBento: React.FC<NewsBentoProps> = ({ onNavigate }) => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
           <div className="max-w-3xl">
             <ScrollReveal delay={0.04}>
-              <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-[#6F9CAF] mb-3">
-                <Radio size={14} />
-                <span>Press &amp; Dispatches • Media Coverage</span>
-              </div>
+              <p className="text-xs font-mono uppercase tracking-[0.25em] text-[#6F9CAF] mb-3">
+                Press &amp; Dispatches • Media Coverage
+              </p>
             </ScrollReveal>
             <ScrollReveal delay={0.08}>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-[var(--text-primary)] leading-[120%]">
