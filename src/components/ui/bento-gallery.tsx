@@ -240,17 +240,6 @@ export const InteractiveImageBentoGallery: React.FC<
     return (normalized / loopDistance) * trackWidth + trackWidth
   })
 
-  // Portal gateway active state (true whenever thumb is crossing the portal boundary)
-  const [isPortaling, setIsPortaling] = useState(false)
-
-  useMotionValueEvent(x, "change", (val) => {
-    if (!loopDistance || trackWidth <= 0) return
-    const normalized = ((-val % loopDistance) + loopDistance) % loopDistance
-    const currentX = (normalized / loopDistance) * trackWidth
-    const portaling = currentX > (trackWidth - thumbWidth) || currentX < 4
-    setIsPortaling(portaling)
-  })
-
   const pause = () => { isPausedRef.current = true }
   const resume = () => {
     if (!isDraggingRef.current && !isScrubbingRef.current) {
@@ -445,28 +434,6 @@ export const InteractiveImageBentoGallery: React.FC<
         </motion.div>
       )}
 
-      {/* Reel status badge */}
-      <div className="flex items-center justify-between px-4 md:px-8 mb-3 text-xs font-mono text-[var(--text-muted)] tracking-wider select-none">
-        <div className="flex items-center gap-2">
-          <span className="relative flex h-2 w-2">
-            <span
-              className={cn(
-                "absolute inline-flex h-full w-full rounded-full bg-[#6F9CAF]",
-                isPortaling ? "animate-ping opacity-100" : "animate-pulse opacity-75"
-              )}
-            />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#6F9CAF]" />
-          </span>
-          <span className={cn("transition-colors duration-300", isPortaling && "text-[#6F9CAF] font-semibold")}>
-            {isPortaling
-              ? "Continuous Loop • Portal Transition"
-              : "Continuous Reel • Hover to pause"}
-          </span>
-        </div>
-        <div className="hidden sm:flex items-center gap-2">
-          <span>← Drag or use arrows to navigate →</span>
-        </div>
-      </div>
 
       <div
         ref={containerRef}
@@ -557,32 +524,12 @@ export const InteractiveImageBentoGallery: React.FC<
         >
           {/* Groove with overflow-hidden for seamless portal clipping */}
           <div className="relative w-full h-2.5 bg-[var(--border-color)]/60 group-hover:bg-[var(--border-color)]/90 rounded-full overflow-hidden transition-colors">
-            {/* Left Portal Glow Aura */}
-            <div
-              className={cn(
-                "absolute left-0 top-0 bottom-0 w-4 bg-gradient-to-r from-[#6F9CAF]/50 to-transparent pointer-events-none z-10 transition-opacity duration-300",
-                isPortaling ? "opacity-100" : "opacity-0"
-              )}
-            />
-
-            {/* Right Portal Glow Aura */}
-            <div
-              className={cn(
-                "absolute right-0 top-0 bottom-0 w-4 bg-gradient-to-l from-[#6F9CAF]/50 to-transparent pointer-events-none z-10 transition-opacity duration-300",
-                isPortaling ? "opacity-100" : "opacity-0"
-              )}
-            />
-
-            {/* Left Clone Thumb (gradually emerges from left portal as primary enters right) */}
+            {/* Left Clone Thumb (gradually emerges from left as primary enters right) */}
             <motion.div
               style={{ x: leftCloneThumbX, width: thumbWidth }}
               className={cn(
-                "absolute top-0 bottom-0 rounded-full shadow-sm transition-[box-shadow,background-color] duration-200 pointer-events-none",
-                isPortaling
-                  ? "bg-gradient-to-r from-[#6F9CAF] via-[#8fc1d6] to-[#bde5f7] shadow-[0_0_14px_rgba(111,156,175,0.85)] ring-1 ring-[#6F9CAF]"
-                  : isScrubbing
-                    ? "bg-[#9fc3d3] shadow-md cursor-grabbing"
-                    : "bg-[#6F9CAF] hover:bg-[#8bb4c7] cursor-grab active:cursor-grabbing"
+                "absolute top-0 bottom-0 rounded-full shadow-sm pointer-events-none transition-colors duration-200",
+                isScrubbing ? "bg-[#9fc3d3] shadow-md" : "bg-[#6F9CAF] hover:bg-[#8bb4c7]"
               )}
             />
 
@@ -590,53 +537,19 @@ export const InteractiveImageBentoGallery: React.FC<
             <motion.div
               style={{ x: thumbX, width: thumbWidth }}
               className={cn(
-                "absolute top-0 bottom-0 rounded-full shadow-sm transition-[box-shadow,background-color] duration-200",
-                isPortaling
-                  ? "bg-gradient-to-r from-[#6F9CAF] via-[#8fc1d6] to-[#bde5f7] shadow-[0_0_14px_rgba(111,156,175,0.85)] ring-1 ring-[#6F9CAF]"
-                  : isScrubbing
-                    ? "bg-[#9fc3d3] shadow-md cursor-grabbing"
-                    : "bg-[#6F9CAF] hover:bg-[#8bb4c7] cursor-grab active:cursor-grabbing"
+                "absolute top-0 bottom-0 rounded-full shadow-sm transition-colors duration-200",
+                isScrubbing ? "bg-[#9fc3d3] shadow-md cursor-grabbing" : "bg-[#6F9CAF] hover:bg-[#8bb4c7] cursor-grab active:cursor-grabbing"
               )}
             />
 
-            {/* Right Clone Thumb (gradually emerges from right portal on reverse drag) */}
+            {/* Right Clone Thumb (gradually emerges from right on reverse drag) */}
             <motion.div
               style={{ x: rightCloneThumbX, width: thumbWidth }}
               className={cn(
-                "absolute top-0 bottom-0 rounded-full shadow-sm transition-[box-shadow,background-color] duration-200 pointer-events-none",
-                isPortaling
-                  ? "bg-gradient-to-r from-[#6F9CAF] via-[#8fc1d6] to-[#bde5f7] shadow-[0_0_14px_rgba(111,156,175,0.85)] ring-1 ring-[#6F9CAF]"
-                  : isScrubbing
-                    ? "bg-[#9fc3d3] shadow-md cursor-grabbing"
-                    : "bg-[#6F9CAF] hover:bg-[#8bb4c7] cursor-grab active:cursor-grabbing"
+                "absolute top-0 bottom-0 rounded-full shadow-sm pointer-events-none transition-colors duration-200",
+                isScrubbing ? "bg-[#9fc3d3] shadow-md" : "bg-[#6F9CAF] hover:bg-[#8bb4c7]"
               )}
             />
-          </div>
-
-          {/* Left Portal Node Beacon */}
-          <div
-            className={cn(
-              "absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1.5 w-3.5 h-3.5 rounded-full transition-all duration-300 pointer-events-none z-20 flex items-center justify-center",
-              isPortaling
-                ? "bg-[#6F9CAF] shadow-[0_0_12px_#6F9CAF] scale-110 opacity-100 ring-2 ring-[#6F9CAF]/40 animate-pulse"
-                : "bg-[var(--border-color)] scale-75 opacity-35"
-            )}
-            title="Portal Entrance"
-          >
-            <div className="w-1.5 h-1.5 rounded-full bg-white/90" />
-          </div>
-
-          {/* Right Portal Node Beacon */}
-          <div
-            className={cn(
-              "absolute right-0 top-1/2 -translate-y-1/2 translate-x-1.5 w-3.5 h-3.5 rounded-full transition-all duration-300 pointer-events-none z-20 flex items-center justify-center",
-              isPortaling
-                ? "bg-[#6F9CAF] shadow-[0_0_12px_#6F9CAF] scale-110 opacity-100 ring-2 ring-[#6F9CAF]/40 animate-pulse"
-                : "bg-[var(--border-color)] scale-75 opacity-35"
-            )}
-            title="Portal Exit"
-          >
-            <div className="w-1.5 h-1.5 rounded-full bg-white/90" />
           </div>
         </div>
 
