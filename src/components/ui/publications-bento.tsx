@@ -69,7 +69,7 @@ export const PublicationsBento: React.FC<PublicationsBentoProps> = ({ onNavigate
           </ScrollReveal>
           <ScrollReveal delay={0.1}>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-[var(--text-primary)] mb-3">
-              Recent research <span className="font-semibold">publications</span>
+              Featured research <span className="font-semibold">publications</span>
             </h2>
           </ScrollReveal>
         </div>

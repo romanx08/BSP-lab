@@ -263,7 +263,7 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
             </section>
 
             {/* ========================================================================= */}
-            {/* ACT 2B: RECENT RESEARCH PUBLICATIONS (Dedicated Publications Section)      */}
+            {/* ACT 2B: FEATURED RESEARCH PUBLICATIONS (Dedicated Publications Section)    */}
             {/* ========================================================================= */}
             <PublicationsBento onNavigate={onNavigate} />
 
