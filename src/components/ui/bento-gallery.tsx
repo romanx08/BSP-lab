@@ -209,6 +209,11 @@ export const InteractiveImageBentoGallery: React.FC<
     return () => cancelAnimationFrame(animId)
   }, [loopDistance, speed, x])
 
+  const isScrubbingRef = useRef(false)
+  const [isScrubbing, setIsScrubbing] = useState(false)
+  const grabOffsetRef = useRef(0)
+  const cleanupDragRef = useRef<(() => void) | null>(null)
+
   // Dynamic thumb width & travel for infinite desktop track
   const thumbRatio = loopDistance > 0 ? Math.min(1, trackWidth / loopDistance) : 0.25
   const thumbWidth = Math.max(56, Math.min(trackWidth * 0.75, trackWidth * thumbRatio))
@@ -220,20 +225,75 @@ export const InteractiveImageBentoGallery: React.FC<
   })
 
   const pause = () => { isPausedRef.current = true }
-  const resume = () => { if (!isDraggingRef.current) isPausedRef.current = false }
+  const resume = () => {
+    if (!isDraggingRef.current && !isScrubbingRef.current) {
+      isPausedRef.current = false
+    }
+  }
 
-  const handleTrackClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!trackRef.current || loopDistance <= 0) return
-    const rect = trackRef.current.getBoundingClientRect()
-    const clickX = e.clientX - rect.left
-    const ratio = Math.max(0, Math.min(1, (clickX - thumbWidth / 2) / maxThumbTravel))
-    const target = -ratio * loopDistance
+  // Cleanup drag listeners on unmount
+  useEffect(() => {
+    return () => {
+      cleanupDragRef.current?.()
+    }
+  }, [])
+
+  // Drag & scrub handler for scrollbar track and thumb
+  const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!trackRef.current || loopDistance <= 0 || maxThumbTravel <= 0) return
+    if (e.button !== 0) return // Only primary mouse button or touch
+
+    e.preventDefault()
+    e.stopPropagation()
+
+    isScrubbingRef.current = true
+    isDraggingRef.current = true
+    setIsScrubbing(true)
     pause()
-    animate(x, target, {
-      duration: 0.45,
-      ease: [0.2, 0.0, 0.0, 1.0],
-      onComplete: () => resume(),
-    })
+
+    const track = trackRef.current
+    const trackRect = track.getBoundingClientRect()
+    const currentThumbPos = thumbX.get()
+    const clickXInTrack = e.clientX - trackRect.left
+
+    // If clicked inside the thumb, preserve the grab offset so the thumb does not jump
+    if (clickXInTrack >= currentThumbPos && clickXInTrack <= currentThumbPos + thumbWidth) {
+      grabOffsetRef.current = clickXInTrack - currentThumbPos
+    } else {
+      // Clicked on track outside thumb: center thumb on click position
+      grabOffsetRef.current = thumbWidth / 2
+      const rawThumbX = clickXInTrack - grabOffsetRef.current
+      const clampedThumbX = Math.max(0, Math.min(maxThumbTravel, rawThumbX))
+      const ratio = clampedThumbX / maxThumbTravel
+      const targetX = -ratio * (loopDistance - 1)
+      x.set(targetX)
+    }
+
+    const handlePointerMove = (moveEvent: PointerEvent) => {
+      if (!isScrubbingRef.current || !trackRef.current || maxThumbTravel <= 0) return
+      const currentTrackRect = trackRef.current.getBoundingClientRect()
+      const rawThumbX = moveEvent.clientX - currentTrackRect.left - grabOffsetRef.current
+      const clampedThumbX = Math.max(0, Math.min(maxThumbTravel, rawThumbX))
+      const ratio = clampedThumbX / maxThumbTravel
+      const targetX = -ratio * (loopDistance - 1)
+      x.set(targetX)
+    }
+
+    const handlePointerUp = () => {
+      isScrubbingRef.current = false
+      isDraggingRef.current = false
+      setIsScrubbing(false)
+      window.removeEventListener("pointermove", handlePointerMove)
+      window.removeEventListener("pointerup", handlePointerUp)
+      window.removeEventListener("pointercancel", handlePointerUp)
+      cleanupDragRef.current = null
+      resume()
+    }
+
+    cleanupDragRef.current = handlePointerUp
+    window.addEventListener("pointermove", handlePointerMove)
+    window.addEventListener("pointerup", handlePointerUp)
+    window.addEventListener("pointercancel", handlePointerUp)
   }
 
   const handleScrollLeft = () => {
@@ -423,11 +483,15 @@ export const InteractiveImageBentoGallery: React.FC<
       </div>
 
       {/* Desktop Scrollbar Controls */}
-      <div className="hidden md:flex items-center justify-between max-w-xl mx-auto mt-6 px-4">
+      <div
+        className="hidden md:flex items-center justify-between max-w-xl mx-auto mt-6 px-4 select-none"
+        onMouseEnter={pause}
+        onMouseLeave={resume}
+      >
         <button
           onClick={handleScrollLeft}
           aria-label="Previous photos"
-          className="w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] hover:border-[#6F9CAF] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 cursor-pointer"
+          className="w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] hover:border-[#6F9CAF] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 cursor-pointer shrink-0"
         >
           <ChevronLeft size={16} />
         </button>
@@ -435,20 +499,28 @@ export const InteractiveImageBentoGallery: React.FC<
         {/* Scrollbar Track */}
         <div
           ref={trackRef}
-          onClick={handleTrackClick}
-          className="relative flex-1 mx-4 h-2 bg-[var(--border-color)]/60 hover:bg-[var(--border-color)]/90 rounded-full cursor-pointer transition-colors overflow-hidden"
-          title="Click to scrub through reel"
+          onPointerDown={handleTrackPointerDown}
+          className={cn(
+            "relative flex-1 mx-4 py-3 touch-none select-none group",
+            isScrubbing ? "cursor-grabbing" : "cursor-pointer"
+          )}
+          title="Drag thumb or click track to scrub through reel"
         >
-          <motion.div
-            style={{ x: thumbX, width: thumbWidth }}
-            className="absolute top-0 bottom-0 bg-[#6F9CAF] hover:bg-[#8bb4c7] active:bg-[#9fc3d3] rounded-full cursor-grab active:cursor-grabbing transition-colors shadow-sm"
-          />
+          <div className="relative w-full h-2.5 bg-[var(--border-color)]/60 group-hover:bg-[var(--border-color)]/90 rounded-full overflow-hidden transition-colors">
+            <motion.div
+              style={{ x: thumbX, width: thumbWidth }}
+              className={cn(
+                "absolute top-0 bottom-0 bg-[#6F9CAF] hover:bg-[#8bb4c7] rounded-full shadow-sm transition-colors",
+                isScrubbing ? "bg-[#9fc3d3] cursor-grabbing" : "cursor-grab active:cursor-grabbing"
+              )}
+            />
+          </div>
         </div>
 
         <button
           onClick={handleScrollRight}
           aria-label="Next photos"
-          className="w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] hover:border-[#6F9CAF] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 cursor-pointer"
+          className="w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] hover:border-[#6F9CAF] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 cursor-pointer shrink-0"
         >
           <ChevronRight size={16} />
         </button>
