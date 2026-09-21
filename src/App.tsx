@@ -18,9 +18,39 @@ import { FindUsPage } from './pages/FindUsPage';
 
 import { pageVariants } from './lib/motion';
 
+const VALID_PAGES: PageId[] = [
+  'home',
+  'research',
+  'people',
+  'publications',
+  'open-positions',
+  'media',
+  'find-us',
+];
+
+function getPageFromHash(): PageId {
+  if (typeof window === 'undefined') return 'home';
+  const raw = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase();
+  if (VALID_PAGES.includes(raw as PageId)) {
+    return raw as PageId;
+  }
+  return 'home';
+}
+
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<PageId>('home');
+  const [currentPage, setCurrentPage] = useState<PageId>(getPageFromHash);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Sync state when browser Back / Forward buttons are pressed
+  useEffect(() => {
+    const handleHashChange = () => {
+      const pageFromUrl = getPageFromHash();
+      setCurrentPage((prev) => (prev !== pageFromUrl ? pageFromUrl : prev));
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   // Permanently lock document to the signature biomedical dark theme
   useEffect(() => {
@@ -56,7 +86,24 @@ export default function App() {
     } catch {
       window.scrollTo(0, 0);
     }
-    // 2. Set new active page
+
+    // 2. Update address bar hash for shareable URLs and browser history
+    if (page === 'home') {
+      if (window.location.hash) {
+        if (window.history && window.history.pushState) {
+          window.history.pushState(null, '', window.location.pathname + window.location.search);
+        } else {
+          window.location.hash = '';
+        }
+      }
+    } else {
+      const targetHash = `#/${page}`;
+      if (window.location.hash !== targetHash) {
+        window.location.hash = `/${page}`;
+      }
+    }
+
+    // 3. Set new active page
     setCurrentPage(page);
   };
 
