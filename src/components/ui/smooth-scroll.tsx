@@ -39,16 +39,9 @@ export interface SmoothScrollProps extends React.HTMLAttributes<HTMLElement> {
   onNavigate?: (page: PageId) => void;
 }
 
-const renderTopicWordmark = (title: string, category?: string) => (
-  <div className="flex flex-col items-start gap-1 max-w-xl text-left select-none">
-    {category && (
-      <span className="font-mono text-[10px] sm:text-xs tracking-wider uppercase text-[#6F9CAF] font-semibold drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-        {category}
-      </span>
-    )}
-    <div className="font-sans text-base sm:text-lg md:text-xl font-semibold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] leading-snug">
-      {title}
-    </div>
+const renderTopicWordmark = (title: string) => (
+  <div className="font-sans text-base sm:text-lg md:text-xl font-semibold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] leading-snug select-none max-w-xl text-left">
+    {title}
   </div>
 );
 
@@ -60,7 +53,7 @@ const RESEARCH_SLIDES: SqueezeSlide[] = [
       'We isolate acoustic formant trajectories, snore pitch dynamics, and inspiratory airflow turbulence with ambient microphones to classify Obstructive Sleep Apnea severity without a single sensor touching the patient.',
     image: '/images/research-sleep-acoustics.jpg',
     imageAlt: 'Non-contact nocturnal sound analysis for Obstructive Sleep Apnea (OSA) diagnosis',
-    overlay: renderTopicWordmark('Obstructive Sleep Apnea (OSA) Detection', 'Sleep Medicine Research'),
+    overlay: renderTopicWordmark('Obstructive Sleep Apnea (OSA) Detection'),
     action: 'Explore OSA Research',
   },
   {
@@ -70,7 +63,7 @@ const RESEARCH_SLIDES: SqueezeSlide[] = [
       'Quantifying acoustic and prosodic micro-fluctuations in toddler vocalizations during clinical ADOS evaluations to enable objective, early neurodevelopmental screening before formal clinical onset.',
     image: '/images/research-autism-speech.jpg',
     imageAlt: 'Quantification of Autism Spectrum Disorder symptoms using speech signal processing',
-    overlay: renderTopicWordmark('Autism Symptom Quantification from Speech', 'Speech Signal Processing'),
+    overlay: renderTopicWordmark('Autism Symptom Quantification from Speech'),
     action: 'Explore Autism Speech Research',
   },
   {
@@ -80,7 +73,7 @@ const RESEARCH_SLIDES: SqueezeSlide[] = [
       'Deploying Swin Vision Transformers and cross-slice contextual aggregation on 3D Digital Breast Tomosynthesis volumes for computer-aided diagnostic lesion detection and biopsy subjectivity reduction.',
     image: '/images/research-breast-cancer.jpg',
     imageAlt: 'Detection of breast cancer in Digital Breast Tomosynthesis (DBT) with vision transformers',
-    overlay: renderTopicWordmark('Breast Cancer Detection in Digital Breast Tomosynthesis (DBT)', 'Medical Vision Transformers'),
+    overlay: renderTopicWordmark('Breast Cancer Detection in Digital Breast Tomosynthesis (DBT)'),
     action: 'Explore DBT Cancer Research',
   },
   {
@@ -90,7 +83,7 @@ const RESEARCH_SLIDES: SqueezeSlide[] = [
       'Deploying YAMNet automated acoustic event segmentation and Recurrent Convolutional Neural Networks on mobile cough sound waveforms to classify viral respiratory compromise in real time.',
     image: '/images/research-covid19-respiratory.jpg',
     imageAlt: 'COVID-19 screening and diagnosis using cough audio signal processing',
-    overlay: renderTopicWordmark('COVID-19 Diagnosis Using Cough Audio Signals', 'Acoustic Pattern Recognition'),
+    overlay: renderTopicWordmark('COVID-19 Diagnosis Using Cough Audio Signals'),
     action: 'Explore Cough Audio Research',
   },
 ];
