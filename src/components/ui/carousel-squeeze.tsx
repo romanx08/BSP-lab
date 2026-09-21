@@ -454,10 +454,13 @@ export function SqueezeCarousel({
                                 {slide.overlay && (
                                     <span
                                         aria-hidden="true"
-                                        className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end p-4 pt-16 @lg:p-6 @lg:pt-20"
+                                        className="pointer-events-none absolute left-0 bottom-0 flex items-end p-4 pt-16 @lg:p-6 @lg:pt-20 max-w-none"
                                         style={{
+                                            width: "var(--sq-hero)",
                                             opacity: front ? 1 : 0,
-                                            transition: `opacity var(--sq-ms) var(--sq-ease)`,
+                                            transition: front
+                                                ? `opacity calc(var(--sq-ms) * 0.5) var(--sq-ease) calc(var(--sq-ms) * 0.2)`
+                                                : `opacity 150ms ease-out`,
                                             backgroundImage:
                                                 "linear-gradient(to top, rgb(0 0 0 / 0.85) 0%, rgb(0 0 0 / 0.45) 60%, transparent 100%)",
                                         }}

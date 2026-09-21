@@ -40,7 +40,7 @@ export interface SmoothScrollProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 const renderTopicWordmark = (title: string) => (
-  <div className="font-sans text-base sm:text-lg md:text-xl font-semibold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] leading-snug select-none max-w-xl text-left">
+  <div className="font-sans text-base sm:text-lg md:text-xl font-semibold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] leading-snug select-none w-max max-w-[calc(100%-2rem)] text-left">
     {title}
   </div>
 );
