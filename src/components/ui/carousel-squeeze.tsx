@@ -386,6 +386,11 @@ export function SqueezeCarousel({
                 setPaused(false);
                 setHover(-1);
             }}
+            onPointerEnter={() => setPaused(true)}
+            onPointerLeave={() => {
+                setPaused(false);
+                setHover(-1);
+            }}
             onFocusCapture={() => setPaused(true)}
             onBlurCapture={() => setPaused(false)}
             {...props}
