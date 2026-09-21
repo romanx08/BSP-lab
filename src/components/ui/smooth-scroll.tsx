@@ -69,11 +69,6 @@ const TEAM_GROUP_PHOTOS: ImageItem[] = [
     url: '/images/gallery/bgu-event-gathering.jpg',
     span: 'md:row-span-1',
   },
-  {
-    id: 'lab-banner',
-    url: '/images/gallery/lab-poster-banner.png',
-    span: 'md:row-span-1',
-  },
 ];
 
 

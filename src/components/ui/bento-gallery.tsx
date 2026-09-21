@@ -125,117 +125,205 @@ export const InteractiveImageBentoGallery: React.FC<
   actionLabel,
 }) => {
   const [selectedItem, setSelectedItem] = useState<ImageItem | null>(null)
-  const [dragConstraint, setDragConstraint] = useState(0)
   const [trackWidth, setTrackWidth] = useState(360)
-  const [contentMetrics, setContentMetrics] = useState({ containerWidth: 1000, gridWidth: 2000 })
-  const [isAtStart, setIsAtStart] = useState(true)
-  const [isAtEnd, setIsAtEnd] = useState(false)
+  const [loopDistance, setLoopDistance] = useState(0)
+  const isPausedRef = useRef(false)
+  const isDraggingRef = useRef(false)
 
+  const speed = 26 // Calm, scholarly drift: 26px/second
   const x = useMotionValue(0)
   const containerRef = useRef<HTMLDivElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
   const targetRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
 
-  // Calculate draggable constraint & metrics
+  // Measure loop distance (width of one complete grid + gap)
   useEffect(() => {
-    const calculateConstraints = () => {
-      if (gridRef.current && containerRef.current) {
-        const containerW = containerRef.current.offsetWidth
-        const gridW = gridRef.current.scrollWidth
-        const newConstraint = Math.min(0, containerW - gridW - 32)
-        setDragConstraint(prev => (prev !== newConstraint ? newConstraint : prev))
-        setContentMetrics(prev =>
-          prev.containerWidth !== containerW || prev.gridWidth !== gridW
-            ? { containerWidth: containerW, gridWidth: gridW }
-            : prev
-        )
+    const updateMetrics = () => {
+      if (gridRef.current) {
+        const w = gridRef.current.scrollWidth
+        const gap = 16 // gap-4 is 16px
+        setLoopDistance(w + gap)
       }
       if (trackRef.current) {
-        const newTrackW = trackRef.current.offsetWidth
-        setTrackWidth(prev => (prev !== newTrackW ? newTrackW : prev))
+        setTrackWidth(trackRef.current.offsetWidth)
       }
     }
 
-    calculateConstraints()
-    const timer = setTimeout(calculateConstraints, 250)
-    window.addEventListener("resize", calculateConstraints)
+    updateMetrics()
+    const timer = setTimeout(updateMetrics, 200)
+    window.addEventListener("resize", updateMetrics)
     return () => {
       clearTimeout(timer)
-      window.removeEventListener("resize", calculateConstraints)
+      window.removeEventListener("resize", updateMetrics)
     }
   }, [imageItems])
 
-  useMotionValueEvent(x, "change", (latest) => {
-    setIsAtStart(latest >= -10)
-    setIsAtEnd(latest <= dragConstraint + 10)
-  })
+  // Native pointer/mouse hover pause listeners on container
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    const onEnter = () => { isPausedRef.current = true }
+    const onLeave = () => {
+      if (!isDraggingRef.current) isPausedRef.current = false
+    }
 
-  // Dynamic thumb width & travel for desktop scrollbar
-  const thumbRatio = Math.min(1, contentMetrics.containerWidth / Math.max(1, contentMetrics.gridWidth))
+    el.addEventListener("mouseenter", onEnter)
+    el.addEventListener("mouseleave", onLeave)
+    el.addEventListener("pointerenter", onEnter)
+    el.addEventListener("pointerleave", onLeave)
+    el.addEventListener("pointerdown", onEnter)
+    el.addEventListener("pointerup", onLeave)
+
+    return () => {
+      el.removeEventListener("mouseenter", onEnter)
+      el.removeEventListener("mouseleave", onLeave)
+      el.removeEventListener("pointerenter", onEnter)
+      el.removeEventListener("pointerleave", onLeave)
+      el.removeEventListener("pointerdown", onEnter)
+      el.removeEventListener("pointerup", onLeave)
+    }
+  }, [])
+
+  // Continuous infinite auto-scroll loop
+  useEffect(() => {
+    let animId: number
+    let lastTime = performance.now()
+
+    const tick = (now: number) => {
+      const delta = Math.min(now - lastTime, 100)
+      lastTime = now
+
+      if (!isPausedRef.current && !isDraggingRef.current && loopDistance > 0) {
+        const moveBy = (speed * delta) / 1000
+        let nextX = x.get() - moveBy
+        if (nextX <= -loopDistance) {
+          nextX += loopDistance
+        }
+        x.set(nextX)
+      }
+      animId = requestAnimationFrame(tick)
+    }
+
+    animId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(animId)
+  }, [loopDistance, speed, x])
+
+  // Dynamic thumb width & travel for infinite desktop track
+  const thumbRatio = loopDistance > 0 ? Math.min(1, trackWidth / loopDistance) : 0.25
   const thumbWidth = Math.max(56, Math.min(trackWidth * 0.75, trackWidth * thumbRatio))
   const maxThumbTravel = Math.max(1, trackWidth - thumbWidth)
-  const thumbX = useTransform(x, [0, dragConstraint || -1], [0, maxThumbTravel])
+  const thumbX = useTransform(x, (val) => {
+    if (!loopDistance) return 0
+    const normalized = ((-val % loopDistance) + loopDistance) % loopDistance
+    return (normalized / loopDistance) * maxThumbTravel
+  })
+
+  const pause = () => { isPausedRef.current = true }
+  const resume = () => { if (!isDraggingRef.current) isPausedRef.current = false }
 
   const handleTrackClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!trackRef.current || dragConstraint >= 0) return
+    if (!trackRef.current || loopDistance <= 0) return
     const rect = trackRef.current.getBoundingClientRect()
     const clickX = e.clientX - rect.left
     const ratio = Math.max(0, Math.min(1, (clickX - thumbWidth / 2) / maxThumbTravel))
-    const targetX = ratio * dragConstraint
-    animate(x, targetX, { type: "spring", stiffness: 280, damping: 30 })
+    const target = -ratio * loopDistance
+    pause()
+    animate(x, target, {
+      duration: 0.45,
+      ease: [0.2, 0.0, 0.0, 1.0],
+      onComplete: () => resume(),
+    })
   }
 
   const handleScrollLeft = () => {
+    pause()
     const current = x.get()
-    const step = Math.max(320, (containerRef.current?.offsetWidth || 600) * 0.5)
-    const target = Math.min(0, current + step)
-    animate(x, target, { type: "spring", stiffness: 280, damping: 30 })
+    const target = current + 360
+    animate(x, target, {
+      duration: 0.45,
+      ease: [0.2, 0.0, 0.0, 1.0],
+      onComplete: () => {
+        let cur = x.get()
+        if (loopDistance > 0) {
+          while (cur > 0) cur -= loopDistance
+          while (cur <= -loopDistance) cur += loopDistance
+          x.set(cur)
+        }
+        resume()
+      },
+    })
   }
 
   const handleScrollRight = () => {
+    pause()
     const current = x.get()
-    const step = Math.max(320, (containerRef.current?.offsetWidth || 600) * 0.5)
-    const target = Math.max(dragConstraint, current - step)
-    animate(x, target, { type: "spring", stiffness: 280, damping: 30 })
+    const target = current - 360
+    animate(x, target, {
+      duration: 0.45,
+      ease: [0.2, 0.0, 0.0, 1.0],
+      onComplete: () => {
+        let cur = x.get()
+        if (loopDistance > 0) {
+          while (cur > 0) cur -= loopDistance
+          while (cur <= -loopDistance) cur += loopDistance
+          x.set(cur)
+        }
+        resume()
+      },
+    })
   }
 
-  const isDraggingThumb = useRef(false)
-  const startPointerX = useRef(0)
-  const startXVal = useRef(0)
-
-  const handleThumbPointerDown = (e: React.PointerEvent) => {
-    e.stopPropagation()
-    isDraggingThumb.current = true
-    startPointerX.current = e.clientX
-    startXVal.current = x.get()
-
-    const handlePointerMove = (moveEvent: PointerEvent) => {
-      if (!isDraggingThumb.current || maxThumbTravel <= 0) return
-      const deltaPointer = moveEvent.clientX - startPointerX.current
-      const deltaRatio = deltaPointer / maxThumbTravel
-      const deltaX = deltaRatio * dragConstraint
-      const newX = Math.max(dragConstraint, Math.min(0, startXVal.current + deltaX))
-      x.set(newX)
-    }
-
-    const handlePointerUp = () => {
-      isDraggingThumb.current = false
-      window.removeEventListener("pointermove", handlePointerMove)
-      window.removeEventListener("pointerup", handlePointerUp)
-    }
-
-    window.addEventListener("pointermove", handlePointerMove)
-    window.addEventListener("pointerup", handlePointerUp)
-  }
-
-  // Framer Motion scroll animations
+  // Framer Motion scroll animations for optional header
   const { scrollYProgress } = useScroll({
     target: targetRef,
     offset: ["start end", "end start"],
   })
   const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0])
   const y = useTransform(scrollYProgress, [0, 0.2], [30, 0])
+
+  // Card renderer
+  const renderCard = (item: ImageItem, setIdx: number) => (
+    <motion.div
+      key={`${item.id}-set-${setIdx}`}
+      className={cn(
+        "group relative flex h-full w-full cursor-pointer items-end overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5 shadow-sm transition-[border-color,box-shadow] duration-200 ease-out hover:shadow-xl hover:border-[#6F9CAF]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] focus-visible:ring-offset-2 transform-gpu [backface-visibility:hidden] [-webkit-backface-visibility:hidden]",
+        item.span,
+      )}
+      whileHover={{ scale: 1.02 }}
+      transition={{ duration: 0.25, ease: [0.2, 0.0, 0.0, 1.0] }}
+      onClick={() => setSelectedItem(item)}
+      onKeyDown={(e) => e.key === "Enter" && setSelectedItem(item)}
+      tabIndex={0}
+      aria-label={item.title ? `View ${item.title}` : `View photo ${item.id}`}
+    >
+      <img
+        src={item.url}
+        alt={item.title || "BSPLab research group photo"}
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 transform-gpu [backface-visibility:hidden] [-webkit-backface-visibility:hidden]"
+      />
+      {(item.title || item.desc) ? (
+        <>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-75 transition-opacity duration-300 group-hover:opacity-95" />
+          <div className="relative z-10 translate-y-1 transition-all duration-300 group-hover:translate-y-0">
+            {item.title && (
+              <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight leading-snug">
+                {item.title}
+              </h3>
+            )}
+            {item.desc && (
+              <p className="mt-1.5 text-xs sm:text-sm text-white/80 line-clamp-2 leading-relaxed">
+                {item.desc}
+              </p>
+            )}
+          </div>
+        </>
+      ) : (
+        <div className="pointer-events-none absolute inset-0 bg-black/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+      )}
+    </motion.div>
+  )
 
   return (
     <div
@@ -260,74 +348,77 @@ export const InteractiveImageBentoGallery: React.FC<
         </motion.div>
       )}
 
-      {/* Drag hint badge */}
-      <div className="flex items-center justify-end px-4 md:px-8 mb-3 text-xs font-mono text-[var(--text-muted)] tracking-wider">
-        <span className="hidden sm:inline">← Drag horizontally to explore gallery →</span>
-        <span className="sm:hidden">← Swipe to explore →</span>
+      {/* Reel status badge */}
+      <div className="flex items-center justify-between px-4 md:px-8 mb-3 text-xs font-mono text-[var(--text-muted)] tracking-wider select-none">
+        <div className="flex items-center gap-2">
+          <span className="inline-block w-2 h-2 rounded-full bg-[#6F9CAF] animate-pulse" />
+          <span>Continuous Reel • Hover to pause</span>
+        </div>
+        <div className="hidden sm:flex items-center gap-2">
+          <span>← Drag or use arrows to navigate →</span>
+        </div>
       </div>
 
       <div
         ref={containerRef}
-        className="relative w-full cursor-grab active:cursor-grabbing select-none"
+        className="relative w-full cursor-grab active:cursor-grabbing select-none overflow-hidden"
+        onMouseEnter={pause}
+        onMouseLeave={resume}
+        onPointerDown={pause}
+        onPointerUp={resume}
       >
         <motion.div
-          className="w-max"
+          className="flex items-center gap-4 w-max select-none pb-4"
           style={{ x }}
           drag="x"
-          dragConstraints={{ left: dragConstraint, right: 0 }}
-          dragElastic={0.05}
+          dragElastic={0}
+          dragMomentum={false}
+          onDragStart={() => {
+            isDraggingRef.current = true
+            pause()
+          }}
+          onDrag={() => {
+            let cur = x.get()
+            if (loopDistance > 0) {
+              if (cur <= -loopDistance) cur += loopDistance
+              else if (cur > 0) cur -= loopDistance
+              x.set(cur)
+            }
+          }}
+          onDragEnd={() => {
+            let cur = x.get()
+            if (loopDistance > 0) {
+              while (cur > 0) cur -= loopDistance
+              while (cur <= -loopDistance) cur += loopDistance
+              x.set(cur)
+            }
+            isDraggingRef.current = false
+            resume()
+          }}
         >
-          <motion.div
+          {/* Primary Set */}
+          <div
             ref={gridRef}
-            className="grid auto-cols-[18rem] sm:auto-cols-[20rem] md:auto-cols-[21rem] grid-flow-col-dense grid-rows-1 md:grid-rows-2 h-[340px] md:h-[500px] gap-4 px-4 md:px-8 pb-4"
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
+            className="grid auto-cols-[18rem] sm:auto-cols-[20rem] md:auto-cols-[21rem] grid-flow-col-dense grid-rows-1 md:grid-rows-2 h-[340px] md:h-[500px] gap-4"
           >
-            {imageItems.map((item) => (
-              <motion.div
-                key={item.id}
-                variants={itemVariants}
-                className={cn(
-                  "group relative flex h-full w-full cursor-pointer items-end overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5 shadow-sm transition-[border-color,box-shadow] duration-200 ease-out hover:shadow-xl hover:border-[#6F9CAF]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] focus-visible:ring-offset-2 transform-gpu [backface-visibility:hidden] [-webkit-backface-visibility:hidden]",
-                  item.span,
-                )}
-                whileHover={{ scale: 1.02 }}
-                transition={{ duration: 0.25, ease: [0.2, 0.0, 0.0, 1.0] }}
-                onClick={() => setSelectedItem(item)}
-                onKeyDown={(e) => e.key === "Enter" && setSelectedItem(item)}
-                tabIndex={0}
-                aria-label={item.title ? `View ${item.title}` : `View photo ${item.id}`}
-              >
-                <img
-                  src={item.url}
-                  alt={item.title || "BSPLab research group photo"}
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 transform-gpu [backface-visibility:hidden] [-webkit-backface-visibility:hidden]"
-                />
-                {(item.title || item.desc) ? (
-                  <>
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-75 transition-opacity duration-300 group-hover:opacity-95" />
-                    <div className="relative z-10 translate-y-1 transition-all duration-300 group-hover:translate-y-0">
-                      {item.title && (
-                        <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight leading-snug">
-                          {item.title}
-                        </h3>
-                      )}
-                      {item.desc && (
-                        <p className="mt-1.5 text-xs sm:text-sm text-white/80 line-clamp-2 leading-relaxed">
-                          {item.desc}
-                        </p>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <div className="pointer-events-none absolute inset-0 bg-black/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                )}
-              </motion.div>
-            ))}
-          </motion.div>
+            {imageItems.map((item) => renderCard(item, 0))}
+          </div>
+
+          {/* Duplicate Set 1 (Seamless loop continuation) */}
+          <div
+            className="grid auto-cols-[18rem] sm:auto-cols-[20rem] md:auto-cols-[21rem] grid-flow-col-dense grid-rows-1 md:grid-rows-2 h-[340px] md:h-[500px] gap-4"
+            aria-hidden="true"
+          >
+            {imageItems.map((item) => renderCard(item, 1))}
+          </div>
+
+          {/* Duplicate Set 2 (Ultra-wide display buffer) */}
+          <div
+            className="grid auto-cols-[18rem] sm:auto-cols-[20rem] md:auto-cols-[21rem] grid-flow-col-dense grid-rows-1 md:grid-rows-2 h-[340px] md:h-[500px] gap-4"
+            aria-hidden="true"
+          >
+            {imageItems.map((item) => renderCard(item, 2))}
+          </div>
         </motion.div>
       </div>
 
@@ -335,9 +426,8 @@ export const InteractiveImageBentoGallery: React.FC<
       <div className="hidden md:flex items-center justify-between max-w-xl mx-auto mt-6 px-4">
         <button
           onClick={handleScrollLeft}
-          disabled={isAtStart}
           aria-label="Previous photos"
-          className="w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] hover:border-[#6F9CAF] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+          className="w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] hover:border-[#6F9CAF] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 cursor-pointer"
         >
           <ChevronLeft size={16} />
         </button>
@@ -347,20 +437,18 @@ export const InteractiveImageBentoGallery: React.FC<
           ref={trackRef}
           onClick={handleTrackClick}
           className="relative flex-1 mx-4 h-2 bg-[var(--border-color)]/60 hover:bg-[var(--border-color)]/90 rounded-full cursor-pointer transition-colors overflow-hidden"
-          title="Click or drag to navigate gallery"
+          title="Click to scrub through reel"
         >
           <motion.div
             style={{ x: thumbX, width: thumbWidth }}
-            onPointerDown={handleThumbPointerDown}
             className="absolute top-0 bottom-0 bg-[#6F9CAF] hover:bg-[#8bb4c7] active:bg-[#9fc3d3] rounded-full cursor-grab active:cursor-grabbing transition-colors shadow-sm"
           />
         </div>
 
         <button
           onClick={handleScrollRight}
-          disabled={isAtEnd}
           aria-label="Next photos"
-          className="w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] hover:border-[#6F9CAF] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+          className="w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] hover:border-[#6F9CAF] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-sm active:scale-95 cursor-pointer"
         >
           <ChevronRight size={16} />
         </button>
