@@ -9,3 +9,4 @@ coverage/
 *.zip
 .antigravity/
 .vscode/
+scratch/

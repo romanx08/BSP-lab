@@ -211,17 +211,17 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                     <ScrollReveal delay={0.18}>
                       <div className="relative overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-md group">
                         <img
-                          src="/images/lab-vision-monitoring.jpg"
-                          alt="Computer-based diagnostic and monitoring systems research"
+                          src="/images/lab-vision-collage.png"
+                          alt="BSPLab research facilities, diagnostic equipment, and automated monitoring clinical trials"
                           decoding="async"
-                          className="w-full h-auto object-cover aspect-4/3 contrast-[1.02] group-hover:scale-[1.01] transition-transform duration-500 ease-out transform-gpu [backface-visibility:hidden] [-webkit-backface-visibility:hidden]"
+                          className="w-full h-auto object-cover aspect-[664/384] contrast-[1.02] group-hover:scale-[1.01] transition-transform duration-500 ease-out transform-gpu [backface-visibility:hidden] [-webkit-backface-visibility:hidden]"
                         />
                         <div className="p-4 sm:p-5 border-t border-[var(--border-color)] bg-[var(--bg-primary)]">
                           <span className="text-[11px] font-mono text-[#6F9CAF] uppercase tracking-wider block mb-1">
-                            Clinical Monitoring &amp; Telemetry
+                            BSPLab Facilities &amp; Clinical Research
                           </span>
                           <p className="text-xs text-[var(--text-muted)] leading-normal">
-                            Continuous physiological monitoring systems: extracting diagnostic markers from multi-channel ECG waveforms and respiratory acoustics.
+                            Developing computer-based diagnostic and monitoring systems: physiological acoustics, biosignals, and automated clinical analysis at BGU.
                           </p>
                         </div>
                       </div>
