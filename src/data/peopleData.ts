@@ -225,7 +225,7 @@ export const PAST_STUDENTS_MSC: PastStudent[] = [
 ];
 
 export const PAST_STUDENTS_BSC: PastStudent[] = [
-  { name: 'Tamar Michelsen', degree: 'B.Sc.', roleType: 'bsc' },
+  { name: 'Tamar Michelsen', degree: 'B.Sc.', year: '2026', roleType: 'bsc' },
   { name: 'Avital Drabkin', degree: 'B.Sc.', year: '2024', roleType: 'bsc' },
   { name: 'Noga Hoffmann', degree: 'B.Sc.', year: '2024', roleType: 'bsc' },
   { name: 'Itai Coiat', degree: 'B.Sc.', year: '2024', roleType: 'bsc' },
