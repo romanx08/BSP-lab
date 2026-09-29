@@ -33,7 +33,7 @@ export interface PastStudent {
   name: string;
   degree: string;
   year?: string;
-  roleType: 'postdoc' | 'msc' | 'bsc';
+  roleType: 'phd' | 'postdoc' | 'msc' | 'bsc';
 }
 
 export interface LabPhoto {
@@ -193,16 +193,18 @@ export const CO_SUPERVISED_STUDENTS: CoSupervisedStudent[] = [
 /**
  * Past Students & Alumni Network
  */
-export const PAST_STUDENTS_POSTDOC_PHD: PastStudent[] = [
-  { name: 'Marina Eni', degree: 'Ph.D.', year: '2024', roleType: 'postdoc' },
-  { name: 'Eliran Dafna', degree: 'Ph.D. 2017, Post-doc 2018', year: '2018', roleType: 'postdoc' },
-  { name: 'Noam Shabtai', degree: 'Post-doc 2016', year: '2016', roleType: 'postdoc' },
+export const PAST_STUDENTS_PHD: PastStudent[] = [
+  { name: 'Marina Eni', degree: 'Ph.D.', year: '2024', roleType: 'phd' },
+  { name: 'Eliran Dafna', degree: 'Ph.D.', year: '2017', roleType: 'phd' },
+  { name: 'Noam Shabtai', degree: 'Ph.D.', year: '2016', roleType: 'phd' },
 ];
 
+export const PAST_STUDENTS_POSTDOC_PHD = PAST_STUDENTS_PHD;
+
 export const PAST_STUDENTS_MSC: PastStudent[] = [
+  { name: 'Yarden Einy', degree: 'M.Sc.', year: '2025', roleType: 'msc' },
+  { name: 'Sol Amara', degree: 'M.Sc.', year: '2025', roleType: 'msc' },
   { name: 'Naomi Mizrahi', degree: 'M.Sc.', year: '2024', roleType: 'msc' },
-  { name: 'Yarden Einy', degree: 'M.Sc.', year: '2024', roleType: 'msc' },
-  { name: 'Sol Amara', degree: 'M.Sc.', year: '2024', roleType: 'msc' },
   { name: 'Idan Kasis', degree: 'M.Sc.', year: '2024', roleType: 'msc' },
   { name: 'Nir Iakoby', degree: 'M.Sc.', year: '2023', roleType: 'msc' },
   { name: 'Valeria Mordoh', degree: 'M.Sc.', year: '2021', roleType: 'msc' },
@@ -223,6 +225,7 @@ export const PAST_STUDENTS_MSC: PastStudent[] = [
 ];
 
 export const PAST_STUDENTS_BSC: PastStudent[] = [
+  { name: 'Tamar Michelsen', degree: 'B.Sc.', roleType: 'bsc' },
   { name: 'Avital Drabkin', degree: 'B.Sc.', year: '2024', roleType: 'bsc' },
   { name: 'Noga Hoffmann', degree: 'B.Sc.', year: '2024', roleType: 'bsc' },
   { name: 'Itai Coiat', degree: 'B.Sc.', year: '2024', roleType: 'bsc' },

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { PageId } from '../types';
 import {
-  PAST_STUDENTS_POSTDOC_PHD,
+  PAST_STUDENTS_PHD,
   PAST_STUDENTS_MSC,
   PAST_STUDENTS_BSC,
   LAB_PHOTOS,
@@ -27,12 +27,12 @@ interface PeoplePageProps {
 }
 
 export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
-  const filteredPostDocAlumni = PAST_STUDENTS_POSTDOC_PHD;
+  const filteredPhDAlumni = PAST_STUDENTS_PHD;
   const filteredMScAlumni = PAST_STUDENTS_MSC;
   const filteredBScAlumni = PAST_STUDENTS_BSC;
 
   const totalAlumni =
-    PAST_STUDENTS_POSTDOC_PHD.length + PAST_STUDENTS_MSC.length + PAST_STUDENTS_BSC.length;
+    PAST_STUDENTS_PHD.length + PAST_STUDENTS_MSC.length + PAST_STUDENTS_BSC.length;
 
   return (
     <div className="page-wrapper subpage-wrapper">
@@ -212,7 +212,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* ========================================================================= */}
         {/* 5. ALUMNI & PAST GRADUATES NETWORK                                        */}
         {/* ========================================================================= */}
-        {(filteredPostDocAlumni.length > 0 || filteredMScAlumni.length > 0 || filteredBScAlumni.length > 0) && (
+        {(filteredPhDAlumni.length > 0 || filteredMScAlumni.length > 0 || filteredBScAlumni.length > 0) && (
           <section style={{ marginBottom: '64px' }}>
             <div
               style={{
@@ -233,12 +233,12 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
             </div>
 
             <p style={{ fontSize: '14px', color: 'rgba(0,0,0,0.65)', lineHeight: 1.65, margin: '0 0 36px 0' }}>
-              Over {totalAlumni} researchers have completed their degree theses and post-doctoral work at BSPLab,
+              Over {totalAlumni} researchers have completed their doctoral, master's, and undergraduate degree theses at BSPLab,
               subsequently advancing to key roles in the medical device industry, AI biotechnology, and university faculties.
             </p>
 
-            {/* Post-Doc & Ph.D. Alumni */}
-            {filteredPostDocAlumni.length > 0 && (
+            {/* Ph.D. Alumni */}
+            {filteredPhDAlumni.length > 0 && (
               <div style={{ marginBottom: '40px' }}>
                 <h3
                   style={{
@@ -249,7 +249,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
                     letterSpacing: '0.01em',
                   }}
                 >
-                  Post-Doctoral &amp; Doctoral (Ph.D.) Alumni
+                  Doctoral (Ph.D.) Alumni
                 </h3>
                 <div
                   style={{
@@ -259,7 +259,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
                     lineHeight: 1.8,
                   }}
                 >
-                  {filteredPostDocAlumni.map((alum, aIdx) => (
+                  {filteredPhDAlumni.map((alum, aIdx) => (
                     <motion.div
                       key={alum.name}
                       className="alumni-interactive-item"
