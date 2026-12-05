@@ -52,6 +52,7 @@ const Gallery4 = ({
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [snapCount, setSnapCount] = useState(items.length);
 
   useEffect(() => {
     if (!carouselApi) {
@@ -61,6 +62,7 @@ const Gallery4 = ({
       setCanScrollPrev(carouselApi.canScrollPrev());
       setCanScrollNext(carouselApi.canScrollNext());
       setCurrentSlide(carouselApi.selectedScrollSnap());
+      setSnapCount(carouselApi.scrollSnapList().length);
     };
 
     updateSelection();
@@ -174,86 +176,84 @@ const Gallery4 = ({
                   }}
                   className="group block rounded-2xl cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-primary-bg)] h-full"
                 >
-                  {isExpanded ? (
-                    /* Fixed-size placeholder preserves carousel scroll position & prevents layout shift while expanded */
-                    <div
-                      aria-hidden="true"
-                      className="h-[520px] md:h-[550px] w-full rounded-xl border border-white/[0.04] bg-[#040d1d]/30"
-                    />
-                  ) : (
+                  {/* Keep tile mounted (invisible while expanded) to prevent 1-frame remount/image flash on close */}
+                  <motion.div
+                    initial={false}
+                    layoutId={
+                      prefersReducedMotion || isExpanded
+                        ? undefined
+                        : `research-card-shell-${item.id}`
+                    }
+                    transition={MORPH_TRANSITION}
+                    style={{
+                      borderRadius: 12,
+                      opacity: isExpanded ? 0 : 1,
+                      pointerEvents: isExpanded ? "none" : "auto",
+                    }}
+                    className="group relative h-[480px] md:h-[510px] w-full overflow-hidden border border-white/[0.1] hover:border-white/25 bg-[#040d1d] shadow-lg flex flex-col will-change-transform"
+                  >
+                    {/* Uncropped Publication Figure Frame */}
                     <motion.div
-                      layoutId={prefersReducedMotion ? undefined : `research-card-shell-${item.id}`}
+                      initial={false}
+                      layoutId={
+                        prefersReducedMotion || isExpanded
+                          ? undefined
+                          : `research-card-figure-${item.id}`
+                      }
                       transition={MORPH_TRANSITION}
-                      style={{ borderRadius: 12 }}
-                      className="group relative h-[520px] md:h-[550px] w-full overflow-hidden border border-white/[0.1] hover:border-white/25 bg-[#040d1d] shadow-lg flex flex-col will-change-transform"
+                      className={`relative w-full h-[230px] md:h-[250px] shrink-0 overflow-hidden border-b border-white/[0.08] flex items-center justify-center p-2.5 ${
+                        item.id === "breast-cancer-dbt" ? "bg-black" : "bg-white"
+                      }`}
                     >
-                      {/* Editorial Eyebrow Header: Topic Index & Category */}
-                      <div className="px-5 py-3.5 flex items-center justify-between text-xs border-b border-white/[0.08] bg-[#040d1d] shrink-0">
-                        {item.index && (
-                          <span className="font-mono text-[11px] tracking-widest text-[#6F9CAF] uppercase">
-                            Topic {item.index}
-                          </span>
-                        )}
-                        {item.category && (
-                          <span className="text-[11px] font-normal tracking-wide text-white/65">
-                            {item.category}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Uncropped Publication Figure Frame */}
-                      <motion.div
-                        layoutId={prefersReducedMotion ? undefined : `research-card-figure-${item.id}`}
-                        transition={MORPH_TRANSITION}
-                        className={`relative w-full h-[230px] md:h-[250px] shrink-0 overflow-hidden border-b border-white/[0.08] flex items-center justify-center p-2.5 ${
-                          item.id === "breast-cancer-dbt" ? "bg-black" : "bg-white"
-                        }`}
-                      >
-                        <img
-                          src={item.image}
-                          alt={item.title}
-                          loading="eager"
-                          decoding="sync"
-                          className="h-full w-full object-contain object-center"
-                        />
-                      </motion.div>
-
-                      {/* Scientific Summary & Attribution Block */}
-                      <div className="gallery4-card-bottom flex-1 flex flex-col justify-between p-5 sm:p-6 text-white bg-[#040d1d]">
-                        <div>
-                          <motion.h3
-                            layout="position"
-                            layoutId={prefersReducedMotion ? undefined : `research-card-title-${item.id}`}
-                            transition={MORPH_TRANSITION}
-                            className="gallery4-card-title text-lg sm:text-[19px] font-semibold leading-snug text-white line-clamp-2 mb-2.5 tracking-tight"
-                          >
-                            {item.title}
-                          </motion.h3>
-
-                          <p className="gallery4-card-desc text-xs sm:text-[13px] text-white/75 line-clamp-3 leading-relaxed font-normal m-0">
-                            {item.description}
-                          </p>
-                        </div>
-
-                        <div className="pt-3 mt-3 border-t border-white/[0.07] space-y-2">
-                          {item.figureSource && (
-                            <p
-                              className="font-mono text-[10px] text-white/45 truncate m-0"
-                              title={item.figureSource}
-                            >
-                              Figure: {item.figureSource}
-                            </p>
-                          )}
-                          <div className="gallery4-explore-link inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[#8EAFBF] group-hover:text-white transition-colors">
-                            <span className="underline underline-offset-4 decoration-[#6F9CAF]/40 group-hover:decoration-white transition-colors">
-                              Read research dossier
-                            </span>
-                            <ArrowRight className="size-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1.5 text-[#6F9CAF] group-hover:text-white" />
-                          </div>
-                        </div>
-                      </div>
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        loading="eager"
+                        decoding="sync"
+                        className="h-full w-full object-contain object-center"
+                      />
                     </motion.div>
-                  )}
+
+                    {/* Scientific Summary & Attribution Block */}
+                    <div className="gallery4-card-bottom flex-1 flex flex-col justify-between p-5 sm:p-6 text-white bg-[#040d1d]">
+                      <div>
+                        <motion.h3
+                          initial={false}
+                          layout="position"
+                          layoutId={
+                            prefersReducedMotion || isExpanded
+                              ? undefined
+                              : `research-card-title-${item.id}`
+                          }
+                          transition={MORPH_TRANSITION}
+                          className="gallery4-card-title text-lg sm:text-[19px] font-semibold leading-snug text-white line-clamp-2 mb-2.5 tracking-tight"
+                        >
+                          {item.title}
+                        </motion.h3>
+
+                        <p className="gallery4-card-desc text-xs sm:text-[13px] text-white/75 line-clamp-3 leading-relaxed font-normal m-0">
+                          {item.description}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 mt-3 border-t border-white/[0.07] space-y-2">
+                        {item.figureSource && (
+                          <p
+                            className="font-mono text-[10px] text-white/45 truncate m-0"
+                            title={item.figureSource}
+                          >
+                            Figure: {item.figureSource}
+                          </p>
+                        )}
+                        <div className="gallery4-explore-link inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[#8EAFBF] group-hover:text-white transition-colors">
+                          <span className="underline underline-offset-4 decoration-[#6F9CAF]/40 group-hover:decoration-white transition-colors">
+                            Read research dossier
+                          </span>
+                          <ArrowRight className="size-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1.5 text-[#6F9CAF] group-hover:text-white" />
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
                 </div>
               </CarouselItem>
               );
@@ -261,7 +261,7 @@ const Gallery4 = ({
           </CarouselContent>
         </Carousel>
 
-        {/* Carousel Pagination Dots with Clean, Balanced Spacing */}
+        {/* Carousel Pagination Dots synced to actual scrollSnapList stops */}
         <div
           className="gallery4-dots-container flex justify-center items-center gap-2.5"
           style={{
@@ -271,7 +271,7 @@ const Gallery4 = ({
             paddingBottom: "0",
           }}
         >
-          {items.map((_, index) => (
+          {Array.from({ length: snapCount }).map((_, index) => (
             <button
               key={index}
               type="button"

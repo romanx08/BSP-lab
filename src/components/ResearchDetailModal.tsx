@@ -127,6 +127,7 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
         >
           {/* Centered, Scrollable Morphing Dossier Container */}
           <motion.div
+            initial={false}
             layoutId={prefersReducedMotion ? undefined : `research-card-shell-${topic.id}`}
             transition={prefersReducedMotion ? { duration: 0.15 } : MORPH_TRANSITION}
             style={{ borderRadius: 12 }}
@@ -199,6 +200,7 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
             >
               {/* Shared-Element Uncropped Publication Figure */}
               <motion.div
+                initial={false}
                 layoutId={prefersReducedMotion ? undefined : `research-card-figure-${topic.id}`}
                 transition={prefersReducedMotion ? { duration: 0.15 } : MORPH_TRANSITION}
                 className={`w-full h-[280px] sm:h-[360px] shrink-0 border-b border-white/[0.1] p-4 sm:p-6 flex items-center justify-center ${
@@ -219,6 +221,7 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                 <section className="space-y-4">
                   <motion.h1
                     id={`research-dossier-title-${topic.id}`}
+                    initial={false}
                     layout="position"
                     layoutId={prefersReducedMotion ? undefined : `research-card-title-${topic.id}`}
                     transition={prefersReducedMotion ? { duration: 0.15 } : MORPH_TRANSITION}
