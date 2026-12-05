@@ -31,8 +31,8 @@ import { ResearchDetailModal } from '../components/ResearchDetailModal';
 import { HeroSequence, ScrollReveal, heroItemVariants } from '../lib/motion';
 
 const TOPIC_IMAGES: Record<string, string> = {
-  // Topic 01: Autism Speech Analysis (Fig. 1, Eni, Zigel et al., Translational Psychiatry, 2025)
-  'autism-speech': '/images/pub-autism-asdspeech.png',
+  // Topic 01: Autism Speech Analysis (BSPLab ADOS severity & crying/screaming pipeline: Eni, Dinstein & Zigel, IEEE Access 2020 / IEEE TCSS 2026)
+  'autism-speech': '/images/pub-autism-pipeline.jpg',
   // Topic 02: Sleep Research (Fig. 4, Dafna, Tarasiuk & Zigel, PLOS ONE, 2015)
   'sleep-research': '/images/pub-sleep-nocturnal-audio.png',
   // Topic 03: Breast Cancer Detection in DBT (Fig. 4, Kassis, Lederman, Zigel et al., Scientific Reports, 2024)

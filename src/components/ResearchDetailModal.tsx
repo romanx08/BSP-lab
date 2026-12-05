@@ -254,32 +254,15 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                   exit={{ opacity: 0, transition: { duration: 0.08 } }}
                   className="space-y-12"
                 >
-                  {/* 2. PUBLICATION FIGURE CAPTION + PRIMARY QUANTITATIVE RESULT */}
-                  <section className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start pt-6 border-t border-white/[0.08]">
-                    <div className="md:col-span-6 space-y-1.5 text-xs text-white/50">
+                  {/* 2. PUBLICATION FIGURE CAPTION & SOURCE */}
+                  <section className="pt-5 border-t border-white/[0.08]">
+                    <div className="space-y-1.5 text-xs text-white/50 max-w-3xl">
                       <p className="font-serif italic text-white/75 leading-relaxed m-0">
                         {topic.figureCaption}
                       </p>
                       <span className="font-mono text-[11px] text-white/45 block">
                         Source: {topic.figureSource}
                       </span>
-                    </div>
-
-                    <div className="md:col-span-6 space-y-2 md:pl-4">
-                      <div className="flex items-baseline gap-3">
-                        <span className="text-4xl sm:text-5xl font-light font-mono text-white tracking-tight">
-                          {topic.heroMetric.value}
-                        </span>
-                        <span className="text-xs font-mono uppercase tracking-wider text-white/40">
-                          Published Result
-                        </span>
-                      </div>
-                      <div className="text-sm font-medium text-white/90">
-                        {topic.heroMetric.label}
-                      </div>
-                      <p className="text-xs sm:text-[13px] text-white/70 leading-relaxed font-light m-0">
-                        {topic.heroMetric.detail}
-                      </p>
                     </div>
                   </section>
 
