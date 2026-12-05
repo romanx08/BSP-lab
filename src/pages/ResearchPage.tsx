@@ -133,7 +133,6 @@ const cardVariants = {
 
 export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
   const [observedTopic, setObservedTopic] = useState<ResearchTopic | null>(null);
-  const [sourceRect, setSourceRect] = useState<DOMRect | null>(null);
   const triggerRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const lastOpenedTopicIdRef = useRef<string | null>(null);
 
@@ -141,22 +140,14 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
     triggerRefs.current[id] = el;
   }, []);
 
-  const getTileRect = useCallback((id: string): DOMRect | null => {
-    const el = triggerRefs.current[id];
-    if (!el) return null;
-    return el.getBoundingClientRect();
-  }, []);
-
   const openTopic = useCallback((topic: ResearchTopic) => {
     lastOpenedTopicIdRef.current = topic.id;
-    setSourceRect(getTileRect(topic.id));
     setObservedTopic(topic);
-  }, [getTileRect]);
+  }, []);
 
-  const finishClose = useCallback(() => {
+  const closeObserver = useCallback(() => {
     const returnId = observedTopic?.id ?? lastOpenedTopicIdRef.current;
     setObservedTopic(null);
-    setSourceRect(null);
     if (returnId) {
       window.requestAnimationFrame(() => {
         triggerRefs.current[returnId]?.focus({ preventScroll: true });
@@ -303,9 +294,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
 
           <ResearchDetailModal
             topic={observedTopic}
-            sourceRect={sourceRect}
-            getTargetRect={getTileRect}
-            onClose={finishClose}
+            onClose={closeObserver}
             onNavigateTopic={(topic) => {
               lastOpenedTopicIdRef.current = topic.id;
               setObservedTopic(topic);
