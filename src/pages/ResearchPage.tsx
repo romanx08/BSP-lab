@@ -31,22 +31,16 @@ import { ResearchDetailModal } from '../components/ResearchDetailModal';
 import { HeroSequence, ScrollReveal, heroItemVariants } from '../lib/motion';
 
 const TOPIC_IMAGES: Record<string, string> = {
-  // Topic 01: Speech & Neurodevelopment (Autism speech evaluation, pediatric acoustic recording)
-  'autism-speech': 'https://images.unsplash.com/photo-1596495578065-6e0763fa1178?auto=format&fit=crop&w=800&q=75',
-  // Topic 02: Sleep Medicine & Acoustics (Polysomnography waveforms, clinical sleep study patient monitoring)
-  'sleep-osa': '/images/clinical-sleep-study.jpg',
-  // Topic 03: Infectious Disease AI (COVID-19 cough audio analysis, pulmonary stethoscope diagnostics)
-  'covid-cough': 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=800&q=75',
-  // Topic 04: Medical Imaging & Vision (3D Digital Breast Tomosynthesis with Vision Transformers)
-  'breast-cancer-dbt': 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=800&q=75',
-  // Topic 05: Cardiac Electrophysiology (Atrial activity, ECG arrhythmia separation, P-wave detection)
-  'heart-ecg': 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=75',
-  // Topic 06: Smart Medical Home (Elderly fall detection, ambient floor vibration & respiratory monitoring)
-  'smart-home': 'https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=800&q=75',
-  // Topic 07: Speech & Acoustic Biometrics (Robust speaker recognition, room reverberation, studio voice audio)
-  'speech-biometrics': 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=800&q=75',
-  // Topic 08: Multi-Channel Audio Separation (Coping with sleeping partner & bedroom noise)
-  'multi-channel-sleep': 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=75',
+  // Topic 01: Autism Speech Analysis (Fig. 1, Eni, Zigel et al., Translational Psychiatry, 2025)
+  'autism-speech': '/images/pub-autism-asdspeech.png',
+  // Topic 02: Sleep Research (Fig. 4, Dafna, Tarasiuk & Zigel, PLOS ONE, 2015)
+  'sleep-research': '/images/pub-sleep-nocturnal-audio.png',
+  // Topic 03: Breast Cancer Detection in DBT (Fig. 4, Kassis, Lederman, Zigel et al., Scientific Reports, 2024)
+  'breast-cancer-dbt': '/images/pub-breast-cancer-dbt.jpg',
+  // Topic 04: Heart Research / ECG Atrial Activity (Zigel, Mor, Katz, Etzion et al., Cardiovasc. Eng. Technol., 2011)
+  'heart-ecg': '/images/pub-heart-ecg-atrial.jpg',
+  // Topic 05: Respiratory & Cough Acoustic Diagnostics (Fig. 1, Eni, Mordoh & Zigel, PLOS ONE, 2022)
+  'respiratory-cough': '/images/pub-respiratory-cough.png',
 };
 
 const easeTransition = [0.16, 1, 0.3, 1] as const;
@@ -150,9 +144,8 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
       title: topic.title,
       description: topic.shortSummary,
       category: topic.category,
-      image:
-        TOPIC_IMAGES[topic.id] ||
-        'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=75',
+      image: TOPIC_IMAGES[topic.id] || '/images/pub-sleep-nocturnal-audio.png',
+      figureSource: topic.figureSource,
       href: `#topic-${topic.id}`,
       onClick: () => openTopic(topic),
     }));
@@ -245,7 +238,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
               Advancing Computer-Based Diagnostic &amp; Monitoring Systems
             </h1>
             <p className="subpage-lead research-hero-lead">
-              Explore our 8 active research directions. Select any project to inspect the full clinical dossier and signal processing methodology.
+              Explore our 5 core research directions. Select any project to inspect the published methodology, clinical datasets, and peer-reviewed validation results.
             </p>
           </motion.div>
         </HeroSequence>
@@ -334,7 +327,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
         <div className="w-full my-10 md:my-14">
           <Gallery4
             title="Research Directions"
-            description="Explore computational biomedical engineering projects spanning acoustic diagnostics, cardiac signal processing, sleep polysomnography, and non-contact ambient health sensing."
+            description="Peer-reviewed biomedical signal processing and machine learning research across autism speech analysis, non-contact sleep diagnostics, breast tomosynthesis imaging, cardiac electrophysiology, and respiratory cough acoustics."
             items={galleryItems}
             onItemSelect={(item) => {
               const matched = RESEARCH_TOPICS.find((t) => t.id === item.id);
@@ -386,12 +379,12 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
               <Share2 size={15} style={{ color: 'var(--text-muted)' }} />
               <h3 style={{ fontSize: '14px', fontWeight: 600, margin: 0, color: 'var(--text-primary)' }}>
-                Non-Contact Ambient Health
+                Non-Contact Acoustic Monitoring
               </h3>
             </div>
             <p style={{ fontSize: '13.5px', lineHeight: 1.65, color: 'var(--text-secondary)', margin: 0 }}>
-              Advancing healthcare from hospital wards into daily life: passive floor vibration fall detection,
-              nocturnal snore beamforming, and continuous domestic respiratory monitoring.
+              Non-contact nocturnal sleep staging, multi-channel bed-partner sound separation, nocturnal cough
+              detection, and speech-obfuscated 24-hour ambulatory respiratory monitoring.
             </p>
           </div>
         </ScrollReveal>

@@ -60,8 +60,7 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
   if (!topic) return null;
 
   const coverImage =
-    topicImages[topic.id] ||
-    'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80';
+    topicImages[topic.id] || '/images/pub-sleep-nocturnal-audio.png';
 
   const handleCopyCitation = () => {
     if (topic.citation) {
@@ -177,38 +176,42 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
           </section>
 
           {/* =========================================================================
-              2. LARGE DOCUMENTARY IMAGE + RESEARCH FINDING (Integrated Moment)
+              2. PUBLICATION FIGURE + PRIMARY QUANTITATIVE RESULT
               ========================================================================= */}
           <section className="space-y-6 pt-2">
-            {/* Confident, documentary crop (Subtle rounded-sm, avoiding heavy rounded corners) */}
-            <div className="w-full aspect-[21/10] sm:aspect-[21/9] overflow-hidden rounded-sm bg-black/40 relative">
+            {/* Uncropped publication figure container */}
+            <div
+              className={`w-full overflow-hidden rounded-sm border border-white/[0.1] p-3 sm:p-4 flex items-center justify-center ${
+                topic.id === 'breast-cancer-dbt' ? 'bg-black' : 'bg-white'
+              }`}
+            >
               <img
                 src={coverImage}
-                alt={topic.title}
-                className="w-full h-full object-cover object-center filter brightness-[0.92]"
+                alt={topic.figureCaption}
+                className="w-full max-h-[440px] object-contain object-center"
               />
             </div>
 
-            {/* Editorial Caption + Research Finding (Unboxed, Oversized, Annotated) */}
+            {/* Publication Figure Caption + Primary Benchmark Result */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start pt-1">
-              {/* Documentary Figure Annotation */}
+              {/* Publication Figure Annotation */}
               <div className="md:col-span-6 space-y-1.5 text-xs text-white/50">
-                <p className="font-serif italic text-white/65 leading-relaxed m-0">
-                  Fig. 1 — Clinical signal capture and physiological telemetry in partner hospital environment ({topic.collaborators}).
+                <p className="font-serif italic text-white/75 leading-relaxed m-0">
+                  {topic.figureCaption}
                 </p>
-                <span className="font-mono text-[11px] text-white/35 block">
-                  Hospital Gold Standard Protocol • Uncompressed Recording Telemetry
+                <span className="font-mono text-[11px] text-white/45 block">
+                  Source: {topic.figureSource}
                 </span>
               </div>
 
               {/* Research Finding: Oversized Typography, Not a Dashboard Metric */}
               <div className="md:col-span-6 space-y-2 md:pl-4">
                 <div className="flex items-baseline gap-3">
-                  <span className="text-5xl sm:text-6xl font-light font-mono text-white tracking-tight">
+                  <span className="text-4xl sm:text-5xl font-light font-mono text-white tracking-tight">
                     {topic.heroMetric.value}
                   </span>
                   <span className="text-xs font-mono uppercase tracking-wider text-white/40">
-                    Primary Result
+                    Published Result
                   </span>
                 </div>
                 <div className="text-sm font-medium text-white/90">
@@ -217,9 +220,6 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                 <p className="text-xs sm:text-[13px] text-white/70 leading-relaxed font-light m-0">
                   {topic.heroMetric.detail}
                 </p>
-                <div className="pt-1 text-[11px] font-mono text-white/35">
-                  Cross-validated against expert clinician-graded diagnostic ground truth.
-                </div>
               </div>
             </div>
           </section>
@@ -232,7 +232,7 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
               {/* Narrative Clinical Problem (Substantial Measure ~68ch) */}
               <div className="md:col-span-7 space-y-3">
                 <h2 className="text-xl sm:text-2xl font-normal text-white tracking-tight">
-                  The Clinical Bottleneck in Diagnosis
+                  Clinical Background &amp; Problem Statement
                 </h2>
                 <p className="text-[15px] text-white/80 leading-[1.8] font-light">
                   {topic.challenge}
@@ -242,24 +242,24 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
               {/* Clinical Cohort & Setting Marginalia (Offset Column) */}
               <div className="md:col-span-5 space-y-3 md:pl-6 md:border-l border-white/[0.08] text-xs">
                 <div className="text-[11px] uppercase tracking-wider text-white/40 font-mono">
-                  Clinical Protocol &amp; Cohort
+                  Study Cohort &amp; Protocol
                 </div>
                 <div className="space-y-2.5 text-white/70">
                   <div>
-                    <span className="text-white/40 font-mono block text-[11px]">Subject Cohort</span>
-                    72 pediatric subjects (ages 2–6) during ADOS clinical evaluations
+                    <span className="text-white/40 font-mono block text-[11px]">Study Cohort / Dataset</span>
+                    {topic.protocol.cohort}
                   </div>
                   <div>
-                    <span className="text-white/40 font-mono block text-[11px]">Diagnostic Instrument</span>
-                    Autism Diagnostic Observation Schedule (ADOS, Modules 1 &amp; 2)
+                    <span className="text-white/40 font-mono block text-[11px]">Reference Standard</span>
+                    {topic.protocol.referenceStandard}
                   </div>
                   <div>
-                    <span className="text-white/40 font-mono block text-[11px]">Acoustic Environment</span>
-                    Multi-channel room reverberation cancellation &amp; speech enhancement
+                    <span className="text-white/40 font-mono block text-[11px]">Signal Acquisition</span>
+                    {topic.protocol.acquisition}
                   </div>
                   <div>
-                    <span className="text-white/40 font-mono block text-[11px]">Clinical Validation</span>
-                    Autism Center &amp; Child Development Specialist Clinics
+                    <span className="text-white/40 font-mono block text-[11px]">Clinical Collaboration</span>
+                    {topic.protocol.clinicalPartner}
                   </div>
                 </div>
               </div>
@@ -267,11 +267,11 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
           </section>
 
           {/* =========================================================================
-              4. SPECIFIC RESEARCH DETAIL: RESTRAINED ACOUSTIC SIGNAL TELEMETRY
+              4. SPECIFIC RESEARCH DETAIL: SIGNAL PROCESSING & MODELING
               ========================================================================= */}
           <section className="pt-6 border-t border-white/[0.08] space-y-4">
             <h2 className="text-xl sm:text-2xl font-normal text-white tracking-tight">
-              Acoustic Signal Extraction &amp; Mathematical Modeling
+              Signal Processing &amp; Modeling Methodology
             </h2>
             <p className="text-[15px] text-white/80 leading-[1.8] font-light max-w-3xl">
               {topic.approach}

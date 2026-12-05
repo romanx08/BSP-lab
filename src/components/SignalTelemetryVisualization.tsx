@@ -13,7 +13,7 @@ export const SignalTelemetryVisualization: React.FC<SignalTelemetryProps> = ({ t
             Acoustic Signal Telemetry — Clinical Speech Waveform &amp; Fundamental Pitch Contour (F₀)
           </span>
           <span className="font-mono text-[11px] text-white/40">
-            Fs = 16 kHz • 16-bit PCM • Subject #38 (ADOS Session)
+            Schematic Illustration • Clinical ADOS-2 Audio Analysis
           </span>
         </div>
 
@@ -148,7 +148,7 @@ export const SignalTelemetryVisualization: React.FC<SignalTelemetryProps> = ({ t
     );
   }
 
-  if (topicId === 'sleep-osa') {
+  if (topicId === 'sleep-research') {
     return (
       <div className="space-y-2 py-4">
         <div className="flex items-baseline justify-between text-xs text-white/50 pb-1">
@@ -227,7 +227,7 @@ export const SignalTelemetryVisualization: React.FC<SignalTelemetryProps> = ({ t
             </div>
             <div>
               <span className="font-mono text-white/35 block uppercase tracking-wider text-[10px]">Hospital Validation</span>
-              Validated over 400+ overnight clinical studies at Soroka Medical Center.
+              Evaluated on 250 overnight PSG studies at Soroka Medical Center (Scientific Reports, 2018).
             </div>
           </div>
         </div>

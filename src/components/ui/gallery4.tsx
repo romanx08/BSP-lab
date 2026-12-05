@@ -17,6 +17,7 @@ export interface Gallery4Item {
   description: string;
   href?: string;
   image: string;
+  figureSource?: string;
   category?: string;
   index?: string;
   badge?: string;
@@ -157,63 +158,60 @@ const Gallery4 = ({
                   }}
                   className="group block rounded-lg cursor-pointer select-none focus:outline-none focus-visible:ring-1 focus-visible:ring-white/40 h-full"
                 >
-                  <div className="group relative h-[500px] md:h-[540px] w-full overflow-hidden rounded-lg border border-white/[0.08] hover:border-white/20 bg-[var(--bg-card)] transition-colors duration-300">
-                    {/* Background Medical Imagery with Progressive Loading */}
-                    <OptimizedImage
-                      src={item.image}
-                      alt={item.title}
-                      containerClassName="absolute inset-0 h-full w-full z-0"
-                      className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                      priority={index < 2}
-                    />
-
-                    {/* Editorial Eyebrow: Topic Index & Category (Human editorial, no pills) */}
-                    <div className="absolute top-5 inset-x-6 z-10 flex items-center justify-between text-xs pointer-events-none">
+                  <div className="group relative h-[520px] md:h-[550px] w-full overflow-hidden rounded-lg border border-white/[0.1] hover:border-white/25 bg-[var(--bg-card)] transition-colors duration-300 flex flex-col">
+                    {/* Editorial Eyebrow Header: Topic Index & Category */}
+                    <div className="px-5 py-3.5 flex items-center justify-between text-xs border-b border-white/[0.08] bg-[#040d1d]">
                       {item.index && (
-                        <span className="font-mono text-xs tracking-widest text-white/75 uppercase">
+                        <span className="font-mono text-[11px] tracking-widest text-[#6F9CAF] uppercase">
                           Topic {item.index}
                         </span>
                       )}
                       {item.category && (
-                        <span className="text-xs font-normal tracking-wide text-white/65">
+                        <span className="text-[11px] font-normal tracking-wide text-white/65">
                           {item.category}
                         </span>
                       )}
                     </div>
 
-                    {/* Natural contrast gradient behind text */}
+                    {/* Publication Figure Frame (Uncropped, full axis & label legibility) */}
                     <div
-                      className="absolute inset-0 z-[1] pointer-events-none"
-                      style={{
-                        background:
-                          "linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.82) 35%, rgba(0, 0, 0, 0.40) 65%, rgba(0, 0, 0, 0.15) 85%, transparent 100%)",
-                      }}
-                    />
-
-                    {/* Editorial Text Block with Pure White Headlines & Warm Silver Prose */}
-                    <div
-                      className="gallery4-card-bottom absolute inset-x-0 bottom-0 z-10 flex flex-col items-start p-6 sm:p-7 text-white pointer-events-none"
+                      className={`relative w-full h-[230px] md:h-[250px] shrink-0 overflow-hidden border-b border-white/[0.08] flex items-center justify-center p-2.5 ${
+                        item.id === "breast-cancer-dbt" ? "bg-black" : "bg-white"
+                      }`}
                     >
-                      <h3
-                        className="gallery4-card-title text-xl sm:text-[22px] font-semibold leading-snug text-white line-clamp-2 mb-2 pointer-events-auto tracking-tight"
-                      >
-                        {item.title}
-                      </h3>
+                      <OptimizedImage
+                        src={item.image}
+                        alt={item.title}
+                        containerClassName="h-full w-full flex items-center justify-center"
+                        className="h-full w-full object-contain object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                        priority={index < 2}
+                      />
+                    </div>
 
-                      <p
-                        className="gallery4-card-desc text-xs sm:text-[13px] text-white/75 line-clamp-2 leading-relaxed mb-4 pointer-events-auto font-normal"
-                      >
-                        {item.description}
-                      </p>
+                    {/* Scientific Summary & Attribution Block */}
+                    <div className="gallery4-card-bottom flex-1 flex flex-col justify-between p-5 sm:p-6 text-white bg-[#040d1d]">
+                      <div>
+                        <h3 className="gallery4-card-title text-lg sm:text-[19px] font-semibold leading-snug text-white line-clamp-2 mb-2.5 tracking-tight">
+                          {item.title}
+                        </h3>
 
-                      {/* Quiet editorial link with subtle arrow motion (No pill capsule) */}
-                      <div
-                        className="gallery4-explore-link inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-white/90 group-hover:text-white transition-colors pointer-events-auto pt-1"
-                      >
-                        <span className="underline underline-offset-4 decoration-white/30 group-hover:decoration-white transition-colors">
-                          Read research dossier
-                        </span>
-                        <ArrowRight className="size-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1.5 text-white/70 group-hover:text-white" />
+                        <p className="gallery4-card-desc text-xs sm:text-[13px] text-white/75 line-clamp-3 leading-relaxed font-normal m-0">
+                          {item.description}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 mt-3 border-t border-white/[0.07] space-y-2">
+                        {item.figureSource && (
+                          <p className="font-mono text-[10px] text-white/45 truncate m-0" title={item.figureSource}>
+                            Figure: {item.figureSource}
+                          </p>
+                        )}
+                        <div className="gallery4-explore-link inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[#8EAFBF] group-hover:text-white transition-colors">
+                          <span className="underline underline-offset-4 decoration-[#6F9CAF]/40 group-hover:decoration-white transition-colors">
+                            Read research dossier
+                          </span>
+                          <ArrowRight className="size-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1.5 text-[#6F9CAF] group-hover:text-white" />
+                        </div>
                       </div>
                     </div>
                   </div>

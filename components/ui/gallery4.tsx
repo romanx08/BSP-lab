@@ -16,6 +16,7 @@ export interface Gallery4Item {
   description: string;
   href?: string;
   image: string;
+  figureSource?: string;
   category?: string;
   index?: string;
   badge?: string;
@@ -156,63 +157,62 @@ const Gallery4 = ({
                   }}
                   className="group block rounded-2xl cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-primary-bg)] h-full"
                 >
-                  <div className="group relative h-[500px] md:h-[540px] w-full overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-lg hover:shadow-2xl transition-all duration-300">
-                    {/* Background Medical Imagery */}
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105 z-0"
-                    />
-
-                    {/* Dark gradient overlay positioned behind text and above image */}
-                    <div
-                      className="absolute inset-0 z-[1] pointer-events-none bg-gradient-to-t from-black/95 via-black/60 via-45% to-transparent"
-                      style={{
-                        background:
-                          "linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.85) 35%, rgba(0, 0, 0, 0.55) 60%, rgba(0, 0, 0, 0.20) 80%, transparent 100%)",
-                      }}
-                    />
-
-                    {/* Generous Internal Padding (p-6 sm:p-8) for Title, Summary & Action with pure white text */}
-                    <div
-                      className="gallery4-card-bottom absolute inset-x-0 bottom-0 z-10 flex flex-col items-start p-6 sm:p-8 text-white !text-white pointer-events-none"
-                      style={{
-                        padding: "1.75rem 2rem",
-                        color: "#ffffff",
-                        boxSizing: "border-box",
-                      }}
-                    >
-                      <h3
-                        className="gallery4-card-title text-xl sm:text-2xl font-bold leading-snug text-white !text-white line-clamp-2 mb-2.5 group-hover:text-blue-200 transition-colors pointer-events-auto"
-                        style={{
-                          color: "#ffffff",
-                          textShadow: "0 2px 4px rgba(0, 0, 0, 0.9)",
-                        }}
-                      >
-                        {item.title}
-                      </h3>
-
-                      <p
-                        className="gallery4-card-desc text-xs sm:text-sm text-white/90 !text-white/90 line-clamp-2 leading-relaxed mb-6 pointer-events-auto"
-                        style={{
-                          color: "rgba(255, 255, 255, 0.92)",
-                          textShadow: "0 1px 3px rgba(0, 0, 0, 0.85)",
-                        }}
-                      >
-                        {item.description}
-                      </p>
-
-                      <div
-                        className="gallery4-explore-link inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-blue-300 !text-blue-300 group-hover:text-blue-200 group-hover:!text-blue-200 transition-colors pointer-events-auto"
-                        style={{
-                          color: "#93c5fd",
-                        }}
-                      >
-                        <span style={{ color: "inherit" }}>
-                          Explore Topic &amp; Clinical Impact
+                  <div className="group relative h-[520px] md:h-[550px] w-full overflow-hidden rounded-xl border border-white/[0.1] hover:border-white/25 bg-[#040d1d] shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col">
+                    {/* Editorial Eyebrow Header: Topic Index & Category */}
+                    <div className="px-5 py-3.5 flex items-center justify-between text-xs border-b border-white/[0.08] bg-[#040d1d] shrink-0">
+                      {item.index && (
+                        <span className="font-mono text-[11px] tracking-widest text-[#6F9CAF] uppercase">
+                          Topic {item.index}
                         </span>
-                        <ArrowRight className="size-4 transition-transform group-hover:translate-x-1.5" />
+                      )}
+                      {item.category && (
+                        <span className="text-[11px] font-normal tracking-wide text-white/65">
+                          {item.category}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Uncropped Publication Figure Frame */}
+                    <div
+                      className={`relative w-full h-[230px] md:h-[250px] shrink-0 overflow-hidden border-b border-white/[0.08] flex items-center justify-center p-2.5 ${
+                        item.id === "breast-cancer-dbt" ? "bg-black" : "bg-white"
+                      }`}
+                    >
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        decoding="async"
+                        className="h-full w-full object-contain object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                      />
+                    </div>
+
+                    {/* Scientific Summary & Attribution Block */}
+                    <div className="gallery4-card-bottom flex-1 flex flex-col justify-between p-5 sm:p-6 text-white bg-[#040d1d]">
+                      <div>
+                        <h3 className="gallery4-card-title text-lg sm:text-[19px] font-semibold leading-snug text-white line-clamp-2 mb-2.5 tracking-tight">
+                          {item.title}
+                        </h3>
+
+                        <p className="gallery4-card-desc text-xs sm:text-[13px] text-white/75 line-clamp-3 leading-relaxed font-normal m-0">
+                          {item.description}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 mt-3 border-t border-white/[0.07] space-y-2">
+                        {item.figureSource && (
+                          <p
+                            className="font-mono text-[10px] text-white/45 truncate m-0"
+                            title={item.figureSource}
+                          >
+                            Figure: {item.figureSource}
+                          </p>
+                        )}
+                        <div className="gallery4-explore-link inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[#8EAFBF] group-hover:text-white transition-colors">
+                          <span className="underline underline-offset-4 decoration-[#6F9CAF]/40 group-hover:decoration-white transition-colors">
+                            Read research dossier
+                          </span>
+                          <ArrowRight className="size-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1.5 text-[#6F9CAF] group-hover:text-white" />
+                        </div>
                       </div>
                     </div>
                   </div>
