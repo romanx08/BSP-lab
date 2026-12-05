@@ -169,12 +169,12 @@ const Gallery4 = ({
                   }}
                   className="group block rounded-2xl cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-primary-bg)] h-full"
                 >
-                  {/* Keep tile mounted cleanly at opacity 0 while expanded so zero remount/image flash occurs */}
+                  {/* Keep tile mounted cleanly with subtle dim while expanded for zero-flash handoff */}
                   <div
                     style={{
                       borderRadius: 12,
-                      opacity: isExpanded ? 0 : 1,
-                      pointerEvents: isExpanded ? "none" : "auto",
+                      opacity: isExpanded ? 0.35 : 1,
+                      transition: "opacity 180ms ease",
                     }}
                     className="group relative h-[480px] md:h-[510px] w-full overflow-hidden border border-white/[0.1] hover:border-white/25 bg-[#040d1d] shadow-lg flex flex-col"
                   >

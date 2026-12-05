@@ -52,6 +52,26 @@ function toBoxRect(r: DOMRect | null | undefined): BoxRect | null {
   };
 }
 
+function computeGpuDelta(tile: BoxRect | null, target: BoxRect) {
+  if (!tile) {
+    return { x: 0, y: 20, scale: 0.94 };
+  }
+  const isVisible = tile.left + tile.width > 0 && tile.left < window.innerWidth;
+  if (!isVisible) {
+    return { x: 0, y: 20, scale: 0.94 };
+  }
+  const tileCx = tile.left + tile.width / 2;
+  const tileCy = tile.top + tile.height / 2;
+  const targetCx = target.left + target.width / 2;
+  const targetCy = target.top + target.height / 2;
+  const scale = Math.max(0.45, Math.min(0.85, tile.width / target.width));
+  return {
+    x: Math.round(tileCx - targetCx),
+    y: Math.round(tileCy - targetCy),
+    scale,
+  };
+}
+
 export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
   topic,
   sourceRect,
@@ -63,7 +83,7 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
   const prefersReducedMotion = useReducedMotion();
   const [copiedCitation, setCopiedCitation] = useState(false);
   const [phase, setPhase] = useState<'open' | 'closing'>('open');
-  const [closingRect, setClosingRect] = useState<BoxRect | null>(null);
+  const [closingDelta, setClosingDelta] = useState<{ x: number; y: number; scale: number } | null>(null);
   const [targetRect, setTargetRect] = useState<BoxRect>(() => getCenteredTargetRect());
 
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -77,12 +97,11 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
       ? RESEARCH_TOPICS[currentIndex + 1]
       : null;
 
-  // Reset phase and scroll position whenever a topic opens or changes
   useEffect(() => {
     if (!topic) return;
     isClosingRef.current = false;
     setPhase('open');
-    setClosingRect(null);
+    setClosingDelta(null);
     setCopiedCitation(false);
     setTargetRect(getCenteredTargetRect());
     if (scrollContainerRef.current) {
@@ -90,7 +109,6 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
     }
   }, [topic?.id]);
 
-  // Keep centered target responsive on viewport resize
   useEffect(() => {
     if (!topic) return;
     const handleResize = () => setTargetRect(getCenteredTargetRect());
@@ -98,7 +116,7 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
     return () => window.removeEventListener('resize', handleResize);
   }, [topic]);
 
-  // Trigger smooth unclipped reverse morph back to the exact source tile before unmounting
+  // Pure GPU-composited close animation back toward the exact tile center — zero text reflow
   const requestClose = useCallback(() => {
     if (!topic || isClosingRef.current) return;
     isClosingRef.current = true;
@@ -108,17 +126,11 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
       return;
     }
 
-    // Reset internal scroll so the figure aligns cleanly at the top of the card as it returns
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop = 0;
-    }
-
     const liveTileRect = toBoxRect(getTargetRect?.(topic.id)) ?? toBoxRect(sourceRect);
-    setClosingRect(liveTileRect);
+    setClosingDelta(computeGpuDelta(liveTileRect, targetRect));
     setPhase('closing');
-  }, [topic, prefersReducedMotion, getTargetRect, sourceRect, onClose]);
+  }, [topic, prefersReducedMotion, getTargetRect, sourceRect, targetRect, onClose]);
 
-  // Move focus into the dialog when opened and handle Escape + Arrow keys + zero-shift scroll lock
   useEffect(() => {
     if (!topic) return;
 
@@ -168,40 +180,9 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
   if (typeof document === 'undefined' || !topic) return null;
 
   const coverImage = topicImages[topic.id] || '/images/pub-sleep-nocturnal-audio.png';
-  const startRect = toBoxRect(sourceRect) ?? targetRect;
   const isClosing = phase === 'closing';
-  const endRect = closingRect ?? startRect;
-
-  // Check if the return tile is currently inside the horizontal viewport
-  const isEndRectVisible =
-    endRect.left + endRect.width > 0 && endRect.left < window.innerWidth;
-
-  const shellAnimate = isClosing
-    ? isEndRectVisible
-      ? {
-          top: endRect.top,
-          left: endRect.left,
-          width: endRect.width,
-          height: endRect.height,
-          opacity: 1,
-        }
-      : {
-          top: targetRect.top + 16,
-          left: targetRect.left,
-          width: targetRect.width,
-          height: targetRect.height,
-          opacity: 0,
-        }
-    : {
-        top: targetRect.top,
-        left: targetRect.left,
-        width: targetRect.width,
-        height: targetRect.height,
-        opacity: 1,
-      };
-
-  const figureHeightOpen = window.innerWidth < 640 ? 280 : 360;
-  const figureHeightClosed = window.innerWidth < 768 ? 230 : 250;
+  const openDelta = computeGpuDelta(toBoxRect(sourceRect), targetRect);
+  const exitDelta = closingDelta ?? openDelta;
 
   return createPortal(
     <>
@@ -209,28 +190,29 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: isClosing ? 0 : 1 }}
-        transition={{ duration: prefersReducedMotion ? 0.12 : isClosing ? 0.24 : 0.24, ease: EASE_OUT_EXPO }}
+        transition={{
+          duration: prefersReducedMotion ? 0.12 : isClosing ? 0.2 : 0.22,
+          ease: EASE_OUT_EXPO,
+        }}
         onClick={requestClose}
         aria-hidden="true"
         className="fixed inset-0 z-[9998] bg-[#010712]/84"
       />
 
-      {/* Unclipped Fixed Morphing Dossier Container — animates smoothly both open and closed with ZERO flash */}
+      {/* Fixed-size GPU-composited Morphing Dossier: animates ONLY transform (x, y, scale) + opacity — zero layout/text reflow */}
       <motion.div
         initial={
           prefersReducedMotion
-            ? { ...targetRect, opacity: 0 }
-            : {
-                top: startRect.top,
-                left: startRect.left,
-                width: startRect.width,
-                height: startRect.height,
-                opacity: 1,
-              }
+            ? { x: 0, y: 0, scale: 1, opacity: 0 }
+            : { x: openDelta.x, y: openDelta.y, scale: openDelta.scale, opacity: 0 }
         }
-        animate={shellAnimate}
+        animate={
+          isClosing
+            ? { x: exitDelta.x, y: exitDelta.y, scale: exitDelta.scale, opacity: 0 }
+            : { x: 0, y: 0, scale: 1, opacity: 1 }
+        }
         transition={{
-          duration: prefersReducedMotion ? 0.14 : isClosing ? 0.28 : 0.34,
+          duration: prefersReducedMotion ? 0.14 : isClosing ? 0.22 : 0.28,
           ease: EASE_OUT_EXPO,
         }}
         onAnimationComplete={() => {
@@ -241,21 +223,18 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={`research-dossier-title-${topic.id}`}
-        style={{ borderRadius: 12 }}
-        className="fixed z-[9999] flex flex-col overflow-hidden border border-white/[0.12] bg-[#040d1d] text-white shadow-2xl will-change-[top,left,width,height]"
+        style={{
+          top: targetRect.top,
+          left: targetRect.left,
+          width: targetRect.width,
+          height: targetRect.height,
+          borderRadius: 12,
+        }}
+        className="fixed z-[9999] flex flex-col overflow-hidden border border-white/[0.12] bg-[#040d1d] text-white shadow-2xl will-change-transform"
       >
-        {/* Top Bar fades out rapidly on close so the returning card matches the clean tile */}
-        <motion.header
-          initial={{ opacity: 0, height: 0 }}
-          animate={
-            isClosing
-              ? { opacity: 0, height: 0, borderBottomWidth: 0 }
-              : { opacity: 1, height: 'auto', borderBottomWidth: 1 }
-          }
-          transition={{ duration: isClosing ? 0.14 : 0.22, ease: EASE_OUT_EXPO }}
-          className="shrink-0 overflow-hidden bg-[#040d1d] border-white/[0.08] px-5 sm:px-8 flex items-center justify-between text-xs select-none"
-        >
-          <div className="py-3.5 flex items-center gap-2.5 text-white/50 min-w-0">
+        {/* Sticky Editorial Top Bar */}
+        <header className="shrink-0 bg-[#040d1d] border-b border-white/[0.08] px-5 sm:px-8 py-3.5 flex items-center justify-between text-xs select-none">
+          <div className="flex items-center gap-2.5 text-white/50 min-w-0">
             <span className="text-white/80 font-medium tracking-tight hidden sm:inline">
               Biomedical Signal Processing Lab
             </span>
@@ -269,7 +248,7 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
             </span>
           </div>
 
-          <div className="py-3.5 flex items-center gap-4 shrink-0">
+          <div className="flex items-center gap-4 shrink-0">
             <div className="hidden sm:flex items-center gap-4 text-white/50">
               {prevTopic && (
                 <button
@@ -307,22 +286,16 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
               <X size={15} className="group-hover:rotate-90 transition-transform duration-200" />
             </button>
           </div>
-        </motion.header>
+        </header>
 
         {/* Scrollable Dossier Content */}
         <div
           ref={scrollContainerRef}
-          className={`flex-1 overscroll-contain ${isClosing ? 'overflow-hidden' : 'overflow-y-auto'}`}
+          className="flex-1 overflow-y-auto overscroll-contain"
         >
-          {/* Uncropped Publication Figure — smoothly interpolates height between tile and dossier */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { height: figureHeightClosed }}
-            animate={{ height: isClosing ? figureHeightClosed : figureHeightOpen }}
-            transition={{
-              duration: prefersReducedMotion ? 0.14 : isClosing ? 0.28 : 0.34,
-              ease: EASE_OUT_EXPO,
-            }}
-            className={`w-full shrink-0 border-b border-white/[0.1] p-3 sm:p-5 flex items-center justify-center ${
+          {/* Uncropped Publication Figure */}
+          <div
+            className={`w-full h-[260px] sm:h-[360px] shrink-0 border-b border-white/[0.1] p-4 sm:p-6 flex items-center justify-center ${
               topic.id === 'breast-cancer-dbt' ? 'bg-black' : 'bg-white'
             }`}
           >
@@ -333,9 +306,9 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
               decoding="sync"
               className="h-full w-full object-contain object-center"
             />
-          </motion.div>
+          </div>
 
-          <main className="px-6 sm:px-10 md:px-12 pt-6 sm:pt-8 pb-14 space-y-12">
+          <main className="px-6 sm:px-10 md:px-12 pt-7 sm:pt-8 pb-14 space-y-12">
             {/* 1. TITLE + SUMMARY */}
             <section className="space-y-4">
               <h1
@@ -345,23 +318,7 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                 {topic.title}
               </h1>
 
-              <motion.div
-                initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
-                animate={
-                  isClosing
-                    ? { opacity: 0, y: 0, transition: { duration: 0.1 } }
-                    : {
-                        opacity: 1,
-                        y: 0,
-                        transition: {
-                          delay: prefersReducedMotion ? 0 : 0.12,
-                          duration: 0.24,
-                          ease: EASE_OUT_EXPO,
-                        },
-                      }
-                }
-                className="space-y-3 max-w-3xl"
-              >
+              <div className="space-y-3 max-w-3xl">
                 <p className="text-base sm:text-lg text-white/80 leading-relaxed font-light m-0">
                   {topic.shortSummary}
                 </p>
@@ -373,229 +330,210 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                   <span>•</span>
                   <span className="text-white/70">In collaboration with {topic.collaborators}</span>
                 </div>
-              </motion.div>
+              </div>
             </section>
 
-            {/* Additional Dossier Body (fades in after expansion starts, fades out immediately on close) */}
-            <motion.div
-              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 12 }}
-              animate={
-                isClosing
-                  ? { opacity: 0, y: 0, transition: { duration: 0.09 } }
-                  : {
-                      opacity: 1,
-                      y: 0,
-                      transition: {
-                        delay: prefersReducedMotion ? 0 : 0.14,
-                        duration: 0.24,
-                        ease: EASE_OUT_EXPO,
-                      },
-                    }
-              }
-              className="space-y-12"
-            >
-              {/* 2. PUBLICATION FIGURE CAPTION & SOURCE */}
-              <section className="pt-5 border-t border-white/[0.08]">
-                <div className="space-y-1.5 text-xs text-white/50 max-w-3xl">
-                  <p className="font-serif italic text-white/75 leading-relaxed m-0">
-                    {topic.figureCaption}
+            {/* 2. PUBLICATION FIGURE CAPTION & SOURCE */}
+            <section className="pt-5 border-t border-white/[0.08]">
+              <div className="space-y-1.5 text-xs text-white/50 max-w-3xl">
+                <p className="font-serif italic text-white/75 leading-relaxed m-0">
+                  {topic.figureCaption}
+                </p>
+                <span className="font-mono text-[11px] text-white/45 block">
+                  Source: {topic.figureSource}
+                </span>
+              </div>
+            </section>
+
+            {/* 3. CLINICAL BACKGROUND & STUDY PROTOCOL */}
+            <section className="pt-6 border-t border-white/[0.08]">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+                <div className="md:col-span-7 space-y-3">
+                  <h2 className="text-xl sm:text-2xl font-normal text-white tracking-tight">
+                    Clinical Background &amp; Problem Statement
+                  </h2>
+                  <p className="text-[15px] text-white/80 leading-[1.8] font-light m-0">
+                    {topic.challenge}
                   </p>
-                  <span className="font-mono text-[11px] text-white/45 block">
-                    Source: {topic.figureSource}
+                </div>
+
+                <div className="md:col-span-5 space-y-3 md:pl-6 md:border-l border-white/[0.08] text-xs">
+                  <div className="text-[11px] uppercase tracking-wider text-white/40 font-mono">
+                    Study Cohort &amp; Protocol
+                  </div>
+                  <div className="space-y-2.5 text-white/70">
+                    <div>
+                      <span className="text-white/40 font-mono block text-[11px]">Study Cohort / Dataset</span>
+                      {topic.protocol.cohort}
+                    </div>
+                    <div>
+                      <span className="text-white/40 font-mono block text-[11px]">Reference Standard</span>
+                      {topic.protocol.referenceStandard}
+                    </div>
+                    <div>
+                      <span className="text-white/40 font-mono block text-[11px]">Signal Acquisition</span>
+                      {topic.protocol.acquisition}
+                    </div>
+                    <div>
+                      <span className="text-white/40 font-mono block text-[11px]">Clinical Collaboration</span>
+                      {topic.protocol.clinicalPartner}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* 4. SIGNAL PROCESSING & MODELING METHODOLOGY */}
+            <section className="pt-6 border-t border-white/[0.08] space-y-4">
+              <h2 className="text-xl sm:text-2xl font-normal text-white tracking-tight">
+                Signal Processing &amp; Modeling Methodology
+              </h2>
+              <p className="text-[15px] text-white/80 leading-[1.8] font-light max-w-3xl m-0">
+                {topic.approach}
+              </p>
+            </section>
+
+            {/* 5. SCIENTIFIC METHODOLOGY & CLINICAL TRANSLATION */}
+            <section className="pt-6 border-t border-white/[0.08] space-y-5">
+              <h2 className="text-xl sm:text-2xl font-normal text-white tracking-tight">
+                Scientific Methodology &amp; Clinical Translation
+              </h2>
+              <div className="max-w-3xl space-y-4 text-[15px] text-white/80 leading-[1.8] font-light">
+                {topic.fullDescription.map((para, idx) => (
+                  <p key={idx} className="m-0">
+                    {para}
+                  </p>
+                ))}
+              </div>
+
+              <div className="pt-3 max-w-3xl">
+                <div className="text-xs uppercase tracking-wider text-white/40 font-mono mb-2">
+                  Clinical Outcomes &amp; Translation
+                </div>
+                <p className="text-[15px] text-white/80 leading-[1.8] font-light m-0">
+                  {topic.clinicalImpact}
+                </p>
+              </div>
+            </section>
+
+            {/* 6. STUDY SPECIFICATIONS LEDGER */}
+            <section className="pt-6 border-t border-white/[0.08] space-y-4">
+              <h2 className="text-lg font-normal text-white tracking-tight">
+                Study Specifications &amp; Parameters
+              </h2>
+
+              <div className="divide-y divide-white/[0.07] text-xs">
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-white/40 shrink-0 w-48">
+                    Signal Modalities
+                  </span>
+                  <span className="text-white/85 text-sm leading-relaxed flex-1">
+                    {topic.signalTypes?.join(', ')}
                   </span>
                 </div>
-              </section>
 
-              {/* 3. CLINICAL BACKGROUND & STUDY PROTOCOL */}
-              <section className="pt-6 border-t border-white/[0.08]">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
-                  <div className="md:col-span-7 space-y-3">
-                    <h2 className="text-xl sm:text-2xl font-normal text-white tracking-tight">
-                      Clinical Background &amp; Problem Statement
-                    </h2>
-                    <p className="text-[15px] text-white/80 leading-[1.8] font-light m-0">
-                      {topic.challenge}
-                    </p>
-                  </div>
-
-                  <div className="md:col-span-5 space-y-3 md:pl-6 md:border-l border-white/[0.08] text-xs">
-                    <div className="text-[11px] uppercase tracking-wider text-white/40 font-mono">
-                      Study Cohort &amp; Protocol
-                    </div>
-                    <div className="space-y-2.5 text-white/70">
-                      <div>
-                        <span className="text-white/40 font-mono block text-[11px]">Study Cohort / Dataset</span>
-                        {topic.protocol.cohort}
-                      </div>
-                      <div>
-                        <span className="text-white/40 font-mono block text-[11px]">Reference Standard</span>
-                        {topic.protocol.referenceStandard}
-                      </div>
-                      <div>
-                        <span className="text-white/40 font-mono block text-[11px]">Signal Acquisition</span>
-                        {topic.protocol.acquisition}
-                      </div>
-                      <div>
-                        <span className="text-white/40 font-mono block text-[11px]">Clinical Collaboration</span>
-                        {topic.protocol.clinicalPartner}
-                      </div>
-                    </div>
-                  </div>
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-white/40 shrink-0 w-48">
+                    Algorithmic Architecture
+                  </span>
+                  <span className="text-white/85 text-sm leading-relaxed flex-1">
+                    {topic.algorithms?.join(', ')}
+                  </span>
                 </div>
-              </section>
 
-              {/* 4. SIGNAL PROCESSING & MODELING METHODOLOGY */}
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-white/40 shrink-0 w-48">
+                    Computational Stack
+                  </span>
+                  <span className="text-white/75 font-mono text-xs leading-relaxed flex-1">
+                    {topic.techStack?.join('  •  ')}
+                  </span>
+                </div>
+
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-white/40 shrink-0 w-48">
+                    Hospital Partner
+                  </span>
+                  <span className="text-white/85 text-sm leading-relaxed flex-1">
+                    {topic.collaborators}
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            {/* 7. ACADEMIC PUBLICATION & PATENTS */}
+            {(topic.citation || topic.patent) && (
               <section className="pt-6 border-t border-white/[0.08] space-y-4">
-                <h2 className="text-xl sm:text-2xl font-normal text-white tracking-tight">
-                  Signal Processing &amp; Modeling Methodology
-                </h2>
-                <p className="text-[15px] text-white/80 leading-[1.8] font-light max-w-3xl m-0">
-                  {topic.approach}
-                </p>
-              </section>
-
-              {/* 5. SCIENTIFIC METHODOLOGY & CLINICAL TRANSLATION */}
-              <section className="pt-6 border-t border-white/[0.08] space-y-5">
-                <h2 className="text-xl sm:text-2xl font-normal text-white tracking-tight">
-                  Scientific Methodology &amp; Clinical Translation
-                </h2>
-                <div className="max-w-3xl space-y-4 text-[15px] text-white/80 leading-[1.8] font-light">
-                  {topic.fullDescription.map((para, idx) => (
-                    <p key={idx} className="m-0">
-                      {para}
-                    </p>
-                  ))}
-                </div>
-
-                <div className="pt-3 max-w-3xl">
-                  <div className="text-xs uppercase tracking-wider text-white/40 font-mono mb-2">
-                    Clinical Outcomes &amp; Translation
-                  </div>
-                  <p className="text-[15px] text-white/80 leading-[1.8] font-light m-0">
-                    {topic.clinicalImpact}
-                  </p>
-                </div>
-              </section>
-
-              {/* 6. STUDY SPECIFICATIONS LEDGER */}
-              <section className="pt-6 border-t border-white/[0.08] space-y-4">
-                <h2 className="text-lg font-normal text-white tracking-tight">
-                  Study Specifications &amp; Parameters
-                </h2>
-
-                <div className="divide-y divide-white/[0.07] text-xs">
-                  <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-white/40 shrink-0 w-48">
-                      Signal Modalities
-                    </span>
-                    <span className="text-white/85 text-sm leading-relaxed flex-1">
-                      {topic.signalTypes?.join(', ')}
-                    </span>
-                  </div>
-
-                  <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-white/40 shrink-0 w-48">
-                      Algorithmic Architecture
-                    </span>
-                    <span className="text-white/85 text-sm leading-relaxed flex-1">
-                      {topic.algorithms?.join(', ')}
-                    </span>
-                  </div>
-
-                  <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-white/40 shrink-0 w-48">
-                      Computational Stack
-                    </span>
-                    <span className="text-white/75 font-mono text-xs leading-relaxed flex-1">
-                      {topic.techStack?.join('  •  ')}
-                    </span>
-                  </div>
-
-                  <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-white/40 shrink-0 w-48">
-                      Hospital Partner
-                    </span>
-                    <span className="text-white/85 text-sm leading-relaxed flex-1">
-                      {topic.collaborators}
-                    </span>
-                  </div>
-                </div>
-              </section>
-
-              {/* 7. ACADEMIC PUBLICATION & PATENTS */}
-              {(topic.citation || topic.patent) && (
-                <section className="pt-6 border-t border-white/[0.08] space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-normal text-white tracking-tight">
-                      Academic Publication
-                    </h2>
-                    {topic.citation && (
-                      <button
-                        type="button"
-                        onClick={handleCopyCitation}
-                        className="inline-flex items-center gap-1.5 text-xs text-white/50 hover:text-white transition-colors cursor-pointer py-1"
-                      >
-                        {copiedCitation ? (
-                          <>
-                            <Check size={12} className="text-white" />
-                            <span className="text-white font-medium">Copied reference</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy size={12} />
-                            <span>Copy reference</span>
-                          </>
-                        )}
-                      </button>
-                    )}
-                  </div>
-
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-normal text-white tracking-tight">
+                    Academic Publication
+                  </h2>
                   {topic.citation && (
-                    <div className="pl-4 border-l-2 border-white/20 py-1 text-xs sm:text-[13.5px] text-white/75 font-serif italic leading-relaxed max-w-3xl">
-                      {topic.citation}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCopyCitation}
+                      className="inline-flex items-center gap-1.5 text-xs text-white/50 hover:text-white transition-colors cursor-pointer py-1"
+                    >
+                      {copiedCitation ? (
+                        <>
+                          <Check size={12} className="text-white" />
+                          <span className="text-white font-medium">Copied reference</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={12} />
+                          <span>Copy reference</span>
+                        </>
+                      )}
+                    </button>
                   )}
+                </div>
 
-                  {topic.patent && (
-                    <div className="text-xs text-white/45 pt-1">
-                      <span className="text-white/65 font-medium">Patent registration: </span>
-                      <span className="font-mono text-white/80">{topic.patent}</span>
-                    </div>
-                  )}
-                </section>
-              )}
-
-              {/* 8. EDITORIAL FOOTER NAVIGATION */}
-              <footer className="pt-8 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-white/50">
-                {prevTopic ? (
-                  <button
-                    type="button"
-                    onClick={() => onNavigateTopic?.(prevTopic, 'prev')}
-                    className="hover:text-white transition-colors cursor-pointer flex items-center gap-2 text-left"
-                  >
-                    <ArrowLeft size={13} />
-                    <span>
-                      <span className="font-mono text-white/35 uppercase mr-1">Topic {prevTopic.index}:</span>
-                      {prevTopic.title}
-                    </span>
-                  </button>
-                ) : <span />}
-
-                {nextTopic && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigateTopic?.(nextTopic, 'next')}
-                    className="hover:text-white transition-colors cursor-pointer flex items-center gap-2 text-left sm:text-right sm:ml-auto"
-                  >
-                    <span>
-                      <span className="font-mono text-white/35 uppercase mr-1">Topic {nextTopic.index}:</span>
-                      {nextTopic.title}
-                    </span>
-                    <ArrowRight size={13} />
-                  </button>
+                {topic.citation && (
+                  <div className="pl-4 border-l-2 border-white/20 py-1 text-xs sm:text-[13.5px] text-white/75 font-serif italic leading-relaxed max-w-3xl">
+                    {topic.citation}
+                  </div>
                 )}
-              </footer>
-            </motion.div>
+
+                {topic.patent && (
+                  <div className="text-xs text-white/45 pt-1">
+                    <span className="text-white/65 font-medium">Patent registration: </span>
+                    <span className="font-mono text-white/80">{topic.patent}</span>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* 8. EDITORIAL FOOTER NAVIGATION */}
+            <footer className="pt-8 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-white/50">
+              {prevTopic ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTopic?.(prevTopic, 'prev')}
+                  className="hover:text-white transition-colors cursor-pointer flex items-center gap-2 text-left"
+                >
+                  <ArrowLeft size={13} />
+                  <span>
+                    <span className="font-mono text-white/35 uppercase mr-1">Topic {prevTopic.index}:</span>
+                    {prevTopic.title}
+                  </span>
+                </button>
+              ) : <span />}
+
+              {nextTopic && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTopic?.(nextTopic, 'next')}
+                  className="hover:text-white transition-colors cursor-pointer flex items-center gap-2 text-left sm:text-right sm:ml-auto"
+                >
+                  <span>
+                    <span className="font-mono text-white/35 uppercase mr-1">Topic {nextTopic.index}:</span>
+                    {nextTopic.title}
+                  </span>
+                  <ArrowRight size={13} />
+                </button>
+              )}
+            </footer>
           </main>
         </div>
       </motion.div>
