@@ -16,10 +16,8 @@ export interface ResearchDetailModalProps {
 const easeTransition = [0.16, 1, 0.3, 1] as const;
 
 const MORPH_TRANSITION = {
-  type: 'spring' as const,
-  stiffness: 260,
-  damping: 30,
-  mass: 0.8,
+  duration: 0.34,
+  ease: [0.22, 1, 0.36, 1] as const,
 };
 
 export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
@@ -193,23 +191,26 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
               </div>
             </header>
 
-            {/* Scrollable Dossier Content */}
-            <div
+            {/* Scrollable Dossier Content (layoutScroll keeps nested layoutId figure aligned when scrolled) */}
+            <motion.div
               ref={scrollContainerRef}
+              layoutScroll
               className="flex-1 overflow-y-auto overscroll-contain"
             >
               {/* Shared-Element Uncropped Publication Figure */}
               <motion.div
                 layoutId={prefersReducedMotion ? undefined : `research-card-figure-${topic.id}`}
                 transition={prefersReducedMotion ? { duration: 0.15 } : MORPH_TRANSITION}
-                className={`w-full border-b border-white/[0.1] p-4 sm:p-6 flex items-center justify-center will-change-transform ${
+                className={`w-full h-[280px] sm:h-[360px] shrink-0 border-b border-white/[0.1] p-4 sm:p-6 flex items-center justify-center ${
                   topic.id === 'breast-cancer-dbt' ? 'bg-black' : 'bg-white'
                 }`}
               >
                 <img
                   src={coverImage}
                   alt={topic.figureCaption}
-                  className="w-full max-h-[420px] object-contain object-center"
+                  loading="eager"
+                  decoding="sync"
+                  className="h-full w-full object-contain object-center"
                 />
               </motion.div>
 
@@ -473,7 +474,7 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                   </footer>
                 </motion.div>
               </main>
-            </div>
+            </motion.div>
           </motion.div>
         </div>
       )}

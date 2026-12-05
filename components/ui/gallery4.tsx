@@ -35,10 +35,8 @@ export interface Gallery4Props {
 }
 
 const MORPH_TRANSITION = {
-  type: "spring" as const,
-  stiffness: 260,
-  damping: 30,
-  mass: 0.8,
+  duration: 0.34,
+  ease: [0.22, 1, 0.36, 1] as const,
 };
 
 const Gallery4 = ({
@@ -207,14 +205,15 @@ const Gallery4 = ({
                       <motion.div
                         layoutId={prefersReducedMotion ? undefined : `research-card-figure-${item.id}`}
                         transition={MORPH_TRANSITION}
-                        className={`relative w-full h-[230px] md:h-[250px] shrink-0 overflow-hidden border-b border-white/[0.08] flex items-center justify-center p-2.5 will-change-transform ${
+                        className={`relative w-full h-[230px] md:h-[250px] shrink-0 overflow-hidden border-b border-white/[0.08] flex items-center justify-center p-2.5 ${
                           item.id === "breast-cancer-dbt" ? "bg-black" : "bg-white"
                         }`}
                       >
                         <img
                           src={item.image}
                           alt={item.title}
-                          decoding="async"
+                          loading="eager"
+                          decoding="sync"
                           className="h-full w-full object-contain object-center"
                         />
                       </motion.div>
