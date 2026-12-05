@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import {
   Carousel,
@@ -34,11 +33,6 @@ export interface Gallery4Props {
   registerTriggerRef?: (id: string, el: HTMLDivElement | null) => void;
 }
 
-const MORPH_TRANSITION = {
-  duration: 0.34,
-  ease: [0.22, 1, 0.36, 1] as const,
-};
-
 const Gallery4 = ({
   title = "Research Directions",
   description = "Explore computational biomedical engineering projects spanning acoustic diagnostics, cardiac signal processing, sleep polysomnography, and non-contact ambient health sensing.",
@@ -47,7 +41,6 @@ const Gallery4 = ({
   onItemSelect,
   registerTriggerRef,
 }: Gallery4Props) => {
-  const prefersReducedMotion = useReducedMotion();
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
@@ -176,31 +169,17 @@ const Gallery4 = ({
                   }}
                   className="group block rounded-2xl cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-primary-bg)] h-full"
                 >
-                  {/* Keep tile mounted (invisible while expanded) to prevent 1-frame remount/image flash on close */}
-                  <motion.div
-                    initial={false}
-                    layoutId={
-                      prefersReducedMotion || isExpanded
-                        ? undefined
-                        : `research-card-shell-${item.id}`
-                    }
-                    transition={MORPH_TRANSITION}
+                  {/* Keep tile mounted cleanly at opacity 0 while expanded so zero remount/image flash occurs */}
+                  <div
                     style={{
                       borderRadius: 12,
                       opacity: isExpanded ? 0 : 1,
                       pointerEvents: isExpanded ? "none" : "auto",
                     }}
-                    className="group relative h-[480px] md:h-[510px] w-full overflow-hidden border border-white/[0.1] hover:border-white/25 bg-[#040d1d] shadow-lg flex flex-col will-change-transform"
+                    className="group relative h-[480px] md:h-[510px] w-full overflow-hidden border border-white/[0.1] hover:border-white/25 bg-[#040d1d] shadow-lg flex flex-col"
                   >
                     {/* Uncropped Publication Figure Frame */}
-                    <motion.div
-                      initial={false}
-                      layoutId={
-                        prefersReducedMotion || isExpanded
-                          ? undefined
-                          : `research-card-figure-${item.id}`
-                      }
-                      transition={MORPH_TRANSITION}
+                    <div
                       className={`relative w-full h-[230px] md:h-[250px] shrink-0 overflow-hidden border-b border-white/[0.08] flex items-center justify-center p-2.5 ${
                         item.id === "breast-cancer-dbt" ? "bg-black" : "bg-white"
                       }`}
@@ -212,24 +191,14 @@ const Gallery4 = ({
                         decoding="sync"
                         className="h-full w-full object-contain object-center"
                       />
-                    </motion.div>
+                    </div>
 
                     {/* Scientific Summary & Attribution Block */}
                     <div className="gallery4-card-bottom flex-1 flex flex-col justify-between p-5 sm:p-6 text-white bg-[#040d1d]">
                       <div>
-                        <motion.h3
-                          initial={false}
-                          layout="position"
-                          layoutId={
-                            prefersReducedMotion || isExpanded
-                              ? undefined
-                              : `research-card-title-${item.id}`
-                          }
-                          transition={MORPH_TRANSITION}
-                          className="gallery4-card-title text-lg sm:text-[19px] font-semibold leading-snug text-white line-clamp-2 mb-2.5 tracking-tight"
-                        >
+                        <h3 className="gallery4-card-title text-lg sm:text-[19px] font-semibold leading-snug text-white line-clamp-2 mb-2.5 tracking-tight">
                           {item.title}
-                        </motion.h3>
+                        </h3>
 
                         <p className="gallery4-card-desc text-xs sm:text-[13px] text-white/75 line-clamp-3 leading-relaxed font-normal m-0">
                           {item.description}
@@ -253,7 +222,7 @@ const Gallery4 = ({
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 </div>
               </CarouselItem>
               );

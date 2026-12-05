@@ -132,8 +132,8 @@ const cardVariants = {
 };
 
 export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
-  // Active morphing dossier topic
   const [observedTopic, setObservedTopic] = useState<ResearchTopic | null>(null);
+  const [sourceRect, setSourceRect] = useState<DOMRect | null>(null);
   const triggerRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const lastOpenedTopicIdRef = useRef<string | null>(null);
 
@@ -141,16 +141,23 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
     triggerRefs.current[id] = el;
   }, []);
 
-  const openTopic = useCallback((topic: ResearchTopic) => {
-    lastOpenedTopicIdRef.current = topic.id;
-    setObservedTopic(topic);
+  const getTileRect = useCallback((id: string): DOMRect | null => {
+    const el = triggerRefs.current[id];
+    if (!el) return null;
+    return el.getBoundingClientRect();
   }, []);
 
-  const closeObserver = useCallback(() => {
+  const openTopic = useCallback((topic: ResearchTopic) => {
+    lastOpenedTopicIdRef.current = topic.id;
+    setSourceRect(getTileRect(topic.id));
+    setObservedTopic(topic);
+  }, [getTileRect]);
+
+  const finishClose = useCallback(() => {
     const returnId = observedTopic?.id ?? lastOpenedTopicIdRef.current;
     setObservedTopic(null);
+    setSourceRect(null);
     if (returnId) {
-      // Return keyboard focus to the exact original tile without scrolling/resetting the carousel
       window.requestAnimationFrame(() => {
         triggerRefs.current[returnId]?.focus({ preventScroll: true });
       });
@@ -296,7 +303,9 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
 
           <ResearchDetailModal
             topic={observedTopic}
-            onClose={closeObserver}
+            sourceRect={sourceRect}
+            getTargetRect={getTileRect}
+            onClose={finishClose}
             onNavigateTopic={(topic) => {
               lastOpenedTopicIdRef.current = topic.id;
               setObservedTopic(topic);
