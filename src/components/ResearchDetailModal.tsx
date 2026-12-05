@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Copy, Check, ArrowLeft, ArrowRight } from 'lucide-react';
 import { ResearchTopic, RESEARCH_TOPICS } from '../data/researchData';
-import { SignalTelemetryVisualization } from './SignalTelemetryVisualization';
 
 export interface ResearchDetailModalProps {
   topic: ResearchTopic | null;
@@ -276,9 +275,6 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
             <p className="text-[15px] text-white/80 leading-[1.8] font-light max-w-3xl">
               {topic.approach}
             </p>
-
-            {/* Authentic, scientific SVG signal telemetry (Waveform, pitch contour F0) */}
-            <SignalTelemetryVisualization topicId={topic.id} />
           </section>
 
           {/* =========================================================================
