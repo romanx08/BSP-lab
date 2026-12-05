@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
+import { motion, LayoutGroup } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -132,9 +132,30 @@ const cardVariants = {
 };
 
 export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
-  // Active full-screen observed card topic and slide transition direction
+  // Active morphing dossier topic
   const [observedTopic, setObservedTopic] = useState<ResearchTopic | null>(null);
-  const [slideDirection, setSlideDirection] = useState<SlideDirection>('initial');
+  const triggerRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const lastOpenedTopicIdRef = useRef<string | null>(null);
+
+  const registerTriggerRef = useCallback((id: string, el: HTMLDivElement | null) => {
+    triggerRefs.current[id] = el;
+  }, []);
+
+  const openTopic = useCallback((topic: ResearchTopic) => {
+    lastOpenedTopicIdRef.current = topic.id;
+    setObservedTopic(topic);
+  }, []);
+
+  const closeObserver = useCallback(() => {
+    const returnId = observedTopic?.id ?? lastOpenedTopicIdRef.current;
+    setObservedTopic(null);
+    if (returnId) {
+      // Return keyboard focus to the exact original tile without scrolling/resetting the carousel
+      window.requestAnimationFrame(() => {
+        triggerRefs.current[returnId]?.focus({ preventScroll: true });
+      });
+    }
+  }, [observedTopic?.id]);
 
   // Convert research topics to Gallery4 items
   const galleryItems: Gallery4Item[] = useMemo(() => {
@@ -149,73 +170,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
       href: `#topic-${topic.id}`,
       onClick: () => openTopic(topic),
     }));
-  }, []);
-
-  // Compute navigation in observer view
-  const observedIndex = observedTopic
-    ? RESEARCH_TOPICS.findIndex((t) => t.id === observedTopic.id)
-    : -1;
-  const prevObservedTopic = observedIndex > 0 ? RESEARCH_TOPICS[observedIndex - 1] : null;
-  const nextObservedTopic =
-    observedIndex >= 0 && observedIndex < RESEARCH_TOPICS.length - 1
-      ? RESEARCH_TOPICS[observedIndex + 1]
-      : null;
-
-  const openTopic = (topic: ResearchTopic) => {
-    setSlideDirection('initial');
-    setObservedTopic(topic);
-  };
-
-  const closeObserver = () => {
-    setSlideDirection('initial');
-    setObservedTopic(null);
-  };
-
-  const goToNextTopic = () => {
-    if (nextObservedTopic) {
-      setSlideDirection('next');
-      setObservedTopic(nextObservedTopic);
-    }
-  };
-
-  const goToPrevTopic = () => {
-    if (prevObservedTopic) {
-      setSlideDirection('prev');
-      setObservedTopic(prevObservedTopic);
-    }
-  };
-
-  // Lock body scroll and listen for Escape / Arrow keys when observing a card
-  useEffect(() => {
-    if (!observedTopic) return;
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        closeObserver();
-      } else if (e.key === 'ArrowRight') {
-        const currentIndex = RESEARCH_TOPICS.findIndex((t) => t.id === observedTopic.id);
-        if (currentIndex < RESEARCH_TOPICS.length - 1) {
-          setSlideDirection('next');
-          setObservedTopic(RESEARCH_TOPICS[currentIndex + 1]);
-        }
-      } else if (e.key === 'ArrowLeft') {
-        const currentIndex = RESEARCH_TOPICS.findIndex((t) => t.id === observedTopic.id);
-        if (currentIndex > 0) {
-          setSlideDirection('prev');
-          setObservedTopic(RESEARCH_TOPICS[currentIndex - 1]);
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [observedTopic]);
+  }, [openTopic]);
 
   return (
     <div className="page-wrapper subpage-wrapper">
@@ -323,18 +278,32 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
           </div>
         </ScrollReveal>
 
-        {/* Research Directions Carousel */}
-        <div className="w-full my-10 md:my-14">
-          <Gallery4
-            title="Research Directions"
-            description="Peer-reviewed biomedical signal processing and machine learning research across autism speech analysis, non-contact sleep diagnostics, breast tomosynthesis imaging, cardiac electrophysiology, and respiratory cough acoustics."
-            items={galleryItems}
-            onItemSelect={(item) => {
-              const matched = RESEARCH_TOPICS.find((t) => t.id === item.id);
-              if (matched) openTopic(matched);
+        {/* Research Directions Carousel + Shared-Element Morphing Dossier */}
+        <LayoutGroup id="research-directions-morph">
+          <div className="w-full my-10 md:my-14">
+            <Gallery4
+              title="Research Directions"
+              description="Peer-reviewed biomedical signal processing and machine learning research across autism speech analysis, non-contact sleep diagnostics, breast tomosynthesis imaging, cardiac electrophysiology, and respiratory cough acoustics."
+              items={galleryItems}
+              activeItemId={observedTopic?.id ?? null}
+              registerTriggerRef={registerTriggerRef}
+              onItemSelect={(item) => {
+                const matched = RESEARCH_TOPICS.find((t) => t.id === item.id);
+                if (matched) openTopic(matched);
+              }}
+            />
+          </div>
+
+          <ResearchDetailModal
+            topic={observedTopic}
+            onClose={closeObserver}
+            onNavigateTopic={(topic) => {
+              lastOpenedTopicIdRef.current = topic.id;
+              setObservedTopic(topic);
             }}
+            topicImages={TOPIC_IMAGES}
           />
-        </div>
+        </LayoutGroup>
 
         {/* Translation & Clinical Collaboration Editorial Notes */}
         <ScrollReveal
@@ -401,19 +370,6 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
           </button>
         </div>
       </div>
-
-      {/* ======================================================================
-          UI UX Pro Max Research Topic Detail Modal (Bento Grid, Benchmarks, Tabs)
-          ====================================================================== */}
-      <ResearchDetailModal
-        topic={observedTopic}
-        onClose={closeObserver}
-        onNavigateTopic={(topic) => {
-          setSlideDirection('initial');
-          setObservedTopic(topic);
-        }}
-        topicImages={TOPIC_IMAGES}
-      />
     </div>
   );
 };
