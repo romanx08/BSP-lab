@@ -36,9 +36,9 @@ export interface Gallery4Props {
 
 const MORPH_TRANSITION = {
   type: "spring" as const,
-  stiffness: 320,
-  damping: 32,
-  mass: 0.9,
+  stiffness: 260,
+  damping: 30,
+  mass: 0.8,
 };
 
 const Gallery4 = ({
@@ -186,7 +186,8 @@ const Gallery4 = ({
                     <motion.div
                       layoutId={prefersReducedMotion ? undefined : `research-card-shell-${item.id}`}
                       transition={MORPH_TRANSITION}
-                      className="group relative h-[520px] md:h-[550px] w-full overflow-hidden rounded-xl border border-white/[0.1] hover:border-white/25 bg-[#040d1d] shadow-lg hover:shadow-2xl transition-colors duration-300 flex flex-col"
+                      style={{ borderRadius: 12 }}
+                      className="group relative h-[520px] md:h-[550px] w-full overflow-hidden border border-white/[0.1] hover:border-white/25 bg-[#040d1d] shadow-lg flex flex-col will-change-transform"
                     >
                       {/* Editorial Eyebrow Header: Topic Index & Category */}
                       <div className="px-5 py-3.5 flex items-center justify-between text-xs border-b border-white/[0.08] bg-[#040d1d] shrink-0">
@@ -206,7 +207,7 @@ const Gallery4 = ({
                       <motion.div
                         layoutId={prefersReducedMotion ? undefined : `research-card-figure-${item.id}`}
                         transition={MORPH_TRANSITION}
-                        className={`relative w-full h-[230px] md:h-[250px] shrink-0 overflow-hidden border-b border-white/[0.08] flex items-center justify-center p-2.5 ${
+                        className={`relative w-full h-[230px] md:h-[250px] shrink-0 overflow-hidden border-b border-white/[0.08] flex items-center justify-center p-2.5 will-change-transform ${
                           item.id === "breast-cancer-dbt" ? "bg-black" : "bg-white"
                         }`}
                       >
@@ -214,7 +215,7 @@ const Gallery4 = ({
                           src={item.image}
                           alt={item.title}
                           decoding="async"
-                          className="h-full w-full object-contain object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                          className="h-full w-full object-contain object-center"
                         />
                       </motion.div>
 
@@ -222,6 +223,7 @@ const Gallery4 = ({
                       <div className="gallery4-card-bottom flex-1 flex flex-col justify-between p-5 sm:p-6 text-white bg-[#040d1d]">
                         <div>
                           <motion.h3
+                            layout="position"
                             layoutId={prefersReducedMotion ? undefined : `research-card-title-${item.id}`}
                             transition={MORPH_TRANSITION}
                             className="gallery4-card-title text-lg sm:text-[19px] font-semibold leading-snug text-white line-clamp-2 mb-2.5 tracking-tight"
