@@ -5,25 +5,7 @@
 
 import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { motion, LayoutGroup } from 'motion/react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Plus,
-  Minus,
-  Cpu,
-  Activity,
-  Stethoscope,
-  Share2,
-  X,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Sparkles,
-  BookOpen,
-  Maximize2,
-  Eye,
-  Award,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PageId } from '../types';
 import { RESEARCH_TOPICS, LAB_VISION, ResearchTopic } from '../data/researchData';
 import { Gallery4, Gallery4Item } from '@/components/ui/gallery4';
@@ -43,93 +25,9 @@ const TOPIC_IMAGES: Record<string, string> = {
   'respiratory-cough': '/images/pub-respiratory-cough.png',
 };
 
-const easeTransition = [0.16, 1, 0.3, 1] as const;
-
 interface ResearchPageProps {
   onNavigate: (page: PageId) => void;
 }
-
-type SlideDirection = 'next' | 'prev' | 'initial';
-
-// Animation variants for smooth tactile card sliding
-const cardVariants = {
-  enter: (dir: SlideDirection) => {
-    if (dir === 'next') {
-      // When advancing to Next topic: incoming card arrives from the right
-      return {
-        x: 240,
-        opacity: 0,
-        scale: 0.98,
-      };
-    }
-    if (dir === 'prev') {
-      // When returning to Previous topic: incoming card arrives from the left
-      return {
-        x: -240,
-        opacity: 0,
-        scale: 0.98,
-      };
-    }
-    // Initial expansion from the deck
-    return {
-      x: 0,
-      y: 35,
-      opacity: 0,
-      scale: 0.93,
-    };
-  },
-  center: {
-    x: 0,
-    y: 0,
-    opacity: 1,
-    scale: 1,
-    transition: {
-      x: { type: 'spring', stiffness: 320, damping: 32 },
-      y: { type: 'spring', stiffness: 320, damping: 32 },
-      opacity: { duration: 0.22 },
-      scale: { duration: 0.22 },
-    },
-  },
-  exit: (dir: SlideDirection) => {
-    if (dir === 'next') {
-      // When advancing to Next topic: outgoing card exits to the left
-      return {
-        x: -240,
-        opacity: 0,
-        scale: 0.98,
-        transition: {
-          x: { duration: 0.2, ease: [0.32, 0.72, 0, 1] },
-          opacity: { duration: 0.18 },
-          scale: { duration: 0.18 },
-        },
-      };
-    }
-    if (dir === 'prev') {
-      // When returning to Previous topic: outgoing card exits to the right
-      return {
-        x: 240,
-        opacity: 0,
-        scale: 0.98,
-        transition: {
-          x: { duration: 0.2, ease: [0.32, 0.72, 0, 1] },
-          opacity: { duration: 0.18 },
-          scale: { duration: 0.18 },
-        },
-      };
-    }
-    // Closing back to the deck
-    return {
-      x: 0,
-      y: 25,
-      opacity: 0,
-      scale: 0.94,
-      transition: {
-        duration: 0.24,
-        ease: [0.32, 0.72, 0, 1],
-      },
-    };
-  },
-};
 
 export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
   const [observedTopic, setObservedTopic] = useState<ResearchTopic | null>(null);
@@ -165,6 +63,8 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
       category: topic.category,
       image: TOPIC_IMAGES[topic.id] || '/images/pub-sleep-nocturnal-audio.png',
       figureSource: topic.figureSource,
+      signalTypes: topic.signalTypes,
+      cohortSummary: topic.protocol.cohort,
       href: `#topic-${topic.id}`,
       onClick: () => openTopic(topic),
     }));
@@ -173,115 +73,50 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
   return (
     <div className="page-wrapper subpage-wrapper">
       <div className="subpage-content" style={{ maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
-        {/* Choreographed Editorial Hero Sequence */}
+        {/* Editorial Academic Header (Asymmetric 12-Column Grid) */}
         <HeroSequence>
-          {/* Breadcrumbs */}
           <motion.div variants={heroItemVariants} className="subpage-breadcrumb-row">
             <button className="breadcrumb-back-btn" onClick={() => onNavigate('home')}>
-              <ArrowLeft size={14} />
+              <ArrowLeft size={14} aria-hidden="true" />
               <span>Home</span>
             </button>
-            <span className="breadcrumb-divider">/</span>
+            <span className="breadcrumb-divider" aria-hidden="true">/</span>
             <span className="breadcrumb-current">Research</span>
           </motion.div>
 
-          {/* Hero Section */}
-          <motion.div variants={heroItemVariants} className="subpage-hero research-hero" style={{ marginBottom: '36px' }}>
-            <h1 className="subpage-title research-hero-title">
-              Advancing Computer-Based Diagnostic &amp; Monitoring Systems
-            </h1>
-            <p className="subpage-lead research-hero-lead">
-              Explore our 5 core research directions. Select any project to inspect the published methodology, clinical datasets, and peer-reviewed validation results.
-            </p>
-          </motion.div>
+          <motion.header
+            variants={heroItemVariants}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-10 mb-10 border-b border-[var(--border-color)]"
+          >
+            <div className="lg:col-span-7 space-y-4">
+              <h1 className="subpage-title research-hero-title m-0">
+                Biomedical Signal Processing &amp; Medical Imaging Research
+              </h1>
+              <p className="text-base sm:text-[17px] text-[var(--text-secondary)] leading-[1.7] max-w-[60ch] m-0">
+                Computational methods for extracting clinically measurable information from bioelectrical,
+                physiological acoustic, and 3D radiographic signals. Select any direction below to inspect
+                study cohorts, signal-processing methodologies, and peer-reviewed validation outcomes.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5 lg:pl-8 lg:border-l border-[var(--border-color)]">
+              <blockquote className="text-[14.5px] sm:text-[15px] leading-[1.72] text-[var(--text-secondary)] font-serif italic m-0">
+                &ldquo;{LAB_VISION.quote}&rdquo;
+              </blockquote>
+              <p className="text-xs text-[var(--text-muted)] mt-3 mb-0">
+                Biomedical Signal Processing Research Lab, Department of Biomedical Engineering,
+                Ben-Gurion University of the Negev
+              </p>
+            </div>
+          </motion.header>
         </HeroSequence>
 
-        {/* Header Section: Automated Clinical Monitoring Vision & Signal Processing Scope */}
-        <ScrollReveal asSection id="research-vision-statement" style={{ marginBottom: '48px' }}>
-          <blockquote
-            style={{
-              fontSize: '17px',
-              lineHeight: 1.68,
-              color: 'var(--text-primary)',
-              fontWeight: 400,
-              margin: '0 0 32px 0',
-              paddingLeft: '20px',
-              borderLeft: '2px solid var(--border-color)',
-              fontStyle: 'italic',
-            }}
-          >
-            &ldquo;{LAB_VISION.quote}&rdquo;
-          </blockquote>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-              gap: '28px',
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  marginBottom: '10px',
-                }}
-              >
-                <Cpu size={16} style={{ color: 'var(--text-muted)' }} />
-                <h3
-                  style={{
-                    fontSize: '15px',
-                    fontWeight: 600,
-                    margin: 0,
-                    color: 'var(--text-primary)',
-                    letterSpacing: '-0.01em',
-                  }}
-                >
-                  Automated Clinical Monitoring Vision
-                </h3>
-              </div>
-              <p style={{ fontSize: '14.5px', lineHeight: 1.7, color: 'var(--text-secondary)', margin: 0 }}>
-                {LAB_VISION.vision}
-              </p>
-            </div>
-
-            <div>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  marginBottom: '10px',
-                }}
-              >
-                <Activity size={16} style={{ color: 'var(--text-muted)' }} />
-                <h3
-                  style={{
-                    fontSize: '15px',
-                    fontWeight: 600,
-                    margin: 0,
-                    color: 'var(--text-primary)',
-                    letterSpacing: '-0.01em',
-                  }}
-                >
-                  Signal Processing Scope
-                </h3>
-              </div>
-              <p style={{ fontSize: '14.5px', lineHeight: 1.7, color: 'var(--text-secondary)', margin: 0 }}>
-                {LAB_VISION.activity}
-              </p>
-            </div>
-          </div>
-        </ScrollReveal>
-
-        {/* Research Directions Carousel + Shared-Element Morphing Dossier */}
+        {/* Research Directions Publication Plates + Shared-Element Morphing Dossier */}
         <LayoutGroup id="research-directions-morph">
-          <div className="w-full my-10 md:my-14">
+          <div className="w-full my-6 md:my-8">
             <Gallery4
               title="Research Directions"
-              description="Peer-reviewed biomedical signal processing and machine learning research across autism speech analysis, non-contact sleep diagnostics, breast tomosynthesis imaging, cardiac electrophysiology, and respiratory cough acoustics."
+              description="Five active investigation areas spanning autism speech analysis, non-contact sleep diagnostics, 3D digital breast tomosynthesis, cardiac electrophysiology, and respiratory cough acoustics."
               items={galleryItems}
               activeItemId={observedTopic?.id ?? null}
               registerTriggerRef={registerTriggerRef}
@@ -303,55 +138,69 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
           />
         </LayoutGroup>
 
-        {/* Translation & Clinical Collaboration Editorial Notes */}
+        {/* Laboratory Research Scope & Vision (2-Column Editorial Reading Band) */}
         <ScrollReveal
           asSection
-          style={{
-            marginTop: '36px',
-            marginBottom: '48px',
-            paddingTop: '36px',
-            borderTop: '1px solid var(--border-color)',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-            gap: '32px',
-          }}
+          id="research-vision-statement"
+          className="mt-12 pt-10 border-t border-[var(--border-color)] grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14"
         >
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <Stethoscope size={15} style={{ color: 'var(--text-muted)' }} />
-              <h3 style={{ fontSize: '14px', fontWeight: 600, margin: 0, color: 'var(--text-primary)' }}>
-                Soroka University Medical Center
-              </h3>
-            </div>
-            <p style={{ fontSize: '13.5px', lineHeight: 1.65, color: 'var(--text-secondary)', margin: 0 }}>
-              Clinical partnerships with the Sleep-Wake Disorders Unit and Cardiology Department validate computational
-              algorithms against hospital gold standards (PSG, 12-lead ECG, catheterization).
+          <div className="space-y-3">
+            <h2 className="text-lg font-semibold tracking-[-0.015em] text-[var(--text-primary)] m-0">
+              Automated Clinical Diagnostic &amp; Monitoring Systems
+            </h2>
+            <p className="text-[14.5px] leading-[1.75] text-[var(--text-secondary)] max-w-[64ch] m-0">
+              {LAB_VISION.vision}
             </p>
           </div>
 
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <Cpu size={15} style={{ color: 'var(--text-muted)' }} />
-              <h3 style={{ fontSize: '14px', fontWeight: 600, margin: 0, color: 'var(--text-primary)' }}>
-                Modern AI &amp; Transformers
-              </h3>
-            </div>
-            <p style={{ fontSize: '13.5px', lineHeight: 1.65, color: 'var(--text-secondary)', margin: 0 }}>
-              From Swin Transformers for 3D Digital Breast Tomosynthesis to lightweight MobileNet audio networks and CNN
-              regression for autism symptom quantification.
+          <div className="space-y-3">
+            <h2 className="text-lg font-semibold tracking-[-0.015em] text-[var(--text-primary)] m-0">
+              Bioelectrical &amp; Physiological Acoustic Signal Scope
+            </h2>
+            <p className="text-[14.5px] leading-[1.75] text-[var(--text-secondary)] max-w-[64ch] m-0">
+              {LAB_VISION.activity}
+            </p>
+          </div>
+        </ScrollReveal>
+
+        {/* Clinical Collaborations & Methodological Foundations */}
+        <ScrollReveal
+          asSection
+          aria-label="Clinical collaborations and methodological foundations"
+          className="mt-12 mb-12 pt-10 border-t border-[var(--border-color)] grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10"
+        >
+          <div className="space-y-2.5">
+            <h3 className="text-[15px] font-semibold text-[var(--text-primary)] tracking-[-0.01em] m-0">
+              Clinical Validation Partners
+            </h3>
+            <p className="text-[13.5px] leading-[1.7] text-[var(--text-secondary)] m-0">
+              Algorithms are evaluated against clinical reference standards—including full-night
+              polysomnography (PSG), 12-lead ECG and electrophysiological studies, ADOS assessments,
+              and radiologist-annotated DBT volumes—with Soroka University Medical Center and the
+              Azrieli National Centre for Autism and Neurodevelopment Research.
             </p>
           </div>
 
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <Share2 size={15} style={{ color: 'var(--text-muted)' }} />
-              <h3 style={{ fontSize: '14px', fontWeight: 600, margin: 0, color: 'var(--text-primary)' }}>
-                Non-Contact Acoustic Monitoring
-              </h3>
-            </div>
-            <p style={{ fontSize: '13.5px', lineHeight: 1.65, color: 'var(--text-secondary)', margin: 0 }}>
-              Non-contact nocturnal sleep staging, multi-channel bed-partner sound separation, nocturnal cough
-              detection, and speech-obfuscated 24-hour ambulatory respiratory monitoring.
+          <div className="space-y-2.5">
+            <h3 className="text-[15px] font-semibold text-[var(--text-primary)] tracking-[-0.01em] m-0">
+              Statistical Signal Processing &amp; Deep Learning
+            </h3>
+            <p className="text-[13.5px] leading-[1.7] text-[var(--text-secondary)] m-0">
+              Methodologies combine domain-specific acoustic and bioelectrical feature modeling
+              (linear-combination ECG filtering, blind source separation, snore-likelihood scoring)
+              with supervised and transfer-learning architectures including Swin Vision Transformers,
+              CNNs, RCNNs, and speech foundation embeddings.
+            </p>
+          </div>
+
+          <div className="space-y-2.5">
+            <h3 className="text-[15px] font-semibold text-[var(--text-primary)] tracking-[-0.01em] m-0">
+              Non-Contact &amp; Ambulatory Sensing
+            </h3>
+            <p className="text-[13.5px] leading-[1.7] text-[var(--text-secondary)] m-0">
+              Acoustic acquisition protocols support bedside non-contact sleep staging and apnea
+              assessment, multi-channel bed-partner sound separation, nocturnal cough detection,
+              and speech-obfuscated 24-hour ambulatory respiratory monitoring.
             </p>
           </div>
         </ScrollReveal>
@@ -359,17 +208,15 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
         {/* Subpage Footer Navigation */}
         <div className="subpage-footer-nav" style={{ paddingTop: '20px' }}>
           <button className="subpage-prev-btn" onClick={() => onNavigate('home')}>
-            <ArrowLeft size={16} />
+            <ArrowLeft size={16} aria-hidden="true" />
             <span>Return to Home</span>
           </button>
           <button className="subpage-next-btn" onClick={() => onNavigate('people')}>
-            <span>Meet The Team</span>
-            <ArrowRight size={16} />
+            <span>Laboratory Members</span>
+            <ArrowRight size={16} aria-hidden="true" />
           </button>
         </div>
       </div>
     </div>
   );
 };
-
-

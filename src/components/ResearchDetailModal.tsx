@@ -127,31 +127,27 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
             className="relative z-10 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden rounded-xl border border-white/[0.12] bg-[#040d1d] text-white shadow-2xl"
           >
             {/* Sticky Editorial Top Bar */}
-            <header className="shrink-0 bg-[#040d1d]/95 backdrop-blur-md border-b border-white/[0.08] px-5 sm:px-8 py-3.5 flex items-center justify-between text-xs select-none">
-              <div className="flex items-center gap-2.5 text-white/50 min-w-0">
-                <span className="text-white/80 font-medium tracking-tight hidden sm:inline">
+            <header className="shrink-0 bg-[#040d1d]/95 backdrop-blur-md border-b border-[rgba(111,156,175,0.16)] px-5 sm:px-8 py-3.5 flex items-center justify-between text-xs select-none">
+              <div className="flex items-center gap-2.5 text-[#94a3b8] min-w-0">
+                <span className="text-[#e2e8f0] font-medium tracking-tight hidden sm:inline">
                   Biomedical Signal Processing Lab
                 </span>
-                <span className="text-white/25 hidden sm:inline">/</span>
-                <span className="font-mono text-[11px] text-[#6F9CAF] uppercase tracking-wider shrink-0">
-                  Topic {topic.index}
-                </span>
-                <span className="text-white/25">/</span>
-                <span className="text-white/70 truncate">
+                <span className="text-[#64748b] hidden sm:inline" aria-hidden="true">/</span>
+                <span className="text-[#8EAFBF] font-medium truncate">
                   {topic.category}
                 </span>
               </div>
 
               <div className="flex items-center gap-4 shrink-0">
-                <div className="hidden sm:flex items-center gap-4 text-white/50">
+                <div className="hidden sm:flex items-center gap-4 text-[#94a3b8]">
                   {prevTopic && (
                     <button
                       type="button"
                       onClick={() => onNavigateTopic?.(prevTopic, 'prev')}
-                      className="group hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"
+                      className="group hover:text-[#f8fafc] transition-colors cursor-pointer flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] rounded"
                       title="Previous topic (Left arrow)"
                     >
-                      <ArrowLeft size={13} className="group-hover:-translate-x-0.5 transition-transform duration-200" />
+                      <ArrowLeft size={13} aria-hidden="true" className="group-hover:-translate-x-0.5 transition-transform duration-200" />
                       <span>Previous</span>
                     </button>
                   )}
@@ -159,11 +155,11 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigateTopic?.(nextTopic, 'next')}
-                      className="group hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"
+                      className="group hover:text-[#f8fafc] transition-colors cursor-pointer flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] rounded"
                       title="Next topic (Right arrow)"
                     >
                       <span>Next</span>
-                      <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform duration-200" />
+                      <ArrowRight size={13} aria-hidden="true" className="group-hover:translate-x-0.5 transition-transform duration-200" />
                     </button>
                   )}
                 </div>
@@ -172,12 +168,12 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                   ref={closeButtonRef}
                   type="button"
                   onClick={onClose}
-                  className="group inline-flex items-center gap-1.5 text-white/70 hover:text-white transition-colors cursor-pointer py-1 px-2 -mr-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF]"
+                  className="group inline-flex items-center gap-1.5 text-[#cbd5e1] hover:text-[#f8fafc] transition-colors cursor-pointer py-1 px-2 -mr-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF]"
                   title="Return to research overview (Esc)"
                   aria-label="Close research dossier"
                 >
                   <span className="text-xs">Close</span>
-                  <X size={15} className="group-hover:rotate-90 transition-transform duration-200" />
+                  <X size={15} aria-hidden="true" className="group-hover:rotate-90 transition-transform duration-200" />
                 </button>
               </div>
             </header>
@@ -247,11 +243,11 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                 >
                   {/* 2. PUBLICATION FIGURE CAPTION & SOURCE */}
                   <section className="pt-5 border-t border-white/[0.08]">
-                    <div className="space-y-1.5 text-xs text-white/50 max-w-3xl">
-                      <p className="font-serif italic text-white/75 leading-relaxed m-0">
+                    <div className="space-y-1.5 text-xs text-[#94a3b8] max-w-3xl">
+                      <p className="font-serif italic text-[#e2e8f0] leading-relaxed m-0">
                         {topic.figureCaption}
                       </p>
-                      <span className="font-mono text-[11px] text-white/45 block">
+                      <span className="text-xs text-[#94a3b8] block">
                         Source: {topic.figureSource}
                       </span>
                     </div>
@@ -269,25 +265,25 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                         </p>
                       </div>
 
-                      <div className="md:col-span-5 space-y-3 md:pl-6 md:border-l border-white/[0.08] text-xs">
-                        <div className="text-[11px] uppercase tracking-wider text-white/40 font-mono">
+                      <div className="md:col-span-5 space-y-3 md:pl-6 md:border-l border-[rgba(111,156,175,0.16)] text-xs">
+                        <div className="text-xs font-semibold text-[#8EAFBF]">
                           Study Cohort &amp; Protocol
                         </div>
-                        <div className="space-y-2.5 text-white/70">
+                        <div className="space-y-3 text-[#cbd5e1] leading-relaxed">
                           <div>
-                            <span className="text-white/40 font-mono block text-[11px]">Study Cohort / Dataset</span>
+                            <span className="text-[#94a3b8] font-medium block text-[11.5px] mb-0.5">Study cohort / dataset</span>
                             {topic.protocol.cohort}
                           </div>
                           <div>
-                            <span className="text-white/40 font-mono block text-[11px]">Reference Standard</span>
+                            <span className="text-[#94a3b8] font-medium block text-[11.5px] mb-0.5">Reference standard</span>
                             {topic.protocol.referenceStandard}
                           </div>
                           <div>
-                            <span className="text-white/40 font-mono block text-[11px]">Signal Acquisition</span>
+                            <span className="text-[#94a3b8] font-medium block text-[11.5px] mb-0.5">Signal acquisition</span>
                             {topic.protocol.acquisition}
                           </div>
                           <div>
-                            <span className="text-white/40 font-mono block text-[11px]">Clinical Collaboration</span>
+                            <span className="text-[#94a3b8] font-medium block text-[11.5px] mb-0.5">Clinical collaboration</span>
                             {topic.protocol.clinicalPartner}
                           </div>
                         </div>
@@ -319,10 +315,10 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                     </div>
 
                     <div className="pt-3 max-w-3xl">
-                      <div className="text-xs uppercase tracking-wider text-white/40 font-mono mb-2">
-                        Clinical Outcomes &amp; Translation
+                      <div className="text-sm font-medium text-[#8EAFBF] mb-2">
+                        Clinical Outcomes &amp; Validation
                       </div>
-                      <p className="text-[15px] text-white/80 leading-[1.8] font-light m-0">
+                      <p className="text-[15px] text-[#e2e8f0] leading-[1.8] font-light m-0">
                         {topic.clinicalImpact}
                       </p>
                     </div>
@@ -334,39 +330,39 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                       Study Specifications &amp; Parameters
                     </h2>
 
-                    <div className="divide-y divide-white/[0.07] text-xs">
+                    <div className="divide-y divide-[rgba(111,156,175,0.12)] text-xs">
                       <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6">
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-white/40 shrink-0 w-48">
-                          Signal Modalities
+                        <span className="text-xs font-medium text-[#94a3b8] shrink-0 w-48">
+                          Signal modalities
                         </span>
-                        <span className="text-white/85 text-sm leading-relaxed flex-1">
+                        <span className="text-[#f8fafc] text-sm leading-relaxed flex-1">
                           {topic.signalTypes?.join(', ')}
                         </span>
                       </div>
 
                       <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6">
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-white/40 shrink-0 w-48">
-                          Algorithmic Architecture
+                        <span className="text-xs font-medium text-[#94a3b8] shrink-0 w-48">
+                          Algorithmic architecture
                         </span>
-                        <span className="text-white/85 text-sm leading-relaxed flex-1">
+                        <span className="text-[#f8fafc] text-sm leading-relaxed flex-1">
                           {topic.algorithms?.join(', ')}
                         </span>
                       </div>
 
                       <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6">
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-white/40 shrink-0 w-48">
-                          Computational Stack
+                        <span className="text-xs font-medium text-[#94a3b8] shrink-0 w-48">
+                          Computational stack
                         </span>
-                        <span className="text-white/75 font-mono text-xs leading-relaxed flex-1">
-                          {topic.techStack?.join('  •  ')}
+                        <span className="text-[#cbd5e1] text-sm leading-relaxed flex-1">
+                          {topic.techStack?.join(', ')}
                         </span>
                       </div>
 
                       <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6">
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-white/40 shrink-0 w-48">
-                          Hospital Partner
+                        <span className="text-xs font-medium text-[#94a3b8] shrink-0 w-48">
+                          Clinical collaborators
                         </span>
-                        <span className="text-white/85 text-sm leading-relaxed flex-1">
+                        <span className="text-[#f8fafc] text-sm leading-relaxed flex-1">
                           {topic.collaborators}
                         </span>
                       </div>
