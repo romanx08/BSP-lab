@@ -17,9 +17,9 @@ const easeTransition = [0.16, 1, 0.3, 1] as const;
 
 const MORPH_TRANSITION = {
   type: 'spring' as const,
-  stiffness: 320,
-  damping: 32,
-  mass: 0.9,
+  stiffness: 380,
+  damping: 35,
+  mass: 0.85,
 };
 
 export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
@@ -94,8 +94,8 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
     : '';
 
   const contentTransition = prefersReducedMotion
-    ? { duration: 0.12 }
-    : { delay: 0.14, duration: 0.26, ease: easeTransition };
+    ? { duration: 0.1 }
+    : { delay: 0.08, duration: 0.22, ease: easeTransition };
 
   return createPortal(
     <AnimatePresence>
@@ -104,30 +104,31 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
           key="research-morph-portal"
           className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 md:p-8"
         >
-          {/* Backdrop */}
+          {/* Solid-tinted Backdrop (avoids expensive real-time backdrop-filter blur during FLIP animation) */}
           <motion.div
             key="research-morph-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0.12 : 0.22 }}
+            transition={{ duration: prefersReducedMotion ? 0.1 : 0.18, ease: 'easeOut' }}
             onClick={onClose}
             aria-hidden="true"
-            className="fixed inset-0 bg-[#010712]/80 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#010712]/88"
           />
 
           {/* Centered, Scrollable Morphing Dossier Container */}
           <motion.div
             key={topic.id}
             layoutId={prefersReducedMotion ? undefined : `research-card-shell-${topic.id}`}
-            transition={prefersReducedMotion ? { duration: 0.15 } : MORPH_TRANSITION}
+            transition={prefersReducedMotion ? { duration: 0.12 } : MORPH_TRANSITION}
+            style={{ willChange: 'transform' }}
             role="dialog"
             aria-modal="true"
             aria-labelledby={`research-dossier-title-${topic.id}`}
-            className="relative z-10 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden rounded-xl border border-white/[0.12] bg-[#040d1d] text-white shadow-2xl"
+            className="relative z-10 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden rounded-xl border border-[rgba(111,156,175,0.28)] bg-[#040d1d] text-white shadow-2xl"
           >
             {/* Sticky Editorial Top Bar */}
-            <header className="shrink-0 bg-[#040d1d]/95 backdrop-blur-md border-b border-[rgba(111,156,175,0.16)] px-5 sm:px-8 py-3.5 flex items-center justify-between text-xs select-none">
+            <header className="shrink-0 bg-[#040d1d] border-b border-[rgba(111,156,175,0.16)] px-5 sm:px-8 py-3.5 flex items-center justify-between text-xs select-none">
               <div className="flex items-center gap-2.5 text-[#94a3b8] min-w-0">
                 <span className="text-[#e2e8f0] font-medium tracking-tight hidden sm:inline">
                   Biomedical Signal Processing Lab
@@ -186,8 +187,9 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
               {/* Shared-Element Uncropped Publication Figure */}
               <motion.div
                 layoutId={prefersReducedMotion ? undefined : `research-card-figure-${topic.id}`}
-                transition={prefersReducedMotion ? { duration: 0.15 } : MORPH_TRANSITION}
-                className={`w-full border-b border-white/[0.1] p-4 sm:p-6 flex items-center justify-center ${
+                transition={prefersReducedMotion ? { duration: 0.12 } : MORPH_TRANSITION}
+                style={{ willChange: 'transform' }}
+                className={`w-full border-b border-[rgba(111,156,175,0.16)] p-4 sm:p-6 flex items-center justify-center ${
                   topic.id === 'breast-cancer-dbt' ? 'bg-black' : 'bg-white'
                 }`}
               >
@@ -195,18 +197,20 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                   src={coverImage}
                   alt={topic.figureCaption}
                   loading="eager"
-                  decoding="sync"
+                  decoding="async"
                   className="w-full max-h-[420px] object-contain object-center"
                 />
               </motion.div>
 
               <main className="px-6 sm:px-10 md:px-12 pt-8 pb-14 space-y-12">
-                {/* 1. SHARED-ELEMENT TITLE + SUMMARY */}
+                {/* 1. TITLE + SUMMARY (fades cleanly without font-size FLIP reflow jitter) */}
                 <section className="space-y-4">
                   <motion.h1
                     id={`research-dossier-title-${topic.id}`}
-                    layoutId={prefersReducedMotion ? undefined : `research-card-title-${topic.id}`}
-                    transition={prefersReducedMotion ? { duration: 0.15 } : MORPH_TRANSITION}
+                    initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: prefersReducedMotion ? 0.1 : 0.2, ease: easeTransition }}
                     className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-[-0.02em] text-white leading-[1.2] max-w-3xl"
                   >
                     {topic.title}
