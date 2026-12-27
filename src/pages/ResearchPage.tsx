@@ -3,13 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PageId } from '../types';
 import { RESEARCH_TOPICS, LAB_VISION, ResearchTopic } from '../data/researchData';
 import { FeatureUIRow } from '@/components/ui/feature-ui-row';
 import { ResearchDetailModal } from '../components/ResearchDetailModal';
+import { ResearchSignalTrace } from '../components/ResearchSignalTrace';
 import { HeroSequence, ScrollReveal, heroItemVariants, EDITORIAL_EASE } from '../lib/motion';
 
 const TOPIC_IMAGES: Record<string, string> = {
@@ -74,6 +75,50 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const lastOpenedTopicIdRef = useRef<string | null>(null);
 
+  const visibleTopics = useMemo(() => {
+    if (selectedDomain === 'All') return RESEARCH_TOPICS;
+    return RESEARCH_TOPICS.filter(
+      (topic) => (TOPIC_EDITORIAL_COPY[topic.id]?.domain || topic.category) === selectedDomain
+    );
+  }, [selectedDomain]);
+
+  const [activeTopicId, setActiveTopicId] = useState<string>(RESEARCH_TOPICS[0].id);
+
+  useEffect(() => {
+    if (visibleTopics.length > 0 && !visibleTopics.some((t) => t.id === activeTopicId)) {
+      setActiveTopicId(visibleTopics[0].id);
+    }
+  }, [visibleTopics, activeTopicId]);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+
+    const elements = visibleTopics
+      .map((t) => document.getElementById(`research-study-${t.id}`))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          const id = visible[0].target.id.replace('research-study-', '');
+          setActiveTopicId(id);
+        }
+      },
+      {
+        rootMargin: '-28% 0px -42% 0px',
+        threshold: [0.15, 0.4, 0.7],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [visibleTopics]);
+
   const openTopic = useCallback((topic: ResearchTopic) => {
     lastOpenedTopicIdRef.current = topic.id;
     setObservedTopic(topic);
@@ -89,12 +134,16 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
     }
   }, [observedTopic?.id]);
 
-  const visibleTopics = useMemo(() => {
-    if (selectedDomain === 'All') return RESEARCH_TOPICS;
-    return RESEARCH_TOPICS.filter(
-      (topic) => (TOPIC_EDITORIAL_COPY[topic.id]?.domain || topic.category) === selectedDomain
-    );
-  }, [selectedDomain]);
+  const jumpToStudy = (topicId: string) => {
+    setActiveTopicId(topicId);
+    const el = document.getElementById(`research-study-${topicId}`);
+    if (el) {
+      el.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    }
+  };
 
   return (
     <div className="page-wrapper subpage-wrapper">
@@ -110,10 +159,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
             <span className="breadcrumb-current">Research</span>
           </motion.div>
 
-          <motion.header
-            variants={heroItemVariants}
-            className="w-full pb-7 border-b border-[var(--border-color)]"
-          >
+          <motion.header variants={heroItemVariants} className="w-full pb-6">
             <div className="max-w-2xl space-y-3">
               <h1 className="subpage-title research-hero-title m-0">
                 Research Directions
@@ -122,45 +168,84 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
                 Signal processing, physiological acoustics, and medical imaging for automated clinical diagnostics.
               </p>
             </div>
-
-            {/* Refined Typographic Category Filter Bar with Smooth Active Indicator */}
-            <nav
-              aria-label="Filter research directions"
-              className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-2.5"
-            >
-              {DOMAIN_FILTERS.map((domain) => {
-                const isSelected = selectedDomain === domain;
-                return (
-                  <button
-                    key={domain}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setSelectedDomain(domain)}
-                    className={`relative bg-transparent border-0 p-0 pb-1.5 text-[13.5px] transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] focus-visible:ring-offset-4 focus-visible:ring-offset-[#010a1a] rounded-[2px] ${
-                      isSelected
-                        ? 'text-[var(--text-primary)] font-medium'
-                        : 'text-[#94a3b8] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    <span>{domain}</span>
-                    {isSelected && (
-                      <motion.span
-                        layoutId="research-domain-underline"
-                        transition={
-                          prefersReducedMotion
-                            ? { duration: 0 }
-                            : { duration: 0.28, ease: EDITORIAL_EASE }
-                        }
-                        className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#8EAFBF]"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
           </motion.header>
         </HeroSequence>
+
+        {/* Sticky Top Bar: Domain Filters + Live Modality Signal Trace & Study Index */}
+        <div className="sticky top-[73px] md:top-[69px] z-30 -mx-2 px-2 py-3.5 bg-[#010a1a]/95 backdrop-blur-md border-y border-[var(--border-color)] flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <nav
+            aria-label="Filter research directions"
+            className="flex flex-wrap items-center gap-x-7 gap-y-2.5"
+          >
+            {DOMAIN_FILTERS.map((domain) => {
+              const isSelected = selectedDomain === domain;
+              return (
+                <button
+                  key={domain}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedDomain(domain)}
+                  className={`relative bg-transparent border-0 p-0 pb-1.5 text-[13.5px] transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] focus-visible:ring-offset-4 focus-visible:ring-offset-[#010a1a] rounded-[2px] ${
+                    isSelected
+                      ? 'text-[var(--text-primary)] font-medium'
+                      : 'text-[#94a3b8] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <span>{domain}</span>
+                  {isSelected && (
+                    <motion.span
+                      layoutId="research-domain-underline"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { duration: 0.28, ease: EDITORIAL_EASE }
+                      }
+                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#8EAFBF]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Desktop Live Physiological Signal Trace & Quick-Jump Instrument Ticks */}
+          <div className="hidden lg:flex items-center gap-5">
+            <ResearchSignalTrace activeTopicId={activeTopicId} />
+
+            {visibleTopics.length > 1 && (
+              <div
+                className="flex items-center gap-1.5 pl-4 border-l border-[var(--border-color)]"
+                role="navigation"
+                aria-label="Jump to research study"
+              >
+                {visibleTopics.map((topic) => {
+                  const isCurrent = activeTopicId === topic.id;
+                  const title = TOPIC_EDITORIAL_COPY[topic.id]?.title || topic.title;
+                  return (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      onClick={() => jumpToStudy(topic.id)}
+                      title={title}
+                      aria-label={`Jump to ${title}`}
+                      aria-current={isCurrent ? 'location' : undefined}
+                      className="p-1.5 bg-transparent border-0 cursor-pointer flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] rounded-[2px]"
+                    >
+                      <span
+                        className={`block h-[2px] transition-[width,background-color] duration-250 ${
+                          isCurrent
+                            ? 'w-5 bg-[#8EAFBF]'
+                            : 'w-2.5 bg-[rgba(111,156,175,0.28)] hover:bg-[rgba(142,175,191,0.65)]'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
 
         {/* Vertical Editorial Research Sections (55/45 Alternating Image & Text, Smooth Category Filtering) */}
         <section aria-label="Research Projects" className="w-full">
@@ -187,11 +272,13 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
                     className="py-11 md:py-16 border-b border-[var(--border-color)]"
                   >
                     <FeatureUIRow
+                      id={`research-study-${topic.id}`}
                       reverse={idx % 2 === 1}
                       visualSurface={isDarkFigure ? 'dark' : 'light'}
                       eyebrow={topic.category}
                       title={editorial?.title || topic.title}
                       body={editorial?.summary || topic.shortSummary}
+                      onActivate={() => setActiveTopicId(topic.id)}
                       cta={{
                         label: 'Explore research',
                         onClick: () => openTopic(topic),

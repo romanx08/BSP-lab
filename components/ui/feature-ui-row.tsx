@@ -188,6 +188,7 @@ export interface FeatureUIRowCta {
 }
 
 export interface FeatureUIRowProps {
+  id?: string
   eyebrow: string
   title: string
   body: string
@@ -201,10 +202,12 @@ export interface FeatureUIRowProps {
   visualSurface?: "light" | "dark"
   /** Put the visual on the left on desktop/tablet while maintaining an exact 55/45 image-to-text ratio */
   reverse?: boolean
+  onActivate?: () => void
   className?: string
 }
 
 export function FeatureUIRow({
+  id,
   eyebrow,
   title,
   body,
@@ -215,6 +218,7 @@ export function FeatureUIRow({
   visualAriaLabel,
   visualSurface = "light",
   reverse = false,
+  onActivate,
   className,
 }: FeatureUIRowProps) {
   const prefersReducedMotion = useReducedMotion()
@@ -231,7 +235,10 @@ export function FeatureUIRow({
 
   return (
     <article
+      id={id}
       ref={rowRef}
+      onMouseEnter={onActivate}
+      onFocusCapture={onActivate}
       className={cn(
         "grid w-full grid-cols-1 items-center gap-7 md:gap-11 lg:gap-14",
         // Exact 55/45 image-to-text split regardless of which side the image appears on
