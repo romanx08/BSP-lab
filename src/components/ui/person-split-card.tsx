@@ -52,12 +52,12 @@ export const PersonSplitCard: React.FC<PersonSplitCardProps> = ({
   // Body scroll lock
   useEffect(() => {
     if (isOpen) {
-      document.body.style.overflow = 'hidden';
+      document.documentElement.classList.add('modal-open');
     } else {
-      document.body.style.overflow = 'unset';
+      document.documentElement.classList.remove('modal-open');
     }
     return () => {
-      document.body.style.overflow = 'unset';
+      document.documentElement.classList.remove('modal-open');
     };
   }, [isOpen]);
 
@@ -72,11 +72,6 @@ export const PersonSplitCard: React.FC<PersonSplitCardProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
-  const Portal: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    if (typeof document === 'undefined') return null;
-    return createPortal(children, document.body);
-  };
-
   const { linkedinUrl, scholarUrl, emailUrl, onViewPublications }: PersonSocialLinks = socialLinks || {};
   const effectiveEmail = emailUrl || (email ? `mailto:${email}` : undefined);
 
@@ -84,8 +79,17 @@ export const PersonSplitCard: React.FC<PersonSplitCardProps> = ({
     <>
       {/* --- Full-Width Person Row (Sitting directly on background, no card/border) --- */}
       <div
-        className="w-full relative py-6 sm:py-8 md:py-10 transition-colors group cursor-pointer"
+        role="button"
+        tabIndex={0}
+        aria-label={`View full profile of ${name}`}
+        className="w-full relative py-6 sm:py-8 md:py-10 transition-colors group cursor-pointer rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#010a1a]"
         onClick={() => setIsOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setIsOpen(true);
+          }
+        }}
       >
         <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-8 md:gap-14 lg:gap-16 items-center">
           {/* Left: Text Content */}
@@ -136,8 +140,9 @@ export const PersonSplitCard: React.FC<PersonSplitCardProps> = ({
                   onClick={(e) => e.stopPropagation()}
                   className="p-2 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-slate-300 hover:text-white transition-colors"
                   title="LinkedIn Profile"
+                  aria-label={`${name} LinkedIn Profile`}
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
                     <rect x="2" y="9" width="4" height="12" />
                     <circle cx="4" cy="4" r="2" />
@@ -151,8 +156,9 @@ export const PersonSplitCard: React.FC<PersonSplitCardProps> = ({
                   onClick={(e) => e.stopPropagation()}
                   className="p-2 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 text-slate-300 hover:text-white transition-colors"
                   title="Send Email"
+                  aria-label={`Email ${name}`}
                 >
-                  <Mail size={13} className="text-slate-300" />
+                  <Mail size={13} className="text-slate-300" aria-hidden="true" />
                 </a>
               )}
 
@@ -166,14 +172,14 @@ export const PersonSplitCard: React.FC<PersonSplitCardProps> = ({
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition-colors cursor-pointer"
                   title="Browse Lab Publications"
                 >
-                  <BookOpen size={13} />
+                  <BookOpen size={13} aria-hidden="true" />
                   <span>Publications</span>
                 </button>
               )}
 
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 group-hover:text-white transition-colors ml-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 group-hover:text-white transition-colors ml-1 whitespace-nowrap shrink-0">
                 <span>View Full Profile</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-colors" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-colors" aria-hidden="true" />
               </div>
             </div>
           </div>
@@ -195,7 +201,7 @@ export const PersonSplitCard: React.FC<PersonSplitCardProps> = ({
       </div>
 
       {/* --- Slide-Out Profile Drawer --- */}
-      <Portal>
+      {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
           {isOpen && (
             <>
@@ -570,8 +576,9 @@ export const PersonSplitCard: React.FC<PersonSplitCardProps> = ({
               </motion.div>
             </>
           )}
-        </AnimatePresence>
-      </Portal>
+        </AnimatePresence>,
+        document.body
+      )}
     </>
   );
 };

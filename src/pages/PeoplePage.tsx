@@ -42,10 +42,11 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
           {/* Breadcrumbs */}
           <motion.div variants={heroItemVariants} className="subpage-breadcrumb-row">
             <button className="breadcrumb-back-btn" onClick={() => onNavigate('home')}>
-              Home
+              <ArrowLeft size={14} aria-hidden="true" />
+              <span>Home</span>
             </button>
-            <span className="subpage-breadcrumb-separator">/</span>
-            <span className="subpage-breadcrumb-current">People</span>
+            <span className="breadcrumb-divider" aria-hidden="true">/</span>
+            <span className="breadcrumb-current">People</span>
           </motion.div>
 
           <motion.div variants={heroItemVariants} className="subpage-header">
@@ -60,7 +61,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {/* ========================================================================= */}
         {/* LABORATORY LIFE & MOMENTS AUTO-SLIDER                                     */}
         {/* ========================================================================= */}
-        <ScrollReveal asSection style={{ marginBottom: '60px' }}>
+        <ScrollReveal asSection style={{ marginTop: '36px', marginBottom: '60px' }}>
           <div style={{ marginBottom: '16px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               Laboratory Life &amp; Moments
@@ -221,18 +222,18 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
                 alignItems: 'baseline',
                 marginBottom: '20px',
                 paddingBottom: '12px',
-                borderBottom: '1px solid #e5e7eb',
+                borderBottom: '1px solid var(--border-color)',
               }}
             >
               <h2 style={{ fontSize: '18px', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
                 BSPLab Alumni &amp; Past Graduates
               </h2>
-              <span style={{ fontSize: '12.5px', color: 'rgba(0,0,0,0.5)' }}>
+              <span style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
                 {totalAlumni} graduates
               </span>
             </div>
 
-            <p style={{ fontSize: '14px', color: 'rgba(0,0,0,0.65)', lineHeight: 1.65, margin: '0 0 36px 0' }}>
+            <p style={{ fontSize: '14.5px', color: 'var(--text-secondary)', lineHeight: 1.65, margin: '0 0 36px 0' }}>
               Over {totalAlumni} researchers have completed their doctoral, master's, and undergraduate degree theses at BSPLab,
               subsequently advancing to key roles in the medical device industry, AI biotechnology, and university faculties.
             </p>
@@ -272,7 +273,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
                       <span className="alumni-name" style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)' }}>
                         {alum.name}
                       </span>
-                      <span className="alumni-meta" style={{ fontSize: '12.5px', color: 'rgba(0,0,0,0.5)' }}>
+                      <span className="alumni-meta" style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
                         {alum.degree}{alum.year ? ` • ${alum.year}` : ''}
                       </span>
                     </motion.div>
@@ -316,7 +317,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
                       <span className="alumni-name" style={{ fontSize: '13.5px', fontWeight: 500, color: 'var(--text-primary)' }}>
                         {alum.name}
                       </span>
-                      <span className="alumni-meta" style={{ fontSize: '12px', color: 'rgba(0,0,0,0.45)' }}>
+                      <span className="alumni-meta" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                         {alum.year ? `M.Sc. ${alum.year}` : 'M.Sc.'}
                       </span>
                     </motion.div>
@@ -357,10 +358,10 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
                       transition={{ duration: 0.45, delay: (aIdx % 3) * 0.03, ease: easeTransition }}
                       style={{ display: 'flex', flexDirection: 'row', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}
                     >
-                      <span className="alumni-name" style={{ fontSize: '13px', fontWeight: 400, color: '#374151' }}>
+                      <span className="alumni-name" style={{ fontSize: '13.5px', fontWeight: 500, color: 'var(--text-secondary)' }}>
                         {alum.name}
                       </span>
-                      <span className="alumni-meta" style={{ fontSize: '11.5px', color: 'rgba(0,0,0,0.4)' }}>
+                      <span className="alumni-meta" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                         {alum.year ? `B.Sc. ${alum.year}` : 'B.Sc.'}
                       </span>
                     </motion.div>

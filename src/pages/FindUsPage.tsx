@@ -30,8 +30,24 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
   const [isMapExpanded, setIsMapExpanded] = useState(false);
   const [directionsImageFailed, setDirectionsImageFailed] = useState(false);
 
-  const handleCopy = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
+  const handleCopy = async (text: string, label: string) => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    } catch {
+      // Fallback ignored
+    }
     setCopiedText(label);
     setTimeout(() => setCopiedText(null), 2000);
   };
@@ -65,7 +81,7 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
               style={{
                 fontSize: '16.5px',
                 lineHeight: 1.7,
-                color: 'rgba(0, 0, 0, 0.68)',
+                color: 'var(--text-secondary)',
                 maxWidth: '800px',
               }}
             >
@@ -98,7 +114,7 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
               <span style={{ fontSize: '15px', fontWeight: 500, color: 'var(--text-primary)' }}>
                 Marcus Family Campus • Building 64
               </span>
-              <span style={{ fontSize: '13px', color: 'rgba(0, 0, 0, 0.5)' }}>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                 {latitude}, {longitude}
               </span>
             </div>
@@ -125,15 +141,18 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          {/* Embedded Map: Soft 8px rounded corners, strictly no borders or heavy shadows */}
+          {/* Embedded Map: Soft 10px rounded corners, isolated stacking context below navbar */}
           <div
             style={{
               position: 'relative',
+              zIndex: 1,
+              isolation: 'isolate',
               width: '100%',
               height: '420px',
-              borderRadius: '8px',
+              borderRadius: '10px',
               overflow: 'hidden',
-              backgroundColor: '#f3f4f6',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border-color)',
             }}
           >
             <iframe
@@ -158,7 +177,7 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
           style={{
             marginBottom: '56px',
             paddingBottom: '48px',
-            borderBottom: '1px solid rgba(0, 0, 0, 0.06)',
+            borderBottom: '1px solid var(--border-color)',
           }}
         >
           <div className="findus-grid-2col">
@@ -167,9 +186,9 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
               <div
                 style={{
                   fontSize: '13px',
-                  color: 'rgba(0, 0, 0, 0.6)',
+                  color: 'var(--text-muted)',
                   marginBottom: '8px',
-                  fontWeight: 400,
+                  fontWeight: 500,
                 }}
               >
                 Campus &amp; Building Location
@@ -190,7 +209,7 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
                 style={{
                   fontSize: '14.5px',
                   lineHeight: 1.7,
-                  color: 'rgba(0, 0, 0, 0.68)',
+                  color: 'var(--text-secondary)',
                   marginBottom: '22px',
                 }}
               >
@@ -229,9 +248,9 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
               <div
                 style={{
                   fontSize: '13px',
-                  color: 'rgba(0, 0, 0, 0.6)',
+                  color: 'var(--text-muted)',
                   marginBottom: '8px',
-                  fontWeight: 400,
+                  fontWeight: 500,
                 }}
               >
                 Laboratory Inquiries
@@ -252,13 +271,13 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
                 style={{
                   fontSize: '14.5px',
                   lineHeight: 1.7,
-                  color: 'rgba(0, 0, 0, 0.68)',
+                  color: 'var(--text-secondary)',
                   marginBottom: '22px',
                 }}
               >
                 <p style={{ margin: '0 0 10px 0' }}>Director, Biomedical Signal Processing Lab</p>
                 <p style={{ margin: '0 0 5px 0' }}>
-                  <span style={{ color: 'rgba(0, 0, 0, 0.6)', marginRight: '6px' }}>Email:</span>
+                  <span style={{ color: 'var(--text-muted)', marginRight: '6px' }}>Email:</span>
                   <a
                     href="mailto:yaniv@bgu.ac.il"
                     style={{
@@ -271,23 +290,23 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
                   </a>
                 </p>
                 <p style={{ margin: '0 0 5px 0' }}>
-                  <span style={{ color: 'rgba(0, 0, 0, 0.6)', marginRight: '6px' }}>Director Office Phone:</span>
-                  <a href="tel:086428372" style={{ color: 'var(--text-primary)', textDecoration: 'none' }}>
+                  <span style={{ color: 'var(--text-muted)', marginRight: '6px' }}>Director Office Phone:</span>
+                  <a href="tel:086428372" style={{ color: 'var(--text-primary)', textDecoration: 'none', whiteSpace: 'nowrap' }}>
                     08-6428372
-                  </a>
-                  <span style={{ fontSize: '12.5px', color: 'rgba(0, 0, 0, 0.5)', marginLeft: '6px' }}>
+                  </a>{' '}
+                  <span style={{ fontSize: '12.5px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                     (Intl: +972-8-6428372)
                   </span>
                 </p>
                 <p style={{ margin: '0 0 5px 0' }}>
-                  <span style={{ color: 'rgba(0, 0, 0, 0.6)', marginRight: '6px' }}>Student Lab Office:</span>
-                  <span style={{ color: 'var(--text-primary)' }}>08-6428374</span>
-                  <span style={{ fontSize: '12.5px', color: 'rgba(0, 0, 0, 0.5)', marginLeft: '6px' }}>
+                  <span style={{ color: 'var(--text-muted)', marginRight: '6px' }}>Student Lab Office:</span>
+                  <span style={{ color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>08-6428374</span>{' '}
+                  <span style={{ fontSize: '12.5px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                     (Intl: +972-8-6428374)
                   </span>
                 </p>
                 <p style={{ margin: 0 }}>
-                  <span style={{ color: 'rgba(0, 0, 0, 0.6)', marginRight: '6px' }}>Hours:</span>
+                  <span style={{ color: 'var(--text-muted)', marginRight: '6px' }}>Hours:</span>
                   <span style={{ color: 'var(--text-primary)' }}>Sun – Thu: 09:00 – 17:30 (Visits by Appointment)</span>
                 </p>
               </div>
@@ -325,7 +344,7 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
           style={{
             marginBottom: '56px',
             paddingBottom: '48px',
-            borderBottom: '1px solid rgba(0, 0, 0, 0.06)',
+            borderBottom: '1px solid var(--border-color)',
           }}
         >
           <h2
@@ -344,7 +363,7 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
             style={{
               fontSize: '15px',
               lineHeight: 1.68,
-              color: 'rgba(0, 0, 0, 0.68)',
+              color: 'var(--text-secondary)',
               margin: '0 0 28px 0',
               maxWidth: '820px',
             }}
@@ -358,7 +377,7 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
               <h3 style={{ fontSize: '16px', fontWeight: 500, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
                 1. Ramot Gate Guest Parking
               </h3>
-              <p style={{ fontSize: '14px', color: 'rgba(0, 0, 0, 0.65)', lineHeight: 1.65, margin: 0 }}>
+              <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.65, margin: 0 }}>
                 Located across the railroad near Ramot Gate. Park your vehicle in the designated visitor lot, cross the pedestrian railroad bridge, enter through the campus pedestrian gate, and follow the marked pathway southwest directly toward <strong>Building 64</strong>.
               </p>
             </div>
@@ -367,7 +386,7 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
               <h3 style={{ fontSize: '16px', fontWeight: 500, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
                 2. Guest Parking Near Building 90
               </h3>
-              <p style={{ fontSize: '14px', color: 'rgba(0, 0, 0, 0.65)', lineHeight: 1.65, margin: 0 }}>
+              <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.65, margin: 0 }}>
                 Located adjacent to Building 90. Park in the visitor parking area and follow the campus walkway past the central engineering quad straight east to <strong>Building 64</strong>.
               </p>
             </div>
@@ -385,14 +404,15 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
                 gap: '8px',
               }}
             >
-              <span style={{ fontSize: '13px', color: 'rgba(0, 0, 0, 0.6)' }}>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                 Walking routes from parking lots to Building 64
               </span>
               <button
+                type="button"
                 onClick={() => setIsMapExpanded(!isMapExpanded)}
                 className="findus-link"
               >
-                {isMapExpanded ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                {isMapExpanded ? <Minimize2 size={13} aria-hidden="true" /> : <Maximize2 size={13} aria-hidden="true" />}
                 <span>{isMapExpanded ? 'Collapse Map' : 'Expand High-Res Map'}</span>
               </button>
             </div>
@@ -401,8 +421,9 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
               style={{
                 width: '100%',
                 overflow: 'hidden',
-                borderRadius: '8px',
-                maxHeight: isMapExpanded ? 'none' : '520px',
+                borderRadius: '10px',
+                border: '1px solid var(--border-color)',
+                maxHeight: isMapExpanded ? 'none' : '540px',
                 transition: 'max-height 0.3s ease',
               }}
             >
@@ -410,11 +431,11 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
                 src="/images/bgu-building-64-directions.png"
                 fallbackSrc="https://bsplab.weebly.com/uploads/5/4/8/6/54864235/5896195_orig.png"
                 alt="Directions from guest parking near Ramot Gate and Building 90 to Building 64"
-                containerClassName="w-full max-w-[1000px] rounded-lg overflow-hidden bg-[var(--bg-tertiary)]"
+                containerClassName="w-full rounded-lg overflow-hidden bg-[var(--bg-card)]"
                 className="w-full h-auto rounded-lg block object-contain"
               />
             </div>
-            <p style={{ fontSize: '12px', color: 'rgba(0, 0, 0, 0.45)', margin: '12px 0 0 0' }}>
+            <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', margin: '12px 0 0 0' }}>
               Campus map showing red walking routes from Ramot Gate &amp; Building 90 parking lots directly to Building 64, Room 101.
             </p>
           </div>
@@ -445,7 +466,7 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
               <h3 style={{ fontSize: '16px', fontWeight: 500, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
                 By Train (Direct Access)
               </h3>
-              <p style={{ fontSize: '14px', lineHeight: 1.65, color: 'rgba(0, 0, 0, 0.65)', margin: 0 }}>
+              <p style={{ fontSize: '14px', lineHeight: 1.65, color: 'var(--text-secondary)', margin: 0 }}>
                 Frequent direct Israel Railways trains run from Tel Aviv (Savidor / HaShalom / HaHagana) and Ben-Gurion Airport directly to <strong>Be&apos;er Sheva North &apos;Universita&apos; Station</strong>. A dedicated pedestrian skybridge connects the train platform directly into the Marcus Family campus.
               </p>
             </div>
@@ -454,7 +475,7 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
               <h3 style={{ fontSize: '16px', fontWeight: 500, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
                 From Train to Building 64
               </h3>
-              <p style={{ fontSize: '14px', lineHeight: 1.65, color: 'rgba(0, 0, 0, 0.65)', margin: 0 }}>
+              <p style={{ fontSize: '14px', lineHeight: 1.65, color: 'var(--text-secondary)', margin: 0 }}>
                 After exiting the train skybridge onto campus, pass through the security turnstiles and walk southwest along the pedestrian pathways for approximately 4–5 minutes until reaching <strong>Building 64</strong>.
               </p>
             </div>
@@ -463,7 +484,7 @@ export const FindUsPage: React.FC<FindUsPageProps> = ({ onNavigate }) => {
               <h3 style={{ fontSize: '16px', fontWeight: 500, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
                 Inside Building 64
               </h3>
-              <p style={{ fontSize: '14px', lineHeight: 1.65, color: 'rgba(0, 0, 0, 0.65)', margin: 0 }}>
+              <p style={{ fontSize: '14px', lineHeight: 1.65, color: 'var(--text-secondary)', margin: 0 }}>
                 Once inside Building 64, the Biomedical Signal Processing Laboratory is on the first floor. Proceed down the corridor to find Room 101 (Main Lab), Room 103 (Students), and Room 104 (Prof. Zigel).
               </p>
             </div>

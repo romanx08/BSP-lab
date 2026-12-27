@@ -133,7 +133,7 @@ export const PublicationsPage: React.FC<PublicationsPageProps> = ({ onNavigate }
     return [
       { id: 'all', label: 'All', count: ALL_PUBLICATIONS.length },
       { id: 'textbook', label: 'Textbooks', count: ALL_PUBLICATIONS.filter((p) => p.category === 'textbook').length },
-      { id: 'chapter', label: 'Books Chapters', count: ALL_PUBLICATIONS.filter((p) => p.category === 'chapter').length },
+      { id: 'chapter', label: 'Book Chapters', count: ALL_PUBLICATIONS.filter((p) => p.category === 'chapter').length },
       { id: 'journal', label: 'Journals / Transactions', count: ALL_PUBLICATIONS.filter((p) => p.category === 'journal').length },
       { id: 'conference', label: 'Conference Papers', count: ALL_PUBLICATIONS.filter((p) => p.category === 'conference').length },
       { id: 'abstract-report', label: 'Abstracts & Reports', count: ALL_PUBLICATIONS.filter((p) => p.category === 'abstract-report').length },
@@ -201,6 +201,7 @@ export const PublicationsPage: React.FC<PublicationsPageProps> = ({ onNavigate }
             />
             <input
               type="text"
+              aria-label="Search publications by author, title, journal, or year"
               placeholder="Search by author, title, journal, year..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -208,6 +209,7 @@ export const PublicationsPage: React.FC<PublicationsPageProps> = ({ onNavigate }
             />
             {searchTerm && (
               <button
+                type="button"
                 onClick={() => setSearchTerm('')}
                 style={{
                   position: 'absolute',
@@ -221,8 +223,9 @@ export const PublicationsPage: React.FC<PublicationsPageProps> = ({ onNavigate }
                   padding: '4px',
                 }}
                 title="Clear search"
+                aria-label="Clear search"
               >
-                <X size={13} />
+                <X size={13} aria-hidden="true" />
               </button>
             )}
           </div>

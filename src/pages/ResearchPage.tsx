@@ -4,13 +4,13 @@
  */
 
 import React, { useState, useMemo, useRef, useCallback } from 'react';
-import { motion, LayoutGroup } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PageId } from '../types';
 import { RESEARCH_TOPICS, LAB_VISION, ResearchTopic } from '../data/researchData';
-import { Gallery4, Gallery4Item } from '@/components/ui/gallery4';
+import { FeatureUIRow } from '@/components/ui/feature-ui-row';
 import { ResearchDetailModal } from '../components/ResearchDetailModal';
-import { HeroSequence, ScrollReveal, heroItemVariants } from '../lib/motion';
+import { HeroSequence, ScrollReveal, heroItemVariants, EDITORIAL_EASE } from '../lib/motion';
 
 const TOPIC_IMAGES: Record<string, string> = {
   // Topic 01: Autism Speech Analysis (BSPLab ADOS severity & crying/screaming pipeline: Eni, Dinstein & Zigel, IEEE Access 2020 / IEEE TCSS 2026)
@@ -25,18 +25,54 @@ const TOPIC_IMAGES: Record<string, string> = {
   'respiratory-cough': '/images/pub-respiratory-cough.png',
 };
 
+const TOPIC_EDITORIAL_COPY: Record<
+  string,
+  { title: string; summary: string; domain: string }
+> = {
+  'autism-speech': {
+    title: 'Autism Speech Analysis',
+    summary:
+      'Automated vocal biomarkers and ADOS severity estimation extracted from toddler speech recordings during clinical behavioral assessments.',
+    domain: 'Acoustics & Speech',
+  },
+  'sleep-research': {
+    title: 'Non-Contact Sleep Diagnostics',
+    summary:
+      'Contactless obstructive sleep apnea screening and sleep-stage estimation derived solely from ambient nocturnal breathing and snore audio.',
+    domain: 'Acoustics & Speech',
+  },
+  'breast-cancer-dbt': {
+    title: 'Breast Cancer Detection in DBT',
+    summary:
+      '3D lesion detection across multi-slice digital breast tomosynthesis volumes using vision transformers and contextual slice aggregation.',
+    domain: 'Medical Imaging',
+  },
+  'heart-ecg': {
+    title: 'Cardiac Electrophysiology (ECG)',
+    summary:
+      'High-resolution atrial electrical activity extraction and arrhythmia classification from standard clinical electrocardiogram recordings.',
+    domain: 'Electrophysiology',
+  },
+  'respiratory-cough': {
+    title: 'Respiratory & Cough Acoustics',
+    summary:
+      'Real-time respiratory screening and acoustic event segmentation from non-contact nocturnal and mobile cough audio waveforms.',
+    domain: 'Acoustics & Speech',
+  },
+};
+
+const DOMAIN_FILTERS = ['All', 'Acoustics & Speech', 'Medical Imaging', 'Electrophysiology'] as const;
+
 interface ResearchPageProps {
   onNavigate: (page: PageId) => void;
 }
 
 export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const [selectedDomain, setSelectedDomain] = useState<string>('All');
   const [observedTopic, setObservedTopic] = useState<ResearchTopic | null>(null);
-  const triggerRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const lastOpenedTopicIdRef = useRef<string | null>(null);
-
-  const registerTriggerRef = useCallback((id: string, el: HTMLDivElement | null) => {
-    triggerRefs.current[id] = el;
-  }, []);
 
   const openTopic = useCallback((topic: ResearchTopic) => {
     lastOpenedTopicIdRef.current = topic.id;
@@ -53,27 +89,17 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
     }
   }, [observedTopic?.id]);
 
-  // Convert research topics to Gallery4 items
-  const galleryItems: Gallery4Item[] = useMemo(() => {
-    return RESEARCH_TOPICS.map((topic) => ({
-      id: topic.id,
-      index: topic.index,
-      title: topic.title,
-      description: topic.shortSummary,
-      category: topic.category,
-      image: TOPIC_IMAGES[topic.id] || '/images/pub-sleep-nocturnal-audio.png',
-      figureSource: topic.figureSource,
-      signalTypes: topic.signalTypes,
-      cohortSummary: topic.protocol.cohort,
-      href: `#topic-${topic.id}`,
-      onClick: () => openTopic(topic),
-    }));
-  }, [openTopic]);
+  const visibleTopics = useMemo(() => {
+    if (selectedDomain === 'All') return RESEARCH_TOPICS;
+    return RESEARCH_TOPICS.filter(
+      (topic) => (TOPIC_EDITORIAL_COPY[topic.id]?.domain || topic.category) === selectedDomain
+    );
+  }, [selectedDomain]);
 
   return (
     <div className="page-wrapper subpage-wrapper">
-      <div className="subpage-content" style={{ maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
-        {/* Compact Academic Header */}
+      <div className="subpage-content" style={{ maxWidth: '1160px', margin: '0 auto', width: '100%' }}>
+        {/* Editorial Page Header */}
         <HeroSequence>
           <motion.div variants={heroItemVariants} className="subpage-breadcrumb-row">
             <button className="breadcrumb-back-btn" onClick={() => onNavigate('home')}>
@@ -86,69 +112,133 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({ onNavigate }) => {
 
           <motion.header
             variants={heroItemVariants}
-            className="pb-8 mb-8 border-b border-[var(--border-color)] max-w-3xl space-y-3"
+            className="w-full pb-7 border-b border-[var(--border-color)]"
           >
-            <h1 className="subpage-title research-hero-title m-0">
-              Biomedical Signal Processing &amp; Medical Imaging Research
-            </h1>
-            <p className="text-base sm:text-[17px] text-[var(--text-secondary)] leading-[1.7] max-w-[64ch] m-0">
-              Computational methods for extracting clinically measurable information from bioelectrical,
-              physiological acoustic, and 3D radiographic signals. Select any direction below to inspect
-              study cohorts, signal-processing methodologies, and peer-reviewed validation outcomes.
-            </p>
+            <div className="max-w-2xl space-y-3">
+              <h1 className="subpage-title research-hero-title m-0">
+                Research Directions
+              </h1>
+              <p className="text-[15.5px] sm:text-base text-[var(--text-secondary)] leading-[1.7] m-0">
+                Signal processing, physiological acoustics, and medical imaging for automated clinical diagnostics.
+              </p>
+            </div>
+
+            {/* Refined Typographic Category Filter Bar with Smooth Active Indicator */}
+            <nav
+              aria-label="Filter research directions"
+              className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-2.5"
+            >
+              {DOMAIN_FILTERS.map((domain) => {
+                const isSelected = selectedDomain === domain;
+                return (
+                  <button
+                    key={domain}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedDomain(domain)}
+                    className={`relative bg-transparent border-0 p-0 pb-1.5 text-[13.5px] transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] focus-visible:ring-offset-4 focus-visible:ring-offset-[#010a1a] rounded-[2px] ${
+                      isSelected
+                        ? 'text-[var(--text-primary)] font-medium'
+                        : 'text-[#94a3b8] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <span>{domain}</span>
+                    {isSelected && (
+                      <motion.span
+                        layoutId="research-domain-underline"
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : { duration: 0.28, ease: EDITORIAL_EASE }
+                        }
+                        className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#8EAFBF]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
           </motion.header>
         </HeroSequence>
 
-        {/* Dynamic Research Directions Gallery + Smooth Shared-Element Morphing Dossier */}
-        <LayoutGroup id="research-directions-morph">
-          <div className="w-full my-4 md:my-6">
-            <Gallery4
-              title="Research Directions"
-              description="Five active investigation areas spanning autism speech analysis, non-contact sleep diagnostics, 3D digital breast tomosynthesis, cardiac electrophysiology, and respiratory cough acoustics."
-              items={galleryItems}
-              activeItemId={observedTopic?.id ?? null}
-              registerTriggerRef={registerTriggerRef}
-              onItemSelect={(item) => {
-                const matched = RESEARCH_TOPICS.find((t) => t.id === item.id);
-                if (matched) openTopic(matched);
-              }}
-            />
-          </div>
+        {/* Vertical Editorial Research Sections (55/45 Alternating Image & Text, Smooth Category Filtering) */}
+        <section aria-label="Research Projects" className="w-full">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={selectedDomain}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : { duration: 0.26, ease: EDITORIAL_EASE }
+              }
+            >
+              {visibleTopics.map((topic, idx) => {
+                const editorial = TOPIC_EDITORIAL_COPY[topic.id];
+                const imageSrc = TOPIC_IMAGES[topic.id] || '/images/pub-sleep-nocturnal-audio.png';
+                const isDarkFigure = topic.id === 'breast-cancer-dbt';
 
-          <ResearchDetailModal
-            topic={observedTopic}
-            onClose={closeObserver}
-            onNavigateTopic={(topic) => {
-              lastOpenedTopicIdRef.current = topic.id;
-              setObservedTopic(topic);
-            }}
-            topicImages={TOPIC_IMAGES}
-          />
-        </LayoutGroup>
+                return (
+                  <div
+                    key={topic.id}
+                    className="py-11 md:py-16 border-b border-[var(--border-color)]"
+                  >
+                    <FeatureUIRow
+                      reverse={idx % 2 === 1}
+                      visualSurface={isDarkFigure ? 'dark' : 'light'}
+                      eyebrow={topic.category}
+                      title={editorial?.title || topic.title}
+                      body={editorial?.summary || topic.shortSummary}
+                      cta={{
+                        label: 'Explore research',
+                        onClick: () => openTopic(topic),
+                        ariaLabel: `Explore research: ${editorial?.title || topic.title}`,
+                      }}
+                      ctaRef={(el) => {
+                        triggerRefs.current[topic.id] = el;
+                      }}
+                      onVisualClick={() => openTopic(topic)}
+                      visualAriaLabel={`Inspect scientific figure and study details for ${editorial?.title || topic.title}`}
+                      visual={
+                        <img
+                          src={imageSrc}
+                          alt={topic.figureCaption}
+                          loading={idx < 2 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          className="h-full w-full object-contain object-center transition-transform duration-300 ease-out group-hover:scale-[1.012]"
+                        />
+                      }
+                    />
+                  </div>
+                );
+              })}
+            </motion.div>
+          </AnimatePresence>
+        </section>
 
-        {/* Laboratory Research Scope & Vision (2-Column Editorial Reading Band) */}
+        {/* Research Detail Dossier Modal */}
+        <ResearchDetailModal
+          topic={observedTopic}
+          onClose={closeObserver}
+          onNavigateTopic={(topic) => {
+            lastOpenedTopicIdRef.current = topic.id;
+            setObservedTopic(topic);
+          }}
+          topicImages={TOPIC_IMAGES}
+        />
+
+        {/* Concise Lab Vision Note */}
         <ScrollReveal
           asSection
           id="research-vision-statement"
-          className="mt-14 mb-12 pt-10 border-t border-[var(--border-color)] grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14"
+          className="mt-10 mb-8 max-w-3xl"
         >
-          <div className="space-y-3">
-            <h2 className="text-lg font-semibold tracking-[-0.015em] text-[var(--text-primary)] m-0">
-              Automated Clinical Diagnostic &amp; Monitoring Systems
-            </h2>
-            <p className="text-[14.5px] leading-[1.75] text-[var(--text-secondary)] max-w-[64ch] m-0">
-              {LAB_VISION.vision}
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            <h2 className="text-lg font-semibold tracking-[-0.015em] text-[var(--text-primary)] m-0">
-              Bioelectrical &amp; Physiological Acoustic Signal Scope
-            </h2>
-            <p className="text-[14.5px] leading-[1.75] text-[var(--text-secondary)] max-w-[64ch] m-0">
-              {LAB_VISION.activity}
-            </p>
-          </div>
+          <p className="text-[14.5px] leading-[1.75] text-[var(--text-secondary)] m-0">
+            {LAB_VISION.vision}
+          </p>
         </ScrollReveal>
 
         {/* Subpage Footer Navigation */}

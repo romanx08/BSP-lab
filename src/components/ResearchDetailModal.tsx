@@ -13,14 +13,8 @@ export interface ResearchDetailModalProps {
   topicImages?: Record<string, string>;
 }
 
-const easeTransition = [0.16, 1, 0.3, 1] as const;
-
-const MORPH_TRANSITION = {
-  type: 'spring' as const,
-  stiffness: 380,
-  damping: 35,
-  mass: 0.85,
-};
+const EASE_OUT_EDITORIAL = [0.16, 1, 0.3, 1] as const;
+const EASE_IN_EXIT = [0.4, 0, 1, 1] as const;
 
 export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
   topic,
@@ -30,8 +24,10 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const [copiedCitation, setCopiedCitation] = useState(false);
+  const [navDirection, setNavDirection] = useState<'next' | 'prev'>('next');
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const isOpen = Boolean(topic);
 
   const currentIndex = topic ? RESEARCH_TOPICS.findIndex((t) => t.id === topic.id) : -1;
   const prevTopic = currentIndex > 0 ? RESEARCH_TOPICS[currentIndex - 1] : null;
@@ -40,6 +36,11 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
       ? RESEARCH_TOPICS[currentIndex + 1]
       : null;
 
+  const navigateWithDirection = (target: ResearchTopic, direction: 'next' | 'prev') => {
+    setNavDirection(direction);
+    onNavigateTopic?.(target, direction);
+  };
+
   useEffect(() => {
     setCopiedCitation(false);
     if (scrollContainerRef.current) {
@@ -47,16 +48,46 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
     }
   }, [topic?.id]);
 
-  // Move focus into the dialog when opened and handle Escape + Arrow keys + body scroll lock
-  useEffect(() => {
-    if (!topic) return;
+  const prevPaddingRightRef = useRef<string>('');
 
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+  const releaseScrollLock = () => {
+    const root = document.documentElement;
+    root.classList.remove('modal-open');
+    root.style.paddingRight = prevPaddingRightRef.current;
+  };
+
+  // Lock background scroll on open with scrollbar-width compensation (released in onExitComplete so exit animation has zero reflow)
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const root = document.documentElement;
+    const scrollbarWidth = window.innerWidth - root.clientWidth;
+    prevPaddingRightRef.current = root.style.paddingRight;
+
+    if (scrollbarWidth > 0) {
+      root.style.paddingRight = `${scrollbarWidth}px`;
+    }
+    root.classList.add('modal-open');
 
     const focusTimer = window.setTimeout(() => {
       closeButtonRef.current?.focus({ preventScroll: true });
-    }, 30);
+    }, 40);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+    };
+  }, [isOpen]);
+
+  // Safety cleanup if component unmounts while modal is open
+  useEffect(() => {
+    return () => {
+      releaseScrollLock();
+    };
+  }, []);
+
+  // Handle Escape and Left/Right arrow navigation while modal is open
+  useEffect(() => {
+    if (!topic) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -64,26 +95,41 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
         onClose();
       } else if (e.key === 'ArrowRight' && nextTopic && onNavigateTopic) {
         e.preventDefault();
+        setNavDirection('next');
         onNavigateTopic(nextTopic, 'next');
       } else if (e.key === 'ArrowLeft' && prevTopic && onNavigateTopic) {
         e.preventDefault();
+        setNavDirection('prev');
         onNavigateTopic(prevTopic, 'prev');
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.clearTimeout(focusTimer);
-      document.body.style.overflow = originalOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [topic, prevTopic, nextTopic, onClose, onNavigateTopic]);
 
-  const handleCopyCitation = () => {
-    if (topic?.citation) {
-      navigator.clipboard.writeText(topic.citation);
+  const handleCopyCitation = async () => {
+    if (!topic?.citation) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(topic.citation);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = topic.citation;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
       setCopiedCitation(true);
       setTimeout(() => setCopiedCitation(false), 2200);
+    } catch {
+      // Fallback ignored
     }
   };
 
@@ -93,39 +139,58 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
     ? topicImages[topic.id] || '/images/pub-sleep-nocturnal-audio.png'
     : '';
 
-  const contentTransition = prefersReducedMotion
-    ? { duration: 0.1 }
-    : { delay: 0.08, duration: 0.22, ease: easeTransition };
-
   return createPortal(
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={releaseScrollLock}>
       {topic && (
-        <div
-          key="research-morph-portal"
+        <motion.div
+          key="research-modal-portal"
+          initial={{ opacity: 0 }}
+          animate={{
+            opacity: 1,
+            transition: { duration: prefersReducedMotion ? 0.12 : 0.24, ease: EASE_OUT_EDITORIAL },
+          }}
+          exit={{
+            opacity: 0,
+            transition: { duration: prefersReducedMotion ? 0.1 : 0.18, ease: EASE_IN_EXIT },
+          }}
           className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 md:p-8"
         >
-          {/* Solid-tinted Backdrop (avoids expensive real-time backdrop-filter blur during FLIP animation) */}
-          <motion.div
-            key="research-morph-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0.1 : 0.18, ease: 'easeOut' }}
+          {/* Backdrop Scrim (pure opacity GPU fade, zero expensive blur) */}
+          <div
             onClick={onClose}
             aria-hidden="true"
             className="fixed inset-0 bg-[#010712]/88"
           />
 
-          {/* Centered, Scrollable Morphing Dossier Container */}
+          {/* Centered, GPU-Composited Editorial Dossier Dialog */}
           <motion.div
-            key={topic.id}
-            layoutId={prefersReducedMotion ? undefined : `research-card-shell-${topic.id}`}
-            transition={prefersReducedMotion ? { duration: 0.12 } : MORPH_TRANSITION}
-            style={{ willChange: 'transform' }}
+            key="research-modal-dialog"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.976 }}
+            animate={
+              prefersReducedMotion
+                ? { opacity: 1, transition: { duration: 0.12 } }
+                : {
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    transition: { duration: 0.3, ease: EASE_OUT_EDITORIAL },
+                  }
+            }
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0, transition: { duration: 0.1 } }
+                : {
+                    opacity: 0,
+                    y: 12,
+                    scale: 0.984,
+                    transition: { duration: 0.18, ease: EASE_IN_EXIT },
+                  }
+            }
+            style={{ willChange: 'transform, opacity' }}
             role="dialog"
             aria-modal="true"
             aria-labelledby={`research-dossier-title-${topic.id}`}
-            className="relative z-10 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden rounded-xl border border-[rgba(111,156,175,0.28)] bg-[#040d1d] text-white shadow-2xl"
+            className="relative z-10 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden rounded-[6px] border border-[rgba(111,156,175,0.28)] bg-[#040d1d] text-white shadow-2xl"
           >
             {/* Sticky Editorial Top Bar */}
             <header className="shrink-0 bg-[#040d1d] border-b border-[rgba(111,156,175,0.16)] px-5 sm:px-8 py-3.5 flex items-center justify-between text-xs select-none">
@@ -139,28 +204,30 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-4 shrink-0">
-                <div className="hidden sm:flex items-center gap-4 text-[#94a3b8]">
+              <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+                <div className="flex items-center gap-2 sm:gap-4 text-[#cbd5e1]">
                   {prevTopic && (
                     <button
                       type="button"
-                      onClick={() => onNavigateTopic?.(prevTopic, 'prev')}
-                      className="group hover:text-[#f8fafc] transition-colors cursor-pointer flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] rounded"
+                      onClick={() => navigateWithDirection(prevTopic, 'prev')}
+                      className="group hover:text-[#f8fafc] transition-colors cursor-pointer flex items-center gap-1 py-1 px-1.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF]"
                       title="Previous topic (Left arrow)"
+                      aria-label="Previous topic"
                     >
-                      <ArrowLeft size={13} aria-hidden="true" className="group-hover:-translate-x-0.5 transition-transform duration-200" />
-                      <span>Previous</span>
+                      <ArrowLeft size={14} aria-hidden="true" className="group-hover:-translate-x-0.5 transition-transform duration-200" />
+                      <span className="hidden sm:inline">Previous</span>
                     </button>
                   )}
                   {nextTopic && (
                     <button
                       type="button"
-                      onClick={() => onNavigateTopic?.(nextTopic, 'next')}
-                      className="group hover:text-[#f8fafc] transition-colors cursor-pointer flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] rounded"
+                      onClick={() => navigateWithDirection(nextTopic, 'next')}
+                      className="group hover:text-[#f8fafc] transition-colors cursor-pointer flex items-center gap-1 py-1 px-1.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF]"
                       title="Next topic (Right arrow)"
+                      aria-label="Next topic"
                     >
-                      <span>Next</span>
-                      <ArrowRight size={13} aria-hidden="true" className="group-hover:translate-x-0.5 transition-transform duration-200" />
+                      <span className="hidden sm:inline">Next</span>
+                      <ArrowRight size={14} aria-hidden="true" className="group-hover:translate-x-0.5 transition-transform duration-200" />
                     </button>
                   )}
                 </div>
@@ -179,72 +246,76 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
               </div>
             </header>
 
-            {/* Scrollable Dossier Content */}
+            {/* Scrollable Dossier Content with Smooth Directional Switch on Prev/Next */}
             <div
               ref={scrollContainerRef}
               className="flex-1 overflow-y-auto overscroll-contain"
             >
-              {/* Shared-Element Uncropped Publication Figure */}
-              <motion.div
-                layoutId={prefersReducedMotion ? undefined : `research-card-figure-${topic.id}`}
-                transition={prefersReducedMotion ? { duration: 0.12 } : MORPH_TRANSITION}
-                style={{ willChange: 'transform' }}
-                className={`w-full border-b border-[rgba(111,156,175,0.16)] p-4 sm:p-6 flex items-center justify-center ${
-                  topic.id === 'breast-cancer-dbt' ? 'bg-black' : 'bg-white'
-                }`}
-              >
-                <img
-                  src={coverImage}
-                  alt={topic.figureCaption}
-                  loading="eager"
-                  decoding="async"
-                  className="w-full max-h-[420px] object-contain object-center"
-                />
-              </motion.div>
-
-              <main className="px-6 sm:px-10 md:px-12 pt-8 pb-14 space-y-12">
-                {/* 1. TITLE + SUMMARY (fades cleanly without font-size FLIP reflow jitter) */}
-                <section className="space-y-4">
-                  <motion.h1
-                    id={`research-dossier-title-${topic.id}`}
-                    initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: prefersReducedMotion ? 0.1 : 0.2, ease: easeTransition }}
-                    className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-[-0.02em] text-white leading-[1.2] max-w-3xl"
-                  >
-                    {topic.title}
-                  </motion.h1>
-
-                  <motion.div
-                    initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={contentTransition}
-                    className="space-y-3 max-w-3xl"
-                  >
-                    <p className="text-base sm:text-lg text-white/80 leading-relaxed font-light m-0">
-                      {topic.shortSummary}
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/45 pt-1">
-                      <span className="text-white/70">Biomedical Signal Processing Research Lab</span>
-                      <span>•</span>
-                      <span>Department of Biomedical Engineering, BGU</span>
-                      <span>•</span>
-                      <span className="text-white/70">In collaboration with {topic.collaborators}</span>
-                    </div>
-                  </motion.div>
-                </section>
-
-                {/* Additional Dossier Body (fades in after expansion starts) */}
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.div
-                  initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={contentTransition}
-                  className="space-y-12"
+                  key={topic.id}
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, x: navDirection === 'next' ? 14 : -14 }
+                  }
+                  animate={{
+                    opacity: 1,
+                    x: 0,
+                    transition: { duration: prefersReducedMotion ? 0.1 : 0.22, ease: EASE_OUT_EDITORIAL },
+                  }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0, transition: { duration: 0.08 } }
+                      : {
+                          opacity: 0,
+                          x: navDirection === 'next' ? -14 : 14,
+                          transition: { duration: 0.14, ease: EASE_IN_EXIT },
+                        }
+                  }
                 >
+                  {/* Uncropped Publication Figure */}
+                  <div
+                    className={`w-full border-b border-[rgba(111,156,175,0.16)] p-4 sm:p-6 flex items-center justify-center ${
+                      topic.id === 'breast-cancer-dbt' ? 'bg-[#030710]' : 'bg-white'
+                    }`}
+                  >
+                    <img
+                      src={coverImage}
+                      alt={topic.figureCaption}
+                      loading="eager"
+                      decoding="async"
+                      className="w-full max-h-[420px] object-contain object-center"
+                    />
+                  </div>
+
+                  <div className="px-6 sm:px-10 md:px-12 pt-8 pb-14 space-y-12">
+                    {/* 1. TITLE + SUMMARY */}
+                    <section className="space-y-4">
+                      <h1
+                        id={`research-dossier-title-${topic.id}`}
+                        className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-[-0.02em] text-white leading-[1.2] max-w-3xl"
+                      >
+                        {topic.title}
+                      </h1>
+
+                      <div className="space-y-3 max-w-3xl">
+                        <p className="text-base sm:text-lg text-[#e2e8f0] leading-relaxed font-light m-0">
+                          {topic.shortSummary}
+                        </p>
+
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-3 gap-y-1 text-xs text-[#94a3b8] pt-1">
+                          <span className="text-[#cbd5e1]">Biomedical Signal Processing Research Lab</span>
+                          <span className="hidden sm:inline" aria-hidden="true">•</span>
+                          <span>Department of Biomedical Engineering, BGU</span>
+                          <span className="hidden sm:inline" aria-hidden="true">•</span>
+                          <span className="text-[#cbd5e1]">In collaboration with {topic.collaborators}</span>
+                        </div>
+                      </div>
+                    </section>
+
+                    {/* Additional Dossier Body */}
+                    <div className="space-y-12">
                   {/* 2. PUBLICATION FIGURE CAPTION & SOURCE */}
                   <section className="pt-5 border-t border-white/[0.08]">
                     <div className="space-y-1.5 text-xs text-[#94a3b8] max-w-3xl">
@@ -421,7 +492,7 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                     {prevTopic ? (
                       <button
                         type="button"
-                        onClick={() => onNavigateTopic?.(prevTopic, 'prev')}
+                        onClick={() => navigateWithDirection(prevTopic, 'prev')}
                         className="hover:text-white transition-colors cursor-pointer flex items-center gap-2 text-left"
                       >
                         <ArrowLeft size={13} />
@@ -435,7 +506,7 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                     {nextTopic && (
                       <button
                         type="button"
-                        onClick={() => onNavigateTopic?.(nextTopic, 'next')}
+                        onClick={() => navigateWithDirection(nextTopic, 'next')}
                         className="hover:text-white transition-colors cursor-pointer flex items-center gap-2 text-left sm:text-right sm:ml-auto"
                       >
                         <span>
@@ -446,11 +517,13 @@ export const ResearchDetailModal: React.FC<ResearchDetailModalProps> = ({
                       </button>
                     )}
                   </footer>
+                    </div>
+                  </div>
                 </motion.div>
-              </main>
+              </AnimatePresence>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>,
     document.body

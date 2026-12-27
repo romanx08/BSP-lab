@@ -126,7 +126,7 @@ const RESEARCH_SLIDES: SqueezeSlide[] = [
   },
 ];
 
-export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
+export const SmoothScroll = forwardRef<HTMLDivElement, SmoothScrollProps>(
   ({ variant = 'lab', onNavigate, className, ...props }, ref) => {
     const slidesWithActions: SqueezeSlide[] = RESEARCH_SLIDES.map((slide) => ({
       ...slide,
@@ -143,11 +143,11 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
     if (variant === 'lab') {
       return (
         <ReactLenis root options={{ lerp: 0.08, smoothWheel: true }}>
-          <main
+          <div
             ref={ref}
             {...props}
             className={cn(
-              'relative w-full bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-300',
+              'relative w-full overflow-x-clip bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-300',
               className
             )}
           >
@@ -292,7 +292,7 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                         onClick={() => onNavigate('research')}
                         className="btn-secondary text-xs h-8 px-3.5"
                       >
-                        <span>Explore all 8 research directions &amp; datasets</span>
+                        <span>Explore all 5 research directions</span>
                         <ChevronRight size={13} className="ml-1 text-[#6F9CAF]" />
                       </button>
                     )}
@@ -423,13 +423,13 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                     {/* Actions */}
                     {onNavigate && (
                       <ScrollReveal delay={0.24}>
-                        <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-8">
+                        <div className="flex flex-wrap xl:flex-nowrap items-center gap-3 mb-8">
                           <button
                             type="button"
                             onClick={() => onNavigate('research')}
                             className="btn-primary"
                           >
-                            <span>Explore 8 Research Directions</span>
+                            <span>Explore 5 Research Directions</span>
                             <ChevronRight size={15} className="ml-1" />
                           </button>
 
@@ -438,7 +438,7 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                             onClick={() => onNavigate('people')}
                             className="btn-secondary"
                           >
-                            <span>Meet Our Team &amp; Alumni</span>
+                            <span>Meet Our Team</span>
                           </button>
 
                           <button
@@ -447,7 +447,7 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                             className="btn-secondary"
                           >
                             <GraduationCap size={15} className="mr-1.5 text-[#6F9CAF]" />
-                            <span>Open Positions &amp; Grants</span>
+                            <span>Open Positions</span>
                           </button>
                         </div>
                       </ScrollReveal>
@@ -499,18 +499,18 @@ export const SmoothScroll = forwardRef<HTMLElement, SmoothScrollProps>(
                 </div>
               </div>
             </section>
-          </main>
+          </div>
         </ReactLenis>
       );
     }
 
     // Default Fallback
     return (
-      <main ref={ref} {...props} className={cn('bg-[var(--bg-primary)] text-[var(--text-primary)]', className)}>
+      <div ref={ref} {...props} className={cn('bg-[var(--bg-primary)] text-[var(--text-primary)]', className)}>
         <section className="h-screen w-full flex items-center justify-center">
           <h1 className="text-4xl font-light">BSPLab Research</h1>
         </section>
-      </main>
+      </div>
     );
   }
 );

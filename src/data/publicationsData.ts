@@ -25,7 +25,7 @@ export const PUBLICATION_SECTIONS: {
   shortLabel: string;
 }[] = [
   { id: 'textbook', title: 'Textbooks', shortLabel: 'Textbooks' },
-  { id: 'chapter', title: 'Books Chapters', shortLabel: 'Book Chapters' },
+  { id: 'chapter', title: 'Book Chapters', shortLabel: 'Book Chapters' },
   { id: 'journal', title: 'Journals/Transactions', shortLabel: 'Journals / Trans.' },
   { id: 'conference', title: 'Full-Length Refereed Conference Papers', shortLabel: 'Refereed Conferences' },
   { id: 'abstract-report', title: 'Conference Abstracts and Technical Reports (partial list)', shortLabel: 'Abstracts & Reports' },
@@ -51,7 +51,7 @@ export const ALL_PUBLICATIONS: PublicationItem[] = [
   {
     "id": "pub-bc-1",
     "category": "chapter",
-    "categoryLabel": "Books Chapters",
+    "categoryLabel": "Book Chapters",
     "title": "The Weighted Diagnostic Distortion (WDD) Measure for ECG Signal Compression",
     "authors": "Y. Zigel , A. Cohen and A. Katz",
     "venue": "Yearbook of Medical Informatics, 2002: Medical imaging informatics, Schattauer, Germany, Haux Reinhold and Kulikowski Casimir (Eds.), pp. 465-473, 2002.",
@@ -66,7 +66,7 @@ export const ALL_PUBLICATIONS: PublicationItem[] = [
   {
     "id": "pub-bc-2",
     "category": "chapter",
-    "categoryLabel": "Books Chapters",
+    "categoryLabel": "Book Chapters",
     "title": "The Effect of Reverberation on Optimal GMM Order and CMS Performance in Speaker Verification Systems",
     "authors": "N. Shabtai , B. Rafaely and Y. Zigel .",
     "venue": "Advances in Speech Recognition , Noam Shabtai (Ed.), ISBN: 978-953-307-097-1, Sciyo, pp. 37-50, 2010 ( invited chapter ).",
@@ -81,7 +81,7 @@ export const ALL_PUBLICATIONS: PublicationItem[] = [
   {
     "id": "pub-bc-3",
     "category": "chapter",
-    "categoryLabel": "Books Chapters",
+    "categoryLabel": "Book Chapters",
     "title": "Sleep Evaluation Using Audio Signal Processing",
     "authors": "Y. Zigel , A. Tarasiuk, and E. Dafna",
     "venue": "Breath sounds : from basic science to clinical practice, K.N. Priftis, L.J. Hadjileontiadis, M.L. Everard (Eds.) , Springer Nature , Chapter 14, 2018 ( invited chapter ).",

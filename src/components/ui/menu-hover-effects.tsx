@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 export interface NavMenuItem {
   id?: string;
@@ -26,8 +27,21 @@ export default function NavMenu({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
+    setIsMenuOpen((prev) => !prev);
   };
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    document.documentElement.classList.add('modal-open');
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.documentElement.classList.remove('modal-open');
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMenuOpen]);
 
   const normalizedItems: NavMenuItem[] = items.map((item) =>
     typeof item === 'string' ? { id: item.toLowerCase().replace(/\s+/g, '-'), label: item } : item
@@ -48,8 +62,8 @@ export default function NavMenu({
       <button
         type="button"
         onClick={toggleMenu}
-        className="md:hidden p-2 rounded-lg text-slate-200 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-400/50"
-        aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+        className="md:hidden min-w-[44px] min-h-[44px] flex flex-col items-center justify-center p-2.5 rounded-lg text-slate-200 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF]"
+        aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={isMenuOpen}
       >
         <div
@@ -82,8 +96,9 @@ export default function NavMenu({
             return (
               <li key={itemId} className="list-none">
                 <a
-                  href={item.href || '#'}
-                  className="relative inline-block group cursor-pointer"
+                  href={item.href || `#/${itemId === 'home' ? '' : itemId}`}
+                  aria-current={isActive ? 'page' : undefined}
+                  className="relative inline-block group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] rounded-xs"
                   onClick={(e) => {
                     if (!item.href || item.href === '#') {
                       e.preventDefault();
@@ -137,72 +152,67 @@ export default function NavMenu({
         </ul>
       </div>
 
-      {/* Mobile dropdown menu overlay */}
-      {isMenuOpen && (
-        <div className="md:hidden fixed top-[68px] left-0 right-0 bg-[#010a1a]/95 backdrop-blur-2xl border-b border-white/10 shadow-2xl z-50 py-6 px-4 animate-in fade-in slide-in-from-top-4 duration-200">
-          <ul className="flex flex-col items-center space-y-4">
-            {normalizedItems.map((item) => {
-              const itemId = item.id || item.label.toLowerCase().replace(/\s+/g, '-');
-              const isActive =
-                activeItem &&
-                (activeItem.toLowerCase() === item.label.toLowerCase() ||
-                  activeItem.toLowerCase() === itemId.toLowerCase());
+      {/* Full-height Mobile Navigation Drawer Overlay rendered in document.body to avoid backdrop-filter/transform containing block */}
+      {isMenuOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="md:hidden fixed inset-0 top-[68px] bg-[#010a1a]/98 backdrop-blur-2xl border-t border-[rgba(111,156,175,0.2)] shadow-2xl z-[999] flex flex-col justify-between overflow-y-auto px-6 py-8"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile Navigation"
+          >
+            <ul className="flex flex-col items-stretch space-y-2 max-w-sm mx-auto w-full">
+              {normalizedItems.map((item) => {
+                const itemId = item.id || item.label.toLowerCase().replace(/\s+/g, '-');
+                const isActive =
+                  activeItem &&
+                  (activeItem.toLowerCase() === item.label.toLowerCase() ||
+                    activeItem.toLowerCase() === itemId.toLowerCase());
 
-              return (
-                <li key={itemId} className="list-none w-full text-center">
-                  <a
-                    href={item.href || '#'}
-                    className="relative inline-block group cursor-pointer py-2 px-6"
-                    onClick={(e) => {
-                      if (!item.href || item.href === '#') {
-                        e.preventDefault();
-                      }
-                      setIsMenuOpen(false);
-                      if (onSelect) {
-                        onSelect(itemId);
-                      }
-                    }}
-                  >
-                    <span
-                      className={`
-                        relative z-10 block uppercase
-                        font-sans text-base tracking-wider transition-colors duration-300
-                        ${isActive ? 'text-cyan-300 font-bold' : `${textDefault} font-semibold`}
-                        ${textHover}
-                      `}
+                return (
+                  <li key={itemId} className="list-none w-full">
+                    <a
+                      href={item.href || `#/${itemId === 'home' ? '' : itemId}`}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`flex items-center justify-between w-full min-h-[48px] px-4 py-3 rounded-lg transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F9CAF] ${
+                        isActive
+                          ? 'bg-[#071a38] text-[#8EAFBF] border border-[rgba(111,156,175,0.35)] font-semibold'
+                          : 'text-slate-200 hover:bg-white/5 hover:text-white border border-transparent font-medium'
+                      }`}
+                      onClick={(e) => {
+                        if (!item.href || item.href === '#') {
+                          e.preventDefault();
+                        }
+                        setIsMenuOpen(false);
+                        if (onSelect) {
+                          onSelect(itemId);
+                        }
+                      }}
                     >
-                      {item.label}
-                    </span>
+                      <span className="uppercase font-sans text-sm tracking-wider">
+                        {item.label}
+                      </span>
+                      {isActive && (
+                        <span className="w-2 h-2 rounded-full bg-[#6F9CAF]" aria-hidden="true" />
+                      )}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
 
-                    {/* Top & bottom border animation */}
-                    <span
-                      className={`
-                        absolute inset-0 border-t-2 border-b-2 ${borderHover}
-                        transform scale-y-[2] opacity-0
-                        transition-all duration-300 origin-center
-                        group-hover:scale-y-100 group-hover:opacity-100
-                        pointer-events-none
-                        ${isActive ? 'scale-y-100 opacity-80' : ''}
-                      `}
-                    />
-
-                    {/* Background fill animation */}
-                    <span
-                      className={`
-                        absolute top-[2px] left-0 w-full h-[calc(100%-4px)] ${fillHover}
-                        transform scale-0 opacity-0
-                        transition-all duration-300 origin-top
-                        group-hover:scale-100 group-hover:opacity-100
-                        pointer-events-none
-                      `}
-                    />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+            <div className="mt-8 pt-6 border-t border-[rgba(111,156,175,0.16)] text-center max-w-sm mx-auto w-full">
+              <p className="text-xs font-mono uppercase tracking-[0.18em] text-[#6F9CAF] m-0">
+                BSPLab • Ben-Gurion University
+              </p>
+              <p className="text-xs text-[#94a3b8] mt-1.5 m-0">
+                Biomedical Signal Processing Research Laboratory
+              </p>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

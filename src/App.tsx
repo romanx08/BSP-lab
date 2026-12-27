@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { PageId } from './types';
 import { Navbar } from './components/Navbar';
 import { MenuDrawer } from './components/MenuDrawer';
+import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { ResearchPage } from './pages/ResearchPage';
 import { PeoplePage } from './pages/PeoplePage';
@@ -120,6 +121,10 @@ export default function App() {
 
   return (
     <div id="hero-root" className="hero-layout">
+      <a href="#main-content" className="skip-to-content">
+        Skip to main content
+      </a>
+
       {/* 1. Top Fixed Navbar (Shared across all full webpages) */}
       <Navbar
         currentPage={currentPage}
@@ -149,7 +154,10 @@ export default function App() {
         </AnimatePresence>
       </main>
 
-      {/* 3. Slide-out Navigation Menu Drawer */}
+      {/* 3. Shared Site Footer */}
+      <Footer currentPage={currentPage} onNavigate={handleNavigate} />
+
+      {/* 4. Slide-out Navigation Menu Drawer */}
       <AnimatePresence>
         {menuOpen && (
           <MenuDrawer

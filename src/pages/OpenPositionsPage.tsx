@@ -126,7 +126,7 @@ export const OpenPositionsPage: React.FC<OpenPositionsPageProps> = ({ onNavigate
               style={{
                 fontSize: '16.5px',
                 lineHeight: 1.7,
-                color: 'rgba(0, 0, 0, 0.68)',
+                color: 'var(--text-secondary)',
                 maxWidth: '820px',
               }}
             >
@@ -150,7 +150,7 @@ export const OpenPositionsPage: React.FC<OpenPositionsPageProps> = ({ onNavigate
             alignItems: 'center',
             fontSize: '14px',
             paddingBottom: '16px',
-            borderBottom: '1px solid rgba(0, 0, 0, 0.06)',
+            borderBottom: '1px solid var(--border-color)',
             marginBottom: '40px',
           }}
         >
@@ -182,24 +182,32 @@ export const OpenPositionsPage: React.FC<OpenPositionsPageProps> = ({ onNavigate
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: easeTransition }}
           >
-            {/* Minimalist Metadata Line: small, muted gray text directly above position title */}
+            {/* Minimalist Metadata Pills: wraps cleanly on mobile without orphaned dots */}
             <div
               style={{
-                fontSize: '13px',
-                color: 'rgba(0, 0, 0, 0.6)',
-                letterSpacing: '0.02em',
-                marginBottom: '12px',
+                marginBottom: '16px',
                 display: 'flex',
                 flexWrap: 'wrap',
                 gap: '8px',
                 alignItems: 'center',
               }}
             >
-              <span>{activePosition.level}</span>
-              <span style={{ color: 'rgba(0, 0, 0, 0.3)' }}>•</span>
-              <span>{activePosition.type}</span>
-              <span style={{ color: 'rgba(0, 0, 0, 0.3)' }}>•</span>
-              <span>{activePosition.funding}</span>
+              {[activePosition.level, activePosition.type, activePosition.funding].map((meta) => (
+                <span
+                  key={meta}
+                  style={{
+                    fontSize: '12.5px',
+                    color: 'var(--text-secondary)',
+                    backgroundColor: 'var(--bg-card)',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: '9999px',
+                    padding: '4px 12px',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  {meta}
+                </span>
+              ))}
             </div>
 
             {/* Position Title: Soft font-medium visual anchor */}
@@ -221,7 +229,7 @@ export const OpenPositionsPage: React.FC<OpenPositionsPageProps> = ({ onNavigate
             <p
               style={{
                 fontSize: '13.5px',
-                color: 'rgba(0, 0, 0, 0.55)',
+                color: 'var(--text-muted)',
                 margin: '0 0 20px 0',
               }}
             >
@@ -233,7 +241,7 @@ export const OpenPositionsPage: React.FC<OpenPositionsPageProps> = ({ onNavigate
               style={{
                 fontSize: '15.5px',
                 lineHeight: 1.7,
-                color: 'rgba(0, 0, 0, 0.72)',
+                color: 'var(--text-secondary)',
                 marginBottom: '36px',
                 maxWidth: '820px',
               }}
@@ -245,10 +253,10 @@ export const OpenPositionsPage: React.FC<OpenPositionsPageProps> = ({ onNavigate
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-                gap: '48px',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                gap: '40px',
                 paddingTop: '28px',
-                borderTop: '1px solid rgba(0, 0, 0, 0.06)',
+                borderTop: '1px solid var(--border-color)',
               }}
             >
               {/* Requirements */}
@@ -281,14 +289,14 @@ export const OpenPositionsPage: React.FC<OpenPositionsPageProps> = ({ onNavigate
                         display: 'flex',
                         alignItems: 'flex-start',
                         gap: '12px',
-                        fontSize: '14px',
+                        fontSize: '14.5px',
                         lineHeight: 1.7,
-                        color: 'rgba(0, 0, 0, 0.72)',
+                        color: 'var(--text-secondary)',
                       }}
                     >
                       <span
                         style={{
-                          color: 'rgba(0, 0, 0, 0.35)',
+                          color: 'var(--accent-steel, #6F9CAF)',
                           userSelect: 'none',
                           flexShrink: 0,
                         }}
@@ -331,14 +339,14 @@ export const OpenPositionsPage: React.FC<OpenPositionsPageProps> = ({ onNavigate
                         display: 'flex',
                         alignItems: 'flex-start',
                         gap: '12px',
-                        fontSize: '14px',
+                        fontSize: '14.5px',
                         lineHeight: 1.7,
-                        color: 'rgba(0, 0, 0, 0.72)',
+                        color: 'var(--text-secondary)',
                       }}
                     >
                       <span
                         style={{
-                          color: 'rgba(0, 0, 0, 0.35)',
+                          color: 'var(--accent-steel, #6F9CAF)',
                           userSelect: 'none',
                           flexShrink: 0,
                         }}
@@ -357,7 +365,7 @@ export const OpenPositionsPage: React.FC<OpenPositionsPageProps> = ({ onNavigate
               style={{
                 marginTop: '44px',
                 paddingTop: '32px',
-                borderTop: '1px solid rgba(0, 0, 0, 0.06)',
+                borderTop: '1px solid var(--border-color)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -379,9 +387,9 @@ export const OpenPositionsPage: React.FC<OpenPositionsPageProps> = ({ onNavigate
                 <p
                   style={{
                     margin: 0,
-                    fontSize: '14px',
+                    fontSize: '14.5px',
                     lineHeight: 1.65,
-                    color: 'rgba(0, 0, 0, 0.65)',
+                    color: 'var(--text-secondary)',
                   }}
                 >
                   Please send your curriculum vitae (CV), academic transcripts, and a brief statement

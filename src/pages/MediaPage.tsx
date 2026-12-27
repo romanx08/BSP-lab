@@ -41,8 +41,24 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
     setImageErrors((prev) => ({ ...prev, [id]: true }));
   };
 
-  const handleCopyLink = (url: string, id: string) => {
-    navigator.clipboard.writeText(url);
+  const handleCopyLink = async (url: string, id: string) => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    } catch {
+      // Fallback ignored
+    }
     setCopiedLink(id);
     setTimeout(() => setCopiedLink(null), 2200);
   };
@@ -128,7 +144,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
             </h1>
             <p
               className="subpage-lead"
-              style={{ fontSize: '16.5px', lineHeight: 1.7, color: 'rgba(0,0,0,0.68)', maxWidth: '800px' }}
+              style={{ fontSize: '16.5px', lineHeight: 1.7, color: 'var(--text-secondary)', maxWidth: '800px' }}
             >
               National and international science features highlighting discoveries in
               non-contact biomedical signal processing, acoustic sleep monitoring, and snore analysis
@@ -146,7 +162,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
             alignItems: 'center',
             fontSize: '13.5px',
             paddingBottom: '16px',
-            borderBottom: '1px solid #f3f4f6',
+            borderBottom: '1px solid var(--border-color)',
             marginBottom: '24px',
           }}
         >
@@ -190,17 +206,19 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
           <div style={{ position: 'relative', width: '100%', maxWidth: '440px' }}>
             <Search
               size={15}
+              aria-hidden="true"
               style={{
                 position: 'absolute',
                 left: '12px',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                color: 'rgba(0, 0, 0, 0.4)',
+                color: 'var(--text-muted)',
               }}
             />
             <input
               type="text"
-              placeholder="Search articles, outlets, keywords (sleep, apnea, נשימה)..."
+              aria-label="Search media coverage"
+              placeholder="Search articles, outlets, keywords..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
@@ -209,7 +227,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                 borderRadius: '8px',
                 border: '1px solid var(--border-color)',
                 backgroundColor: 'var(--bg-input)',
-                fontSize: '13px',
+                fontSize: '13.5px',
                 outline: 'none',
                 fontFamily: 'inherit',
                 color: 'var(--text-primary)',
@@ -218,6 +236,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
                 style={{
                   position: 'absolute',
@@ -226,13 +245,14 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   transform: 'translateY(-50%)',
                   background: 'none',
                   border: 'none',
-                  color: 'rgba(0, 0, 0, 0.4)',
+                  color: 'var(--text-muted)',
                   cursor: 'pointer',
                   padding: '4px',
                 }}
                 title="Clear search"
+                aria-label="Clear search"
               >
-                <X size={13} />
+                <X size={13} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -278,7 +298,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                 flexWrap: 'wrap',
                 gap: '12px',
                 paddingBottom: '12px',
-                borderBottom: '1px solid #e5e7eb',
+                borderBottom: '1px solid var(--border-color)',
                 marginBottom: '32px',
               }}
             >
@@ -294,7 +314,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
               >
                 Hebrew Press Coverage (עברית)
               </h2>
-              <span style={{ fontSize: '12.5px', color: 'rgba(0, 0, 0, 0.45)', fontWeight: 400 }}>
+              <span style={{ fontSize: '12.5px', color: 'var(--text-muted)', fontWeight: 400 }}>
                 {filteredHebrewArticles.length} published stories in Israeli science &amp; national media
               </span>
             </motion.div>
@@ -309,7 +329,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
               style={{
                 paddingBottom: '36px',
                 marginBottom: '36px',
-                borderBottom: '1px solid rgba(0, 0, 0, 0.06)',
+                borderBottom: '1px solid var(--border-color)',
               }}
             >
               {/* Feature Image with Progressive Loading & Shimmer */}
@@ -326,7 +346,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                 <p
                   style={{
                     fontSize: '12px',
-                    color: 'rgba(0, 0, 0, 0.48)',
+                    color: 'var(--text-muted)',
                     lineHeight: 1.5,
                     margin: '10px 0 0 0',
                   }}
@@ -342,8 +362,8 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                     fontSize: '11.5px',
                     textTransform: 'uppercase',
                     letterSpacing: '0.07em',
-                    color: 'rgba(0, 0, 0, 0.45)',
-                    fontWeight: 500,
+                    color: 'var(--accent-steel, #6F9CAF)',
+                    fontWeight: 600,
                     marginBottom: '6px',
                   }}
                 >
@@ -365,7 +385,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   style={{
                     fontSize: '14.5px',
                     lineHeight: 1.68,
-                    color: 'rgba(0, 0, 0, 0.68)',
+                    color: 'var(--text-secondary)',
                     margin: '0 0 14px 0',
                   }}
                 >
@@ -374,14 +394,14 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   BSPLab) and <strong>Prof. Ariel Tarasiuk</strong> (Soroka Sleep-Wake Disorders Center), researchers
                   pioneered algorithms that accurately classify obstructive apnea events purely from nocturnal breathing sounds.
                 </p>
-                <p style={{ fontSize: '12.5px', color: 'rgba(0, 0, 0, 0.5)', margin: 0 }}>
+                <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', margin: 0 }}>
                   Topics: Non-invasive Recording, Pediatric &amp; Adult Screening, Soroka University Medical Center, Upper Airway Bioacoustics
                 </p>
               </div>
             </motion.div>
 
             {/* Hebrew Articles List */}
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '820px' }}>
               {filteredHebrewArticles.map((article) => (
                 <motion.article
                   key={article.id}
@@ -395,7 +415,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   <div
                     style={{
                       fontSize: '13px',
-                      color: 'rgba(0, 0, 0, 0.55)',
+                      color: 'var(--text-muted)',
                       marginBottom: '8px',
                       display: 'flex',
                       alignItems: 'center',
@@ -432,7 +452,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   <div
                     style={{
                       fontSize: '13.5px',
-                      color: 'rgba(0, 0, 0, 0.6)',
+                      color: 'var(--text-muted)',
                       lineHeight: 1.45,
                       marginBottom: '10px',
                     }}
@@ -445,7 +465,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                     style={{
                       fontSize: '14.5px',
                       lineHeight: 1.68,
-                      color: 'rgba(0, 0, 0, 0.68)',
+                      color: 'var(--text-secondary)',
                       margin: '0 0 10px 0',
                     }}
                   >
@@ -456,7 +476,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   <p
                     style={{
                       fontSize: '12.5px',
-                      color: 'rgba(0, 0, 0, 0.5)',
+                      color: 'var(--text-muted)',
                       margin: '0 0 16px 0',
                       lineHeight: 1.5,
                     }}
@@ -518,7 +538,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                 flexWrap: 'wrap',
                 gap: '12px',
                 paddingBottom: '12px',
-                borderBottom: '1px solid #e5e7eb',
+                borderBottom: '1px solid var(--border-color)',
                 marginBottom: '32px',
               }}
             >
@@ -534,7 +554,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
               >
                 English Media &amp; International Science Press
               </h2>
-              <span style={{ fontSize: '12.5px', color: 'rgba(0, 0, 0, 0.45)', fontWeight: 400 }}>
+              <span style={{ fontSize: '12.5px', color: 'var(--text-muted)', fontWeight: 400 }}>
                 {filteredEnglishArticles.length} worldwide science publication features
               </span>
             </motion.div>
@@ -549,7 +569,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
               style={{
                 paddingBottom: '36px',
                 marginBottom: '36px',
-                borderBottom: '1px solid rgba(0, 0, 0, 0.06)',
+                borderBottom: '1px solid var(--border-color)',
               }}
             >
               {/* Feature Image with Progressive Loading & Shimmer */}
@@ -566,7 +586,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                 <p
                   style={{
                     fontSize: '12px',
-                    color: 'rgba(0, 0, 0, 0.48)',
+                    color: 'var(--text-muted)',
                     lineHeight: 1.5,
                     margin: '10px 0 0 0',
                   }}
@@ -582,8 +602,8 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                     fontSize: '11.5px',
                     textTransform: 'uppercase',
                     letterSpacing: '0.07em',
-                    color: 'rgba(0, 0, 0, 0.45)',
-                    fontWeight: 500,
+                    color: 'var(--accent-steel, #6F9CAF)',
+                    fontWeight: 600,
                     marginBottom: '6px',
                   }}
                 >
@@ -605,7 +625,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   style={{
                     fontSize: '14.5px',
                     lineHeight: 1.68,
-                    color: 'rgba(0, 0, 0, 0.68)',
+                    color: 'var(--text-secondary)',
                     margin: '0 0 14px 0',
                   }}
                 >
@@ -614,7 +634,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   <em>Live Science</em>. The coverage praised the technology for breaking the barrier to accessible,
                   home-based sleep diagnostics for millions suffering from undiagnosed sleep apnea.
                 </p>
-                <p style={{ fontSize: '12.5px', color: 'rgba(0, 0, 0, 0.5)', margin: 0 }}>
+                <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', margin: 0 }}>
                   Topics: ScienceDaily, Live Science, American Associates BGU, Home Diagnostics
                 </p>
               </div>
@@ -635,7 +655,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   <div
                     style={{
                       fontSize: '13px',
-                      color: 'rgba(0, 0, 0, 0.55)',
+                      color: 'var(--text-muted)',
                       marginBottom: '8px',
                       display: 'flex',
                       alignItems: 'center',
@@ -671,7 +691,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                     style={{
                       fontSize: '14.5px',
                       lineHeight: 1.68,
-                      color: 'rgba(0, 0, 0, 0.68)',
+                      color: 'var(--text-secondary)',
                       margin: '0 0 10px 0',
                     }}
                   >
@@ -682,7 +702,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   <p
                     style={{
                       fontSize: '12.5px',
-                      color: 'rgba(0, 0, 0, 0.5)',
+                      color: 'var(--text-muted)',
                       margin: '0 0 16px 0',
                       lineHeight: 1.5,
                     }}
@@ -744,7 +764,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                 flexWrap: 'wrap',
                 gap: '12px',
                 paddingBottom: '12px',
-                borderBottom: '1px solid #e5e7eb',
+                borderBottom: '1px solid var(--border-color)',
                 marginBottom: '32px',
               }}
             >
@@ -760,7 +780,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
               >
                 From the Radio (Hebrew) • מהרדיו
               </h2>
-              <span style={{ fontSize: '12.5px', color: 'rgba(0, 0, 0, 0.45)', fontWeight: 400 }}>
+              <span style={{ fontSize: '12.5px', color: 'var(--text-muted)', fontWeight: 400 }}>
                 Radio interview featuring Dr. Yaniv Zigel
               </span>
             </motion.div>
@@ -812,12 +832,14 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      fontSize: '12px',
-                      color: 'rgba(0, 0, 0, 0.5)',
+                      flexWrap: 'wrap',
+                      gap: '8px 16px',
+                      fontSize: '12.5px',
+                      color: 'var(--text-muted)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Volume2 size={13} color="currentColor" />
+                      <Volume2 size={13} color="currentColor" aria-hidden="true" />
                       <span>Audio Recording broadcast via YouTube</span>
                     </div>
                     <a
@@ -825,10 +847,10 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="media-action-link"
-                      style={{ fontSize: '12px' }}
+                      style={{ fontSize: '12.5px', whiteSpace: 'nowrap', flexShrink: 0 }}
                     >
                       <span>Open in YouTube</span>
-                      <ExternalLink size={11} />
+                      <ExternalLink size={11} aria-hidden="true" />
                     </a>
                   </div>
                 </div>
@@ -839,7 +861,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   <div
                     style={{
                       fontSize: '13px',
-                      color: 'rgba(0, 0, 0, 0.55)',
+                      color: 'var(--text-muted)',
                       marginBottom: '8px',
                       display: 'flex',
                       alignItems: 'center',
@@ -868,7 +890,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   </h3>
 
                   {/* English title & Interviewee */}
-                  <div style={{ fontSize: '13.5px', color: 'rgba(0, 0, 0, 0.65)', marginBottom: '12px' }}>
+                  <div style={{ fontSize: '13.5px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
                     Interviewee: <strong>{interview.guest}</strong> ({interview.guestHebrew}), Head of BSPLab
                   </div>
 
@@ -876,9 +898,9 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   <p
                     dir="rtl"
                     style={{
-                      fontSize: '14px',
+                      fontSize: '14.5px',
                       lineHeight: 1.68,
-                      color: 'rgba(0, 0, 0, 0.68)',
+                      color: 'var(--text-secondary)',
                       margin: '0 0 10px 0',
                       fontFamily: 'system-ui, -apple-system, sans-serif',
                     }}
@@ -887,9 +909,9 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   </p>
                   <p
                     style={{
-                      fontSize: '14px',
+                      fontSize: '14.5px',
                       lineHeight: 1.68,
-                      color: 'rgba(0, 0, 0, 0.65)',
+                      color: 'var(--text-secondary)',
                       margin: '0 0 14px 0',
                     }}
                   >
@@ -897,7 +919,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
                   </p>
 
                   {/* Refined Tags */}
-                  <p style={{ fontSize: '12.5px', color: 'rgba(0, 0, 0, 0.5)', margin: 0, lineHeight: 1.5 }}>
+                  <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', margin: 0, lineHeight: 1.5 }}>
                     Topics: {interview.topics.join(', ')}
                   </p>
                 </div>
@@ -914,8 +936,8 @@ export const MediaPage: React.FC<MediaPageProps> = ({ onNavigate }) => {
               style={{
                 textAlign: 'center',
                 padding: '64px 24px',
-                borderTop: '1px solid #f3f4f6',
-                borderBottom: '1px solid #f3f4f6',
+                borderTop: '1px solid var(--border-color)',
+                borderBottom: '1px solid var(--border-color)',
                 margin: '20px 0',
               }}
             >

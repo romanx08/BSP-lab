@@ -4,7 +4,7 @@ import { BspPulseLogo } from './BspPulseLogo';
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { NavProps, PageId } from '../types';
 import { BguLogo } from './BguLogo';
@@ -26,10 +26,24 @@ export const Navbar: React.FC<NavProps> = ({
   currentPage,
   onNavigate,
 }) => {
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const showSolidBar = isScrolled || currentPage !== 'home';
+
   return (
     <motion.nav
       id="navbar"
-      className="navbar z-[1000]"
+      aria-label="Primary Navigation"
+      className={`navbar z-[1000] ${showSolidBar ? 'navbar-scrolled' : ''}`}
       initial={{ y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: easeTransition }}
